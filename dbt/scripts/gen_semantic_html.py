@@ -20,12 +20,18 @@ DOMAIN_OF_MODEL = {
     "orders": "Sales & profitability", "order_items": "Product & returns", "returns": "Product & returns",
     "customers": "Customers", "products": "Product & returns", "campaigns": "Marketing", "sessions": "Web funnel",
     "marketing_daily": "Marketing", "email_messages": "CRM & experiments", "experiment_assignments": "CRM & experiments",
-    "inventory_daily": "Inventory", "plan_vs_actual": "Planning", "b2b_orders": "B2B", "b2b_pipeline": "B2B",
+    "inventory_daily": "Inventory & supply", "plan_vs_actual": "Planning", "b2b_orders": "B2B", "b2b_pipeline": "B2B",
+    "shipments": "Delivery & payments", "payment_attempts": "Delivery & payments", "order_status_events": "Delivery & payments",
+    "carts": "Web funnel", "web_events": "Web funnel", "consent_events": "CRM & experiments", "promotions": "Product & returns",
+    "product_prices": "Product & returns", "suppliers": "Inventory & supply", "inventory_receipts": "Inventory & supply",
+    "inventory_movements": "Inventory & supply", "b2b_accounts": "B2B", "b2b_quote_lines": "B2B", "b2b_activities": "B2B",
 }
-DOMAIN_ORDER = ["Sales & profitability", "Product & returns", "Customers", "Web funnel", "Marketing",
-                "CRM & experiments", "Inventory", "Planning", "B2B"]
+DOMAIN_ORDER = ["Sales & profitability", "Product & returns", "Delivery & payments", "Customers", "Web funnel", "Marketing",
+                "CRM & experiments", "Inventory & supply", "Planning", "B2B"]
 FACT_MODELS = {"orders", "order_items", "returns", "sessions", "marketing_daily", "email_messages",
-               "experiment_assignments", "inventory_daily", "plan_vs_actual", "b2b_orders", "b2b_pipeline"}
+               "experiment_assignments", "inventory_daily", "plan_vs_actual", "b2b_orders", "b2b_pipeline",
+               "shipments", "payment_attempts", "order_status_events", "carts", "web_events", "consent_events",
+               "product_prices", "inventory_receipts", "inventory_movements", "b2b_quote_lines", "b2b_activities"}
 
 
 def tier(m): return ((m.get("config") or {}).get("meta") or {}).get("tier", "base")
@@ -101,6 +107,9 @@ def table(rows, cols, cls=""):
 tot = (read("pnl_total") or [{}])[0]
 crm = (read("crm") or [{}])[0]
 b2b = (read("b2b") or [{}])[0]
+pay = (read("payments") or [{}])[0]
+consent = (read("consent") or [{}])[0]
+b2bops = (read("b2b_ops") or [{}])[0]
 
 kpis = [
     ("Net revenue", eur(tot.get("net_revenue")), "recognized on delivery, after returns"),
@@ -138,16 +147,17 @@ for label, v, kind in ladder_rows:
 
 # ---------------------------------------------------------------- entity diagram
 POS = {
-    # top: facts that hang off the customer / campaign hubs
-    "experiment_assignments": (150, 55), "email_messages": (520, 55), "marketing_daily": (900, 55),
-    # middle: hubs, with sessions between them
-    "customers": (255, 195), "sessions": (520, 195), "campaigns": (785, 195),
-    # orders and the product side
-    "plan_vs_actual": (150, 335), "orders": (520, 335),
-    "b2b_orders": (150, 475), "order_items": (520, 475), "products": (790, 475), "inventory_daily": (1050, 475),
-    "b2b_pipeline": (150, 615), "returns": (655, 615),
+    "experiment_assignments": (110, 60), "consent_events": (330, 60), "email_messages": (870, 60), "promotions": (1150, 60),
+    "customers": (330, 190), "sessions": (600, 190), "campaigns": (870, 190), "marketing_daily": (1150, 190),
+    "carts": (110, 330), "shipments": (330, 330), "orders": (600, 330), "web_events": (1150, 330),
+    "order_status_events": (110, 470), "payment_attempts": (330, 470), "order_items": (600, 470),
+    "plan_vs_actual": (110, 610), "returns": (600, 610), "products": (870, 610), "inventory_daily": (1150, 610),
+    "b2b_pipeline": (110, 750), "b2b_quote_lines": (330, 680), "inventory_movements": (600, 750),
+    "product_prices": (870, 750), "inventory_receipts": (1150, 750),
+    "b2b_orders": (110, 890), "suppliers": (600, 890),
+    "b2b_accounts": (330, 960), "b2b_activities": (600, 1030),
 }
-BW, BH = 180, 52
+BW, BH = 188, 50
 primary_of = {}
 for s in MAN["semantic_models"]:
     for en in s["entities"]:
@@ -168,14 +178,14 @@ def clip(x1, y1, x2, y2):
     return x2 - dx * t, y2 - dy * t
 
 
-svg = [f"<svg viewBox='0 0 1150 660' class=erd role=img aria-label='Entity relationship diagram of the semantic models'>",
+svg = [f"<svg viewBox='0 0 1270 1080' class=erd role=img aria-label='Entity relationship diagram of the semantic models'>",
        "<defs><marker id=arr viewBox='0 0 10 10' refX=9 refY=5 markerWidth=7 markerHeight=7 orient=auto-start-reverse>"
        "<path d='M0,0 L10,5 L0,10 z' class=arrowhead /></marker></defs>"]
 for a, b, ent in edges:
     (x1, y1), (x2, y2) = POS[a], POS[b]
     sx, sy = clip(x2, y2, x1, y1)
     ex, ey = clip(x1, y1, x2, y2)
-    mx, my = (sx + ex) / 2, (sy + ey) / 2
+    mx, my = sx + (ex - sx) * 0.4, sy + (ey - sy) * 0.4
     svg.append(f"<line x1={sx:.0f} y1={sy:.0f} x2={ex:.0f} y2={ey:.0f} class=edge marker-end='url(#arr)' />")
     svg.append(f"<text x={mx:.0f} y={my - 4:.0f} class=elabel text-anchor=middle>{e(ent)}</text>")
 for name, (x, y) in POS.items():
@@ -265,6 +275,19 @@ ex = {
     "plan": table(read("plan"), [("Year", "metric_time__year", year, ""), ("Actual", "actual_net_merchandise_revenue", eur, "r"),
         ("Plan (to date)", "plan_net_merchandise_revenue_to_date", eur, "r"), ("Attainment", "plan_attainment", pct, "r"),
         ("Variance", "net_merchandise_revenue_variance", eur, "r")]),
+    "delivery": table(read("delivery"), [("Carrier", "shipment__carrier", None, ""), ("Parcels", "shipments", num, "r"),
+        ("On time", "on_time_delivery_rate", pct, "r"), ("Transit days", "average_transit_days", lambda v: num(v, 1), "r"),
+        ("Order→ship days", "average_order_to_ship_days", lambda v: num(v, 1), "r"), ("€ / parcel", "fulfillment_cost_per_parcel", lambda v: eur(v, 2), "r")]),
+    "pay_reason": table([r for r in read("pay_reason") if r.get("payment_attempt__failure_reason")],
+        [("Failure reason", "payment_attempt__failure_reason", None, ""), ("Failed attempts", "failed_payment_attempts", num, "r")]),
+    "carts": table(read("carts"), [("Known customer", "cart__cart_is_known_customer", lambda v: "Yes" if v == "True" else "No (anonymous)", ""),
+        ("Carts", "carts", num, "r"), ("Abandonment", "cart_abandonment_rate", pct, "r"), ("Abandoned value (list)", "abandoned_cart_value", eur, "r")]),
+    "promos": table([dict(r, promotion__promotion_type=r.get("promotion__promotion_type") or "No promotion") for r in read("promos")],
+        [("Promotion type", "promotion__promotion_type", None, ""), ("Units sold", "units_sold", num, "r"),
+        ("Discount", "item_discount", eur, "r"), ("Supplier funding", "item_supplier_funding", eur, "r"),
+        ("Funded share", "supplier_funding_coverage", lambda v: pct(v) if v else "–", "r")]),
+    "supply": table(read("supply"), [("Supplier", "product__supplier__supplier_name", None, ""), ("Replenishments", "replenishments", num, "r"),
+        ("Units received", "received_units", num, "r"), ("Avg lead time (days)", "average_replenishment_lead_time", lambda v: num(v, 1), "r")]),
     "stock": table(read("stock"), [("Year", "metric_time__year", year, ""), ("Stock value (last day)", "stock_value", eur, "r"),
         ("Stock-out rate", "stockout_rate", lambda v: pct(v, 2), "r")]),
 }
@@ -303,7 +326,7 @@ code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(
 .erd{width:100%;min-width:760px;height:auto}.erd .edge{stroke:var(--muted);stroke-width:1.3;opacity:.7}.erd .arrowhead{fill:var(--muted)}
 .erd .elabel{font:10.5px ui-monospace,Menlo,monospace;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 .erd .node rect{stroke-width:1.5}.erd .fact rect{fill:var(--fact);stroke:var(--factb)}.erd .dim rect{fill:var(--dim);stroke:var(--dimb)}
-.erd .nname{font-weight:650;font-size:13.5px;fill:var(--fg)}.erd .ntable{font:11px ui-monospace,Menlo,monospace;fill:var(--muted)}.erd a:hover rect{stroke-width:3}
+.erd .nname{font-weight:650;font-size:13.5px;fill:var(--fg)}.erd .ntable{font:10.5px ui-monospace,Menlo,monospace;fill:var(--muted)}.erd a:hover rect{stroke-width:3}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:8px 2px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 table.data{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13.5px;margin:8px 0}
 table.data th{white-space:normal;text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);background:var(--code);padding:7px 10px;border-bottom:1px solid var(--line)}
@@ -349,8 +372,8 @@ page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=vie
 <div class=layers>
  <div class=layer><b>Raw</b><small><code>p06_raw</code> · 56 tables as loaded</small></div>
  <div class=layer><b>Staging</b><small><code>p06_staging</code> · 1:1 views, types, Berlin time, tests</small></div>
- <div class=layer><b>Intermediate</b><small><code>p06_intermediate</code> · 19 views, business logic, reconciled to the ledger</small></div>
- <div class=layer><b>Marts</b><small><code>p06_marts</code> · 15 tables, EUR, costs positive</small></div>
+ <div class=layer><b>Intermediate</b><small><code>p06_intermediate</code> · 24 views, business logic, reconciled to the ledger</small></div>
+ <div class=layer><b>Marts</b><small><code>p06_marts</code> · 30 tables, EUR, costs positive, every column documented</small></div>
  <div class='layer hl'><b>Semantic layer</b><small>{n_sm} semantic models · {n_core} business metrics</small></div>
 </div>
 <div class=kpis>{kpi_html}</div>
@@ -370,6 +393,10 @@ page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=vie
  <div class=rule><b>Stock is a snapshot</b><code>stock_value</code> is semi-additive: over a period it takes the last day, never a sum across days.</div>
  <div class=rule><b>Experiment outcomes mature</b>The return-adjusted outcome stays NULL until 90 days after the window ends (never zero). Compare variants per assigned customer.</div>
  <div class=rule><b>Berlin time</b>Raw timestamps are Berlin wall-clock; staging converts them to true UTC and derives Berlin dates. Daily and monthly metrics use Berlin dates.</div>
+ <div class=rule><b>Delivery is per parcel</b>An order can ship in several parcels. On time means delivered on or before the promised date; parcels not yet delivered are neither on time nor late.</div>
+ <div class=rule><b>Payment recovery</b>A failed attempt is recovered when the same order is paid by a later attempt. Failure reasons exist only on failed attempts.</div>
+ <div class=rule><b>Cart value is an estimate</b>Abandoned-cart value uses the list price valid on the day each item was added; the order's booked value includes discounts.</div>
+ <div class=rule><b>Snapshots are averaged, not summed</b>Daily prices are averaged over product-days; stock value takes the last day. Neither is ever summed across days.</div>
  <div class=rule><b>B2B is separate</b>B2B orders and pipeline have their own metrics and are never mixed into B2C revenue.</div>
 </div></section>
 
@@ -380,7 +407,7 @@ page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=vie
 
 <section id=entities><h2>Entity map</h2><p class=lead>Boxes are semantic models; arrows are joins on a shared entity (foreign → primary). MetricFlow follows these to slice any metric by any reachable dimension. Click a box for its definition.</p>
 <div class=erdwrap>{erd}</div>
-<p class=muted style="margin:6px 2px 0">Left column: <code>plan_vs_actual</code> and the B2B models stand apart from the B2C joins.</p><div class=legend><span><span class=sw style='background:var(--fact);border:1px solid var(--factb)'></span>Fact (has measures)</span><span><span class=sw style='background:var(--dim);border:1px solid var(--dimb)'></span>Dimension only</span></div>
+<p class=muted style="margin:6px 2px 0">Top: customer, session and campaign hubs. Middle: orders and their parcels, payments and lifecycle. Right/bottom: product side (prices, stock, supply). Bottom-left: B2B, which never joins to B2C. <code>plan_vs_actual</code> is already at category × month grain and stands alone.</p><div class=legend><span><span class=sw style='background:var(--fact);border:1px solid var(--factb)'></span>Fact (has measures)</span><span><span class=sw style='background:var(--dim);border:1px solid var(--dimb)'></span>Dimension only</span></div>
 <p class=muted>Example: <code>net_revenue</code> lives in <code>orders</code>, which joins to <code>customers</code> through the <code>customer</code> entity, so it can be grouped by <code>customer__initial_channel_name</code>.</p>
 </section>
 
@@ -394,12 +421,26 @@ page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=vie
  <div><h3>Web funnel by device</h3>{ex['funnel']}<p class=muted>Anonymous sessions (60k) never convert; known customers convert at about 22%.</p></div>
  <div><h3>CRM offer experiment (July 2025)</h3>{ex['experiment']}<p class=muted>The email offer roughly doubles July spend per customer, also after returns.</p></div>
  <div><h3>Plan vs actual (net merchandise revenue)</h3>{ex['plan']}<p class=muted>2023–24 budgets were bootstrap estimates; 2025 ran 12% above plan and 2026 (to September) 3% above.</p></div>
+ <div><h3>Delivery performance by carrier</h3>{ex['delivery']}<p class=muted>Both carriers perform alike: about 87% of parcels on time.</p></div>
+ <div><h3>Payments</h3><table class=data><tbody>
+  <tr><td>Payment attempts</td><td class=r>{num(pay.get('payment_attempts'))}</td></tr>
+  <tr><td>Failure rate (all attempts)</td><td class=r>{pct(pay.get('payment_failure_rate'))}</td></tr>
+  <tr><td>Orders failing the first attempt</td><td class=r>{pct(pay.get('first_attempt_failure_rate'))}</td></tr>
+  <tr><td>Of those, recovered by a retry</td><td class=r>{pct(pay.get('payment_recovery_rate'))}</td></tr></tbody></table>{ex['pay_reason']}</div>
+ <div><h3>Cart abandonment</h3>{ex['carts']}<p class=muted>Anonymous carts are never converted; known customers abandon about half their carts.</p></div>
+ <div><h3>Promotions and supplier funding</h3>{ex['promos']}<p class=muted>By contract suppliers fund 30% of sitewide-sale discounts (€12.4k earned); reversals on returned items (€1.9k) bring the net share to about 25%. The CRM offer is self-funded.</p></div>
+ <div><h3>Supplier replenishment</h3>{ex['supply']}</div>
  <div><h3>Inventory</h3>{ex['stock']}</div>
  <div><h3>CRM, customers and B2B</h3><table class=data><tbody>
   <tr><td>Email open rate (newsletter &amp; offers)</td><td class=r>{pct(crm.get('email_open_rate'))}</td></tr>
   <tr><td>Email click rate</td><td class=r>{pct(crm.get('email_click_rate'))}</td></tr>
   <tr><td>Emails sent without opt-in</td><td class=r>{num(crm.get('emails_sent_without_opt_in'))}</td></tr>
   <tr><td>Repeat customer rate</td><td class=r>{pct(crm.get('repeat_customer_rate'))}</td></tr>
+  <tr><td>Initial email opt-in rate</td><td class=r>{pct(consent.get('initial_opt_in_rate'))}</td></tr>
+  <tr><td>Email opt-outs</td><td class=r>{num(consent.get('email_opt_outs'))}</td></tr>
+  <tr><td>B2B quote lines with stock</td><td class=r>{pct(b2bops.get('b2b_quote_stock_eligibility_rate'))}</td></tr>
+  <tr><td>B2B quoted expected margin</td><td class=r>{pct(b2bops.get('b2b_quote_expected_margin_pct'))}</td></tr>
+  <tr><td>B2B automation activities blocked</td><td class=r>{pct(b2bops.get('b2b_activity_block_rate'))}</td></tr>
   <tr><td>B2B net revenue</td><td class=r>{eur(b2b.get('b2b_net_revenue'))}</td></tr>
   <tr><td>B2B contribution</td><td class=r>{eur(b2b.get('b2b_contribution'))}</td></tr>
   <tr><td>B2B open weighted pipeline</td><td class=r>{eur(b2b.get('open_weighted_pipeline'))}</td></tr>
@@ -422,6 +463,8 @@ page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=vie
 <pre>mf query --metrics net_revenue,contribution_margin_after_marketing_pct --group-by metric_time__month
 mf query --metrics roas_last_touch,contribution_roas_last_touch --group-by campaign__channel_name
 mf query --metrics item_net_revenue,unit_return_rate --group-by product__category_name
+mf query --metrics average_replenishment_lead_time --group-by product__supplier__supplier_name   # multi-hop join
+mf query --metrics on_time_delivery_rate --group-by shipment__carrier,metric_time__quarter
 mf query --metrics experiment_outcome_per_customer --group-by assignment__variant,customer__country
 mf query --metrics plan_attainment --group-by metric_time__year --where "{{{{ Dimension('category_month__category_name') }}}} = 'Footwear'"</pre>
 <p class=muted>Setup: <code>pip install dbt-metricflow</code> (separate virtualenv recommended), <code>dbt parse</code>, then <code>mf query</code> from <code>dbt/</code>. Regenerate this page with

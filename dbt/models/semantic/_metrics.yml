@@ -523,6 +523,202 @@ metrics:
   config:
     meta:
       tier: core
+- name: on_time_delivery_rate
+  label: On-time delivery rate
+  description: Delivered parcels on or before the promised date / delivered parcels.
+  type: ratio
+  type_params:
+    numerator: on_time_shipments
+    denominator: delivered_shipments
+  config:
+    meta:
+      tier: core
+- name: average_transit_days
+  label: Average transit days
+  description: Ship-to-delivery days per delivered parcel.
+  type: ratio
+  type_params:
+    numerator: transit_days_total
+    denominator: delivered_shipments
+  config:
+    meta:
+      tier: core
+- name: average_order_to_ship_days
+  label: Average order-to-ship days
+  description: Days from order to dispatch per parcel.
+  type: ratio
+  type_params:
+    numerator: order_to_ship_days_total
+    denominator: shipments
+  config:
+    meta:
+      tier: core
+- name: fulfillment_cost_per_parcel
+  label: Fulfillment cost per parcel
+  description: EUR per parcel.
+  type: ratio
+  type_params:
+    numerator: shipment_fulfillment_cost
+    denominator: shipments
+  config:
+    meta:
+      tier: core
+- name: payment_failure_rate
+  label: Payment failure rate
+  description: Failed / all attempts.
+  type: ratio
+  type_params:
+    numerator: failed_payment_attempts
+    denominator: payment_attempts
+  config:
+    meta:
+      tier: core
+- name: first_attempt_failure_rate
+  label: First-attempt failure rate
+  description: Orders whose first payment attempt failed.
+  type: ratio
+  type_params:
+    numerator: first_attempt_failures
+    denominator: first_payment_attempts
+  config:
+    meta:
+      tier: core
+- name: payment_recovery_rate
+  label: Payment recovery rate
+  description: First-attempt failures paid by a later attempt.
+  type: ratio
+  type_params:
+    numerator: recovered_payment_failures
+    denominator: first_attempt_failures
+  config:
+    meta:
+      tier: core
+- name: cart_abandonment_rate
+  label: Cart abandonment rate
+  description: Carts without an order / carts.
+  type: ratio
+  type_params:
+    numerator: abandoned_carts
+    denominator: carts
+  config:
+    meta:
+      tier: core
+- name: abandoned_cart_value
+  label: Abandoned cart value
+  description: Value left in abandoned carts at list price (estimate).
+  type: simple
+  type_params:
+    measure: abandoned_cart_value
+  config:
+    meta:
+      tier: core
+- name: view_to_cart_rate
+  label: View-to-cart rate
+  description: add_to_cart / view_item events; slice by product.
+  type: ratio
+  type_params:
+    numerator: add_to_cart_events
+    denominator: product_views
+  config:
+    meta:
+      tier: core
+- name: supplier_funding_coverage
+  label: Supplier funding coverage
+  description: Share of discounts paid by suppliers; slice by promotion.
+  type: ratio
+  type_params:
+    numerator: item_supplier_funding
+    denominator: item_discount
+  config:
+    meta:
+      tier: core
+- name: promoted_unit_share
+  label: Promoted unit share
+  description: Units sold under a promotion / units sold.
+  type: ratio
+  type_params:
+    numerator: promoted_units_sold
+    denominator: units_sold
+  config:
+    meta:
+      tier: core
+- name: email_opt_outs
+  label: Email opt-outs
+  description: Customers unsubscribing.
+  type: simple
+  type_params:
+    measure: opt_outs
+  config:
+    meta:
+      tier: core
+- name: initial_opt_in_rate
+  label: Initial opt-in rate
+  description: Customers opted in at their first consent event.
+  type: ratio
+  type_params:
+    numerator: initial_opt_ins
+    denominator: initial_consents
+  config:
+    meta:
+      tier: core
+- name: average_replenishment_lead_time
+  label: Average replenishment lead time
+  description: Days from purchase order to receipt.
+  type: ratio
+  type_params:
+    numerator: replenishment_lead_time_days_total
+    denominator: replenishments
+  config:
+    meta:
+      tier: core
+- name: average_list_price
+  label: Average list price
+  description: Average over product-days; slice by product or category.
+  type: simple
+  type_params:
+    measure: average_list_price
+  config:
+    meta:
+      tier: core
+- name: average_unit_margin_rate
+  label: Average unit margin rate
+  description: Average (price - cost) / price over product-days.
+  type: simple
+  type_params:
+    measure: average_unit_margin_rate
+  config:
+    meta:
+      tier: core
+- name: b2b_quote_stock_eligibility_rate
+  label: B2B quote stock eligibility
+  description: Quote lines with enough stock at quote time.
+  type: ratio
+  type_params:
+    numerator: stock_eligible_quote_lines
+    denominator: quote_lines
+  config:
+    meta:
+      tier: core
+- name: b2b_quote_expected_margin_pct
+  label: B2B quote expected margin %
+  description: Expected gross margin on quoted lines.
+  type: ratio
+  type_params:
+    numerator: quoted_expected_margin
+    denominator: quoted_net_amount
+  config:
+    meta:
+      tier: core
+- name: b2b_activity_block_rate
+  label: B2B activity block rate
+  description: Automation activities blocked by compliance checks.
+  type: ratio
+  type_params:
+    numerator: blocked_b2b_activities
+    denominator: b2b_activities
+  config:
+    meta:
+      tier: core
 - name: orders_placed
   label: Orders placed
   description: All orders placed, any status.
@@ -781,6 +977,33 @@ metrics:
   type: simple
   type_params:
     measure: item_contribution_after_marketing
+  config:
+    meta:
+      tier: base
+- name: item_discount
+  label: Item discount
+  description: Discount on demand-order items (EUR).
+  type: simple
+  type_params:
+    measure: item_discount
+  config:
+    meta:
+      tier: base
+- name: item_supplier_funding
+  label: Item supplier funding
+  description: Supplier funding of promotions, net of reversals (EUR).
+  type: simple
+  type_params:
+    measure: item_supplier_funding
+  config:
+    meta:
+      tier: base
+- name: promoted_units_sold
+  label: Promoted units sold
+  description: Units sold under a promotion on demand orders.
+  type: simple
+  type_params:
+    measure: promoted_units_sold
   config:
     meta:
       tier: base
@@ -1213,6 +1436,366 @@ metrics:
   type: simple
   type_params:
     measure: closed_opportunities
+  config:
+    meta:
+      tier: base
+- name: shipments
+  label: Shipments
+  description: Parcels shipped.
+  type: simple
+  type_params:
+    measure: shipments
+  config:
+    meta:
+      tier: base
+- name: delivered_shipments
+  label: Delivered shipments
+  description: Parcels delivered.
+  type: simple
+  type_params:
+    measure: delivered_shipments
+  config:
+    meta:
+      tier: base
+- name: on_time_shipments
+  label: On time shipments
+  description: Parcels delivered on or before the promised date.
+  type: simple
+  type_params:
+    measure: on_time_shipments
+  config:
+    meta:
+      tier: base
+- name: late_shipments
+  label: Late shipments
+  description: Parcels delivered after the promised date.
+  type: simple
+  type_params:
+    measure: late_shipments
+  config:
+    meta:
+      tier: base
+- name: transit_days_total
+  label: Transit days total
+  description: Sum of ship-to-delivery days over delivered parcels.
+  type: simple
+  type_params:
+    measure: transit_days_total
+  config:
+    meta:
+      tier: base
+- name: order_to_ship_days_total
+  label: Order to ship days total
+  description: Sum of order-to-ship days over parcels.
+  type: simple
+  type_params:
+    measure: order_to_ship_days_total
+  config:
+    meta:
+      tier: base
+- name: shipment_fulfillment_cost
+  label: Shipment fulfillment cost
+  description: Fulfillment cost per parcel (EUR); equals order-level fulfillment cost in total.
+  type: simple
+  type_params:
+    measure: shipment_fulfillment_cost
+  config:
+    meta:
+      tier: base
+- name: payment_attempts
+  label: Payment attempts
+  description: Payment attempts.
+  type: simple
+  type_params:
+    measure: payment_attempts
+  config:
+    meta:
+      tier: base
+- name: failed_payment_attempts
+  label: Failed payment attempts
+  description: Failed attempts.
+  type: simple
+  type_params:
+    measure: failed_payment_attempts
+  config:
+    meta:
+      tier: base
+- name: first_payment_attempts
+  label: First payment attempts
+  description: First attempts (one per order).
+  type: simple
+  type_params:
+    measure: first_payment_attempts
+  config:
+    meta:
+      tier: base
+- name: first_attempt_failures
+  label: First attempt failures
+  description: Orders whose first attempt failed.
+  type: simple
+  type_params:
+    measure: first_attempt_failures
+  config:
+    meta:
+      tier: base
+- name: recovered_payment_failures
+  label: Recovered payment failures
+  description: First-attempt failures later paid.
+  type: simple
+  type_params:
+    measure: recovered_payment_failures
+  config:
+    meta:
+      tier: base
+- name: status_changes
+  label: Status changes
+  description: Status changes.
+  type: simple
+  type_params:
+    measure: status_changes
+  config:
+    meta:
+      tier: base
+- name: days_since_placed_total
+  label: Days since placed total
+  description: Sum of days from placement to the status.
+  type: simple
+  type_params:
+    measure: days_since_placed_total
+  config:
+    meta:
+      tier: base
+- name: carts
+  label: Carts
+  description: Carts created.
+  type: simple
+  type_params:
+    measure: carts
+  config:
+    meta:
+      tier: base
+- name: converted_carts
+  label: Converted carts
+  description: Carts that became an order.
+  type: simple
+  type_params:
+    measure: converted_carts
+  config:
+    meta:
+      tier: base
+- name: abandoned_carts
+  label: Abandoned carts
+  description: Carts without an order.
+  type: simple
+  type_params:
+    measure: abandoned_carts
+  config:
+    meta:
+      tier: base
+- name: cart_value
+  label: Cart value
+  description: Cart value at list price (EUR).
+  type: simple
+  type_params:
+    measure: cart_value
+  config:
+    meta:
+      tier: base
+- name: web_events
+  label: Web events
+  description: Web events.
+  type: simple
+  type_params:
+    measure: web_events
+  config:
+    meta:
+      tier: base
+- name: product_views
+  label: Product views
+  description: view_item events.
+  type: simple
+  type_params:
+    measure: product_views
+  config:
+    meta:
+      tier: base
+- name: add_to_cart_events
+  label: Add to cart events
+  description: add_to_cart events.
+  type: simple
+  type_params:
+    measure: add_to_cart_events
+  config:
+    meta:
+      tier: base
+- name: consent_events
+  label: Consent events
+  description: Consent events.
+  type: simple
+  type_params:
+    measure: consent_events
+  config:
+    meta:
+      tier: base
+- name: opt_outs
+  label: Opt outs
+  description: Customers unsubscribing.
+  type: simple
+  type_params:
+    measure: opt_outs
+  config:
+    meta:
+      tier: base
+- name: initial_opt_ins
+  label: Initial opt ins
+  description: Customers opted in at their first consent event.
+  type: simple
+  type_params:
+    measure: initial_opt_ins
+  config:
+    meta:
+      tier: base
+- name: initial_consents
+  label: Initial consents
+  description: First consent events.
+  type: simple
+  type_params:
+    measure: initial_consents
+  config:
+    meta:
+      tier: base
+- name: average_landed_cost
+  label: Average landed cost
+  description: Average standard landed cost over product-days (EUR).
+  type: simple
+  type_params:
+    measure: average_landed_cost
+  config:
+    meta:
+      tier: base
+- name: receipts
+  label: Receipts
+  description: Stock receipts.
+  type: simple
+  type_params:
+    measure: receipts
+  config:
+    meta:
+      tier: base
+- name: replenishments
+  label: Replenishments
+  description: Scheduled replenishment receipts.
+  type: simple
+  type_params:
+    measure: replenishments
+  config:
+    meta:
+      tier: base
+- name: received_units
+  label: Received units
+  description: Units received.
+  type: simple
+  type_params:
+    measure: received_units
+  config:
+    meta:
+      tier: base
+- name: receipt_value
+  label: Receipt value
+  description: Value received at unit cost (EUR).
+  type: simple
+  type_params:
+    measure: receipt_value
+  config:
+    meta:
+      tier: base
+- name: replenishment_lead_time_days_total
+  label: Replenishment lead time days total
+  description: Sum of order-to-receipt days for replenishments.
+  type: simple
+  type_params:
+    measure: replenishment_lead_time_days_total
+  config:
+    meta:
+      tier: base
+- name: units_in
+  label: Units in
+  description: Units into stock (receipts, return restocks).
+  type: simple
+  type_params:
+    measure: units_in
+  config:
+    meta:
+      tier: base
+- name: units_out
+  label: Units out
+  description: Units out of stock (shipments).
+  type: simple
+  type_params:
+    measure: units_out
+  config:
+    meta:
+      tier: base
+- name: quote_lines
+  label: Quote lines
+  description: Quote lines.
+  type: simple
+  type_params:
+    measure: quote_lines
+  config:
+    meta:
+      tier: base
+- name: stock_eligible_quote_lines
+  label: Stock eligible quote lines
+  description: Lines with enough stock at quote time.
+  type: simple
+  type_params:
+    measure: stock_eligible_quote_lines
+  config:
+    meta:
+      tier: base
+- name: quoted_net_amount
+  label: Quoted net amount
+  description: Quoted net amount (EUR).
+  type: simple
+  type_params:
+    measure: quoted_net_amount
+  config:
+    meta:
+      tier: base
+- name: quoted_expected_margin
+  label: Quoted expected margin
+  description: Quoted net amount - landed cost (EUR).
+  type: simple
+  type_params:
+    measure: quoted_expected_margin
+  config:
+    meta:
+      tier: base
+- name: b2b_activities
+  label: B2b activities
+  description: Automation activities.
+  type: simple
+  type_params:
+    measure: b2b_activities
+  config:
+    meta:
+      tier: base
+- name: blocked_b2b_activities
+  label: Blocked b2b activities
+  description: Activities blocked by a compliance check.
+  type: simple
+  type_params:
+    measure: blocked_b2b_activities
+  config:
+    meta:
+      tier: base
+- name: consent_checked_b2b_activities
+  label: Consent checked b2b activities
+  description: Activities that checked consent.
+  type: simple
+  type_params:
+    measure: consent_checked_b2b_activities
   config:
     meta:
       tier: base

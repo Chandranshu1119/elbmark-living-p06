@@ -17,3 +17,11 @@ q plan       --metrics actual_net_merchandise_revenue,plan_net_merchandise_reven
 q stock      --metrics stock_value,stockout_rate --group-by metric_time__year --order metric_time__year
 q crm        --metrics email_open_rate,email_click_rate,emails_sent_without_opt_in,repeat_customer_rate
 q b2b        --metrics b2b_net_revenue,b2b_contribution,open_weighted_pipeline,b2b_win_rate
+q delivery   --metrics shipments,on_time_delivery_rate,average_transit_days,average_order_to_ship_days,fulfillment_cost_per_parcel --group-by shipment__carrier
+q payments   --metrics payment_attempts,payment_failure_rate,first_attempt_failure_rate,payment_recovery_rate
+q pay_reason --metrics failed_payment_attempts --group-by payment_attempt__failure_reason --order -failed_payment_attempts
+q carts      --metrics carts,cart_abandonment_rate,abandoned_cart_value --group-by cart__cart_is_known_customer
+q promos     --metrics units_sold,item_discount,item_supplier_funding,supplier_funding_coverage --group-by promotion__promotion_type
+q supply     --metrics replenishments,average_replenishment_lead_time,received_units --group-by product__supplier__supplier_name --order -replenishments
+q consent    --metrics initial_opt_in_rate,email_opt_outs
+q b2b_ops    --metrics b2b_quote_stock_eligibility_rate,b2b_quote_expected_margin_pct,b2b_activity_block_rate

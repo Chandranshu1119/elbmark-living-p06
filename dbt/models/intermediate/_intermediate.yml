@@ -80,7 +80,43 @@ models:
       - name: days_since_previous_order
         tests: [non_negative]
 
+  - name: int_shipments
+    description: "One row per shipment (parcel): items, fulfillment cost, delivery performance."
+    columns:
+      - name: shipment_id
+        tests: [unique, not_null]
+      - name: days_order_to_ship
+        tests: [non_negative]
+      - name: transit_days
+        tests: [non_negative]
+  - name: int_payment_attempts
+    description: "One row per payment attempt with journey flags (first/last attempt, recovered failure)."
+    columns:
+      - name: attempt_id
+        tests: [unique, not_null]
+  - name: int_order_status_events
+    description: "Order status history with sequence and elapsed days."
+    columns:
+      - name: status_event_id
+        tests: [unique, not_null]
+      - name: days_since_previous_status
+        tests: [non_negative]
+
   # ---------- marketing ----------
+  - name: int_carts
+    description: "One row per cart: contents, list-price value and outcome (converted / abandoned)."
+    columns:
+      - name: cart_id
+        tests: [unique, not_null]
+  - name: int_consent_events
+    description: "One row per consent event, classified as Initial / Opt_in / Opt_out / Unchanged."
+    columns:
+      - name: consent_event_id
+        tests: [unique, not_null]
+      - name: change_type
+        tests:
+          - accepted_values:
+              arguments: {values: ["Initial", "Opt_in", "Opt_out", "Unchanged"]}
   - name: int_session_funnel
     description: "One row per session: funnel steps reached, resulting order, channel and email-click context."
     columns:

@@ -173,6 +173,9 @@ semantic_models:
   - name: product
     type: foreign
     expr: product_id
+  - name: promotion
+    type: foreign
+    expr: promotion_id
   dimensions:
   - name: item_placed_date
     type: time
@@ -228,6 +231,18 @@ semantic_models:
     agg: sum
     expr: contribution_after_marketing_eur
     description: Contribution after marketing at item grain (EUR).
+  - name: item_discount
+    agg: sum
+    expr: case when is_demand_order then discount_eur else 0 end
+    description: Discount on demand-order items (EUR).
+  - name: item_supplier_funding
+    agg: sum
+    expr: supplier_funding_eur
+    description: Supplier funding of promotions, net of reversals (EUR).
+  - name: promoted_units_sold
+    agg: sum
+    expr: case when is_demand_order and is_promoted then quantity else 0 end
+    description: Units sold under a promotion on demand orders.
 - name: returns
   model: ref('fct_returns')
   description: Returned order items.
@@ -337,6 +352,9 @@ semantic_models:
   - name: product
     type: primary
     expr: product_id
+  - name: supplier
+    type: foreign
+    expr: supplier_id
   dimensions:
   - name: product_name
     type: categorical
@@ -523,6 +541,9 @@ semantic_models:
   - name: campaign
     type: foreign
     expr: campaign_id
+  - name: promotion
+    type: foreign
+    expr: promotion_id
   dimensions:
   - name: sent_on
     type: time
@@ -724,6 +745,9 @@ semantic_models:
   - name: b2b_opportunity
     type: foreign
     expr: opportunity_id
+  - name: b2b_account
+    type: foreign
+    expr: account_id
   dimensions:
   - name: b2b_ordered_on
     type: time
@@ -763,6 +787,9 @@ semantic_models:
   - name: b2b_opportunity
     type: primary
     expr: opportunity_id
+  - name: b2b_account
+    type: foreign
+    expr: account_id
   dimensions:
   - name: opportunity_created_on
     type: time
@@ -795,3 +822,511 @@ semantic_models:
     agg: sum
     expr: case when is_open then coalesce(weighted_value_eur, 0) else 0 end
     description: Expected value x win probability of open opportunities (EUR).
+- name: promotions
+  model: ref('dim_promotions')
+  description: Promotions (dimension only).
+  entities:
+  - name: promotion
+    type: primary
+    expr: promotion_id
+  dimensions:
+  - name: promotion_name
+    type: categorical
+  - name: promotion_type
+    type: categorical
+  - name: discount_bps
+    type: categorical
+  - name: supplier_funding_bps
+    type: categorical
+- name: suppliers
+  model: ref('dim_suppliers')
+  description: Suppliers (dimension only).
+  entities:
+  - name: supplier
+    type: primary
+    expr: supplier_id
+  dimensions:
+  - name: supplier_name
+    type: categorical
+  - name: lead_time_days
+    type: categorical
+- name: b2b_accounts
+  model: ref('dim_b2b_accounts')
+  description: B2B accounts (dimension only).
+  entities:
+  - name: b2b_account
+    type: primary
+    expr: account_id
+  dimensions:
+  - name: account_name
+    type: categorical
+  - name: account_status
+    type: categorical
+  - name: sector
+    type: categorical
+  - name: region
+    type: categorical
+- name: shipments
+  model: ref('fct_shipments')
+  description: Parcels with delivery performance.
+  defaults:
+    agg_time_dimension: shipped_on
+  entities:
+  - name: shipment
+    type: primary
+    expr: shipment_id
+  - name: sales_order
+    type: foreign
+    expr: order_id
+  dimensions:
+  - name: shipped_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Date the parcel was shipped.
+  - name: carrier
+    type: categorical
+  - name: warehouse_id
+    type: categorical
+  - name: is_delivered
+    type: categorical
+  - name: is_on_time
+    type: categorical
+  - name: is_late
+    type: categorical
+  - name: parcel_number
+    type: categorical
+  measures:
+  - name: shipments
+    agg: count
+    expr: shipment_id
+    description: Parcels shipped.
+  - name: delivered_shipments
+    agg: sum
+    expr: case when is_delivered then 1 else 0 end
+    description: Parcels delivered.
+  - name: on_time_shipments
+    agg: sum
+    expr: case when is_on_time then 1 else 0 end
+    description: Parcels delivered on or before the promised date.
+  - name: late_shipments
+    agg: sum
+    expr: case when is_late then 1 else 0 end
+    description: Parcels delivered after the promised date.
+  - name: transit_days_total
+    agg: sum
+    expr: coalesce(transit_days, 0)
+    description: Sum of ship-to-delivery days over delivered parcels.
+  - name: order_to_ship_days_total
+    agg: sum
+    expr: days_order_to_ship
+    description: Sum of order-to-ship days over parcels.
+  - name: shipment_fulfillment_cost
+    agg: sum
+    expr: fulfillment_cost_eur
+    description: Fulfillment cost per parcel (EUR); equals order-level fulfillment cost in total.
+- name: payment_attempts
+  model: ref('fct_payment_attempts')
+  description: Payment attempts and failures.
+  defaults:
+    agg_time_dimension: attempted_on
+  entities:
+  - name: payment_attempt
+    type: primary
+    expr: attempt_id
+  - name: sales_order
+    type: foreign
+    expr: order_id
+  dimensions:
+  - name: attempted_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Attempt date.
+  - name: outcome
+    type: categorical
+  - name: failure_reason
+    type: categorical
+  - name: attempt_number
+    type: categorical
+  - name: payment_method
+    type: categorical
+  - name: is_first_attempt
+    type: categorical
+  measures:
+  - name: payment_attempts
+    agg: count
+    expr: attempt_id
+    description: Payment attempts.
+  - name: failed_payment_attempts
+    agg: sum
+    expr: case when is_failed then 1 else 0 end
+    description: Failed attempts.
+  - name: first_payment_attempts
+    agg: sum
+    expr: case when is_first_attempt then 1 else 0 end
+    description: First attempts (one per order).
+  - name: first_attempt_failures
+    agg: sum
+    expr: case when is_first_attempt and is_failed then 1 else 0 end
+    description: Orders whose first attempt failed.
+  - name: recovered_payment_failures
+    agg: sum
+    expr: case when is_first_attempt and is_recovered_failure then 1 else 0 end
+    description: First-attempt failures later paid.
+- name: order_status_events
+  model: ref('fct_order_status_events')
+  description: Order lifecycle status changes.
+  defaults:
+    agg_time_dimension: status_occurred_on
+  entities:
+  - name: status_event
+    type: primary
+    expr: status_event_id
+  - name: sales_order
+    type: foreign
+    expr: order_id
+  dimensions:
+  - name: status_occurred_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Date of the status change.
+    expr: occurred_on
+  - name: lifecycle_status
+    type: categorical
+    expr: status
+  - name: previous_status
+    type: categorical
+  measures:
+  - name: status_changes
+    agg: count
+    expr: status_event_id
+    description: Status changes.
+  - name: days_since_placed_total
+    agg: sum
+    expr: days_since_placed
+    description: Sum of days from placement to the status.
+- name: carts
+  model: ref('fct_carts')
+  description: Shopping carts and abandonment.
+  defaults:
+    agg_time_dimension: created_date
+  entities:
+  - name: cart
+    type: primary
+    expr: cart_id
+  - name: session
+    type: foreign
+    expr: session_id
+  - name: customer
+    type: foreign
+    expr: customer_id
+  dimensions:
+  - name: created_date
+    type: time
+    type_params:
+      time_granularity: day
+    description: Cart creation date (Berlin).
+  - name: cart_is_known_customer
+    type: categorical
+    expr: is_known_customer
+  - name: is_converted
+    type: categorical
+  - name: is_abandoned
+    type: categorical
+  measures:
+  - name: carts
+    agg: count
+    expr: cart_id
+    description: Carts created.
+  - name: converted_carts
+    agg: sum
+    expr: case when is_converted then 1 else 0 end
+    description: Carts that became an order.
+  - name: abandoned_carts
+    agg: sum
+    expr: case when is_abandoned then 1 else 0 end
+    description: Carts without an order.
+  - name: cart_value
+    agg: sum
+    expr: cart_value_eur
+    description: Cart value at list price (EUR).
+  - name: abandoned_cart_value
+    agg: sum
+    expr: case when is_abandoned then cart_value_eur else 0 end
+    description: Value left in abandoned carts at list price (EUR).
+- name: web_events
+  model: ref('fct_web_events')
+  description: Web events (synthetic, plus GA4 when enabled).
+  defaults:
+    agg_time_dimension: event_date
+  entities:
+  - name: web_event
+    type: primary
+    expr: event_id
+  - name: session
+    type: foreign
+    expr: session_id
+  - name: product
+    type: foreign
+    expr: product_id
+  dimensions:
+  - name: event_date
+    type: time
+    type_params:
+      time_granularity: day
+    description: Event date (Berlin).
+    expr: occurred_date
+  - name: event_name
+    type: categorical
+  - name: capture_channel
+    type: categorical
+  - name: data_source
+    type: categorical
+  measures:
+  - name: web_events
+    agg: count
+    expr: event_id
+    description: Web events.
+  - name: product_views
+    agg: sum
+    expr: case when event_name = 'view_item' then 1 else 0 end
+    description: view_item events.
+  - name: add_to_cart_events
+    agg: sum
+    expr: case when event_name = 'add_to_cart' then 1 else 0 end
+    description: add_to_cart events.
+- name: consent_events
+  model: ref('fct_consent_events')
+  description: Email consent changes.
+  defaults:
+    agg_time_dimension: consent_occurred_on
+  entities:
+  - name: consent_event
+    type: primary
+    expr: consent_event_id
+  - name: customer
+    type: foreign
+    expr: customer_id
+  dimensions:
+  - name: consent_occurred_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Consent event date.
+    expr: occurred_on
+  - name: change_type
+    type: categorical
+  - name: reason
+    type: categorical
+  measures:
+  - name: consent_events
+    agg: count
+    expr: consent_event_id
+    description: Consent events.
+  - name: opt_outs
+    agg: sum
+    expr: case when change_type = 'Opt_out' then 1 else 0 end
+    description: Customers unsubscribing.
+  - name: initial_opt_ins
+    agg: sum
+    expr: case when change_type = 'Initial' and email_opt_in then 1 else 0 end
+    description: Customers opted in at their first consent event.
+  - name: initial_consents
+    agg: sum
+    expr: case when change_type = 'Initial' then 1 else 0 end
+    description: First consent events.
+- name: product_prices
+  model: ref('fct_product_prices')
+  description: Daily list price and landed cost per product (snapshot).
+  defaults:
+    agg_time_dimension: price_day
+  entities:
+  - name: product_day
+    type: primary
+    expr: product_day_key
+  - name: product
+    type: foreign
+    expr: product_id
+  dimensions:
+  - name: price_day
+    type: time
+    type_params:
+      time_granularity: day
+    description: Price date.
+    expr: day
+  - name: price_reason
+    type: categorical
+  measures:
+  - name: average_list_price
+    agg: average
+    expr: list_price_eur
+    description: Average list price over product-days (EUR).
+  - name: average_landed_cost
+    agg: average
+    expr: landed_cost_eur
+    description: Average standard landed cost over product-days (EUR).
+  - name: average_unit_margin_rate
+    agg: average
+    expr: unit_margin_rate
+    description: Average (price - cost) / price over product-days.
+- name: inventory_receipts
+  model: ref('fct_inventory_receipts')
+  description: Stock receipts and supplier lead times.
+  defaults:
+    agg_time_dimension: received_on
+  entities:
+  - name: receipt
+    type: primary
+    expr: receipt_id
+  - name: product
+    type: foreign
+    expr: product_id
+  dimensions:
+  - name: received_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Date the stock arrived.
+  - name: receipt_type
+    type: categorical
+  - name: is_replenishment
+    type: categorical
+  measures:
+  - name: receipts
+    agg: count
+    expr: receipt_id
+    description: Stock receipts.
+  - name: replenishments
+    agg: sum
+    expr: case when is_replenishment then 1 else 0 end
+    description: Scheduled replenishment receipts.
+  - name: received_units
+    agg: sum
+    expr: quantity
+    description: Units received.
+  - name: receipt_value
+    agg: sum
+    expr: receipt_value_eur
+    description: Value received at unit cost (EUR).
+  - name: replenishment_lead_time_days_total
+    agg: sum
+    expr: case when is_replenishment then lead_time_days else 0 end
+    description: Sum of order-to-receipt days for replenishments.
+- name: inventory_movements
+  model: ref('fct_inventory_movements')
+  description: Stock movements in and out.
+  defaults:
+    agg_time_dimension: movement_on
+  entities:
+  - name: movement
+    type: primary
+    expr: movement_id
+  - name: product
+    type: foreign
+    expr: product_id
+  dimensions:
+  - name: movement_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Movement date.
+    expr: occurred_on
+  - name: movement_type
+    type: categorical
+  measures:
+  - name: units_in
+    agg: sum
+    expr: units_in
+    description: Units into stock (receipts, return restocks).
+  - name: units_out
+    agg: sum
+    expr: units_out
+    description: Units out of stock (shipments).
+- name: b2b_quote_lines
+  model: ref('fct_b2b_quote_lines')
+  description: B2B quote lines with stock eligibility.
+  defaults:
+    agg_time_dimension: quote_issued_on
+  entities:
+  - name: quote_line
+    type: primary
+    expr: quote_line_id
+  - name: b2b_opportunity
+    type: foreign
+    expr: opportunity_id
+  - name: product
+    type: foreign
+    expr: product_id
+  dimensions:
+  - name: quote_issued_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Quote issue date.
+    expr: issued_on
+  - name: quote_status
+    type: categorical
+  - name: stock_eligible
+    type: categorical
+  measures:
+  - name: quote_lines
+    agg: count
+    expr: quote_line_id
+    description: Quote lines.
+  - name: stock_eligible_quote_lines
+    agg: sum
+    expr: case when stock_eligible then 1 else 0 end
+    description: Lines with enough stock at quote time.
+  - name: quoted_net_amount
+    agg: sum
+    expr: net_amount_eur
+    description: Quoted net amount (EUR).
+  - name: quoted_expected_margin
+    agg: sum
+    expr: expected_gross_margin_eur
+    description: Quoted net amount - landed cost (EUR).
+- name: b2b_activities
+  model: ref('fct_b2b_activities')
+  description: B2B sales automation activities and compliance checks.
+  defaults:
+    agg_time_dimension: activity_occurred_date
+  entities:
+  - name: b2b_activity
+    type: primary
+    expr: activity_id
+  - name: b2b_account
+    type: foreign
+    expr: account_id
+  dimensions:
+  - name: activity_occurred_date
+    type: time
+    type_params:
+      time_granularity: day
+    description: Activity date.
+    expr: occurred_date
+  - name: activity_status
+    type: categorical
+    expr: status
+  - name: activity_type
+    type: categorical
+  - name: consent_checked
+    type: categorical
+  - name: suppression_checked
+    type: categorical
+  - name: human_approval
+    type: categorical
+  measures:
+  - name: b2b_activities
+    agg: count
+    expr: activity_id
+    description: Automation activities.
+  - name: blocked_b2b_activities
+    agg: sum
+    expr: case when is_blocked then 1 else 0 end
+    description: Activities blocked by a compliance check.
+  - name: consent_checked_b2b_activities
+    agg: sum
+    expr: case when consent_checked then 1 else 0 end
+    description: Activities that checked consent.

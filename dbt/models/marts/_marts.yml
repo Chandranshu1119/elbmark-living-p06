@@ -1,129 +1,1370 @@
+# Column descriptions are maintained by scripts/gen_mart_docs.py (explicit definitions + naming rules).
 version: 2
-
 models:
-  # ---------- core ----------
-  - name: metricflow_time_spine
-    description: "Daily time spine (2023-01-01..2027-12-31) for the dbt Semantic Layer."
-    time_spine:
-      standard_granularity_column: date_day
-    columns:
-      - name: date_day
-        granularity: day
-        tests: [unique, not_null]
-  - name: dim_customers
-    description: "One row per customer: attributes, acquisition, latest email consent, lifetime stats over demand orders (EUR)."
-    columns:
-      - name: customer_id
-        tests: [unique, not_null]
-      - name: lifetime_orders
-        tests: [not_null, non_negative]
-  - name: dim_products
-    description: "One row per product with category, supplier, warehouse and price/cost at the data cutoff (EUR)."
-    columns:
-      - name: product_id
-        tests: [unique, not_null]
-      - name: current_price_eur
-        tests: [not_null]
-  - name: dim_campaigns
-    description: "One row per campaign with its channel."
-    columns:
-      - name: campaign_id
-        tests: [unique, not_null]
+- name: metricflow_time_spine
+  description: Daily time spine (2023-01-01..2027-12-31) for the dbt Semantic Layer.
+  time_spine:
+    standard_granularity_column: date_day
+  columns:
+  - name: date_day
+    granularity: day
+    tests:
+    - unique
+    - not_null
+    description: 'Date: date day (Berlin).'
+- name: dim_customers
+  description: 'One row per customer: attributes, acquisition, latest email consent, lifetime stats over demand orders (EUR).'
+  columns:
+  - name: customer_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the customer.
+  - name: customer_name
+    description: Customer name.
+  - name: country
+    description: Country.
+  - name: first_seen_on
+    description: 'Date: first seen (Berlin).'
+  - name: preferred_category_id
+    description: Identifier of the preferred category.
+  - name: preferred_category_name
+    description: Preferred category name.
+  - name: initial_channel_id
+    description: Identifier of the initial channel.
+  - name: initial_channel_name
+    description: Initial channel name.
+  - name: initial_channel_class
+    description: Initial channel class.
+  - name: is_email_opted_in
+    description: 'Flag: is email opted in.'
+  - name: lifetime_orders
+    tests:
+    - not_null
+    - non_negative
+    description: Lifetime orders (count/number).
+  - name: is_buyer
+    description: 'Flag: is buyer.'
+  - name: is_repeat_buyer
+    description: 'Flag: is repeat buyer.'
+  - name: first_order_date
+    description: 'Date: first order (Berlin).'
+  - name: last_order_date
+    description: 'Date: last order (Berlin).'
+  - name: cohort_month
+    description: Month of the customer's first demand order.
+  - name: first_order_acquisition_class
+    description: First order acquisition class.
+  - name: lifetime_booked_net_merchandise_eur
+    description: Lifetime booked net merchandise over demand orders (EUR).
+  - name: lifetime_net_revenue_eur
+    description: Lifetime net revenue over demand orders (EUR).
+  - name: lifetime_gross_profit_eur
+    description: Lifetime gross profit over demand orders (EUR).
+  - name: lifetime_contribution_before_marketing_eur
+    description: Lifetime contribution before marketing over demand orders (EUR).
+  - name: lifetime_contribution_after_marketing_eur
+    description: Lifetime contribution after marketing over demand orders (EUR).
+  - name: lifetime_orders_with_return
+    description: Lifetime orders with return (count/number).
+- name: dim_products
+  description: One row per product with category, supplier, warehouse and price/cost at the data cutoff (EUR).
+  columns:
+  - name: product_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the product.
+  - name: sku
+    description: Sku.
+  - name: product_name
+    description: Product name.
+  - name: brand
+    description: Brand.
+  - name: launched_on
+    description: 'Date: launched (Berlin).'
+  - name: category_id
+    description: Identifier of the category.
+  - name: category_name
+    description: Category name.
+  - name: category_assumed_return_rate
+    description: Category assumed return rate (0-1).
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: supplier_name
+    description: Supplier name.
+  - name: supplier_lead_time_days
+    description: Supplier lead time days (days).
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: warehouse_name
+    description: Warehouse name.
+  - name: base_price_eur
+    description: Base price (EUR).
+  - name: base_landed_cost_eur
+    description: Base landed cost (EUR).
+  - name: current_price_eur
+    tests:
+    - not_null
+    description: Current price (EUR).
+  - name: current_landed_cost_eur
+    description: Current landed cost (EUR).
+  - name: current_unit_margin_rate
+    description: (Current price - current landed cost) / current price at the data cutoff.
+- name: dim_campaigns
+  description: One row per campaign with its channel.
+  columns:
+  - name: campaign_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the campaign.
+  - name: campaign_name
+    description: Campaign name.
+  - name: utm_campaign
+    description: Utm campaign.
+  - name: objective
+    description: Objective.
+  - name: starts_on
+    description: 'Date: starts (Berlin).'
+  - name: ends_on
+    description: 'Date: ends (Berlin).'
+  - name: budget_eur
+    description: Budget (EUR).
+  - name: channel_id
+    description: Identifier of the channel.
+  - name: channel_name
+    description: Channel name.
+  - name: channel_class
+    description: Channel class.
+  - name: channel_assumed_conversion
+    description: Channel assumed conversion (count/number).
+- name: fct_orders
+  description: 'One row per B2C order, all statuses (EUR). booked_* = checkout values; P&L columns are ledger-based (recognized on delivery, net of returns) with costs as positive amounts. is_demand_order
+    = paid and not cancelled.
 
-  # ---------- sales ----------
-  - name: fct_orders
-    description: >
-      One row per B2C order, all statuses (EUR). booked_* = checkout values; P&L columns are ledger-based
-      (recognized on delivery, net of returns) with costs as positive amounts. is_demand_order = paid and not cancelled.
-    columns:
-      - name: order_id
-        tests: [unique, not_null]
-      - name: customer_id
-        tests:
-          - not_null
-          - relationships:
-              arguments: {to: ref('dim_customers'), field: customer_id}
-      - name: is_demand_order
-        tests: [not_null]
-      - name: checkout_campaign_id
-        tests:
-          - relationships:
-              arguments: {to: ref('dim_campaigns'), field: campaign_id}
-  - name: fct_order_items
-    description: "One row per B2C order item (EUR), same P&L ladder as fct_orders; items sum exactly to their order."
-    columns:
-      - name: order_item_id
-        tests: [unique, not_null]
-      - name: order_id
-        tests:
-          - relationships:
-              arguments: {to: ref('fct_orders'), field: order_id}
-      - name: product_id
-        tests:
-          - relationships:
-              arguments: {to: ref('dim_products'), field: product_id}
-  - name: fct_returns
-    description: "One row per returned order item (EUR)."
-    columns:
-      - name: return_item_id
-        tests: [unique, not_null]
-      - name: order_item_id
-        tests:
-          - relationships:
-              arguments: {to: ref('fct_order_items'), field: order_item_id}
-
-  # ---------- marketing ----------
-  - name: fct_sessions
-    description: "One row per web session: funnel steps, conversion and order value (EUR)."
-    columns:
-      - name: session_id
-        tests: [unique, not_null]
-      - name: channel_id
-        tests: [not_null]
-  - name: fct_marketing_daily
-    description: "Campaign x day: spend, impressions, clicks, sessions and attributed results per attribution model (EUR). Never add models together."
-    columns:
-      - name: campaign_day_key
-        tests: [unique, not_null]
-      - name: campaign_id
-        tests:
-          - relationships:
-              arguments: {to: ref('dim_campaigns'), field: campaign_id}
-
-  # ---------- crm ----------
-  - name: fct_email_messages
-    description: "One row per email message: delivery, engagement, click orders (EUR), opt-in at send time."
-    columns:
-      - name: message_id
-        tests: [unique, not_null]
-  - name: fct_experiment_assignments
-    description: "One row per experiment assignment: window outcome and matured return-adjusted outcome (EUR)."
-    columns:
-      - name: assignment_id
-        tests: [unique, not_null]
-
-  # ---------- product ----------
-  - name: fct_inventory_daily
-    description: "Product x warehouse x day stock snapshot (EUR). Semi-additive: do not sum stock across days."
-    columns:
-      - name: inventory_day_id
-        tests: [unique, not_null]
-
-  # ---------- planning ----------
-  - name: fct_plan_vs_actual
-    description: "Category x month: B2C actuals vs budget of the covering planning version (EUR)."
-    columns:
-      - name: category_month_key
-        tests: [unique, not_null]
-
-  # ---------- b2b ----------
-  - name: fct_b2b_orders
-    description: "One row per B2B order (EUR, costs positive). Separate from B2C."
-    columns:
-      - name: order_id
-        tests: [unique, not_null]
-  - name: fct_b2b_pipeline
-    description: "One row per B2B opportunity (EUR)."
-    columns:
-      - name: opportunity_id
-        tests: [unique, not_null]
+    '
+  columns:
+  - name: order_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the order.
+  - name: customer_id
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_customers')
+          field: customer_id
+    description: Identifier of the customer.
+  - name: session_id
+    description: Identifier of the session.
+  - name: placed_at
+    description: Timestamp of placed (true UTC).
+  - name: placed_at_local
+    description: Berlin local time of placed (DATETIME).
+  - name: placed_date
+    description: 'Date: placed (Berlin).'
+  - name: placed_month
+    description: 'Date: placed month (Berlin).'
+  - name: status
+    description: Lifecycle status.
+  - name: currency
+    description: Currency.
+  - name: is_pending_payment
+    description: True when no payment was ever captured (status Pending_payment).
+  - name: is_cancelled
+    description: True when the order was cancelled before shipment.
+  - name: is_paid
+    description: True when a payment was captured.
+  - name: is_demand_order
+    tests:
+    - not_null
+    description: True when the order was paid and not cancelled. Use for order counts and AOV.
+  - name: has_recognized_revenue
+    description: True when any merchandise revenue has been recognized (at least one parcel delivered).
+  - name: has_return
+    description: True when the order has a return (RMA).
+  - name: payment_method
+    description: Payment method.
+  - name: captured_on
+    description: 'Date: captured (Berlin).'
+  - name: first_revenue_on
+    description: 'Date: first revenue (Berlin).'
+  - name: cancelled_on
+    description: 'Date: cancelled (Berlin).'
+  - name: shipment_count
+    description: Shipment count (count/number).
+  - name: first_shipped_on
+    description: 'Date: first shipped (Berlin).'
+  - name: fully_delivered_on
+    description: 'Date: fully delivered (Berlin).'
+  - name: late_shipments
+    description: Late shipments (count/number).
+  - name: return_status
+    description: Return status.
+  - name: return_reason
+    description: Return reason.
+  - name: refund_type
+    description: Refund type.
+  - name: refunded_on
+    description: 'Date: refunded (Berlin).'
+  - name: checkout_campaign_id
+    tests:
+    - relationships:
+        arguments:
+          to: ref('dim_campaigns')
+          field: campaign_id
+    description: Campaign of the checkout session, used to allocate marketing cost.
+  - name: acquisition_class
+    description: First_paid_checkout or Repeat_paid_checkout, from the marketing allocation.
+  - name: customer_order_number
+    description: Sequence of this demand order within the customer's history (1 = first).
+  - name: is_first_order
+    description: True for the customer's first demand order.
+  - name: days_since_previous_order
+    description: Days since previous order (days).
+  - name: cohort_month
+    description: Month of the customer's first demand order.
+  - name: units
+    description: Units (units).
+  - name: merchandise_list_eur
+    description: Merchandise value at list price before discounts (EUR).
+  - name: discount_eur
+    description: Discount granted (EUR).
+  - name: booked_net_merchandise_eur
+    description: Net merchandise value at checkout after discounts, before returns (demand view, EUR).
+  - name: shipping_charge_eur
+    description: Shipping charged to the customer at checkout (EUR).
+  - name: booked_total_eur
+    description: 'Order total at checkout: net merchandise + shipping charge (EUR).'
+  - name: captured_eur
+    description: Amount captured by the payment provider (EUR).
+  - name: refunded_eur
+    description: Cash refunded for returns or cancellation (EUR).
+  - name: gross_merchandise_revenue_eur
+    description: Merchandise revenue recognized on parcel delivery, before returns (EUR).
+  - name: merchandise_returns_eur
+    description: Merchandise credited back to customers on returns (EUR, positive = deduction).
+  - name: shipping_revenue_eur
+    description: Shipping charge recognized on final delivery (EUR).
+  - name: shipping_returns_eur
+    description: Shipping credited back on returns (EUR, positive = deduction).
+  - name: net_revenue_eur
+    description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+  - name: product_cost_eur
+    description: Standard landed cost of delivered goods (EUR).
+  - name: cost_recovery_eur
+    description: Product cost recovered from resellable returns (EUR, reduces cost).
+  - name: supplier_funding_eur
+    description: Vendor funding of promotions, net of reversals on returns (EUR, reduces cost).
+  - name: net_product_cost_eur
+    description: Product cost - cost recovery - supplier funding (EUR).
+  - name: gross_profit_eur
+    description: Net revenue - net product cost (EUR).
+  - name: fulfillment_cost_eur
+    description: Carrier, pick & pack and packaging cost (EUR).
+  - name: payment_fee_eur
+    description: Payment processing fee; also charged on cancelled orders (EUR).
+  - name: return_processing_cost_eur
+    description: Cost of handling returns (EUR).
+  - name: variable_cost_eur
+    description: Fulfillment + payment fee + return processing (EUR).
+  - name: contribution_before_marketing_eur
+    description: Gross profit - variable cost (EUR).
+  - name: marketing_cost_eur
+    description: Campaign spend allocated by booked value, dated on the order (EUR).
+  - name: contribution_after_marketing_eur
+    description: Contribution before marketing - marketing cost. Excludes payroll, rent, tax (EUR).
+- name: fct_order_items
+  description: One row per B2C order item (EUR), same P&L ladder as fct_orders; items sum exactly to their order.
+  columns:
+  - name: order_item_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the order item.
+  - name: order_id
+    tests:
+    - relationships:
+        arguments:
+          to: ref('fct_orders')
+          field: order_id
+    description: Identifier of the order.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: placed_date
+    description: 'Date: placed (Berlin).'
+  - name: placed_month
+    description: 'Date: placed month (Berlin).'
+  - name: order_status
+    description: Order status.
+  - name: is_demand_order
+    description: True when the order was paid and not cancelled. Use for order counts and AOV.
+  - name: is_cancelled
+    description: True when the order was cancelled before shipment.
+  - name: is_pending_payment
+    description: True when no payment was ever captured (status Pending_payment).
+  - name: product_id
+    tests:
+    - relationships:
+        arguments:
+          to: ref('dim_products')
+          field: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: brand
+    description: Brand.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: promotion_id
+    description: Identifier of the promotion.
+  - name: is_promoted
+    description: 'Flag: is promoted.'
+  - name: quantity
+    description: Quantity (units).
+  - name: shipped_quantity
+    description: Shipped quantity (units).
+  - name: return_requested_quantity
+    description: Return requested quantity (units).
+  - name: returned_quantity
+    description: Returned quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: unit_price_eur
+    description: Unit price (EUR).
+  - name: unit_landed_cost_eur
+    description: Unit landed cost (EUR).
+  - name: discount_eur
+    description: Discount granted (EUR).
+  - name: booked_net_merchandise_eur
+    description: Net merchandise value at checkout after discounts, before returns (demand view, EUR).
+  - name: gross_merchandise_revenue_eur
+    description: Merchandise revenue recognized on parcel delivery, before returns (EUR).
+  - name: merchandise_returns_eur
+    description: Merchandise credited back to customers on returns (EUR, positive = deduction).
+  - name: shipping_revenue_eur
+    description: Shipping charge recognized on final delivery (EUR).
+  - name: shipping_returns_eur
+    description: Shipping credited back on returns (EUR, positive = deduction).
+  - name: net_revenue_eur
+    description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+  - name: product_cost_eur
+    description: Standard landed cost of delivered goods (EUR).
+  - name: cost_recovery_eur
+    description: Product cost recovered from resellable returns (EUR, reduces cost).
+  - name: supplier_funding_eur
+    description: Vendor funding of promotions, net of reversals on returns (EUR, reduces cost).
+  - name: net_product_cost_eur
+    description: Product cost - cost recovery - supplier funding (EUR).
+  - name: gross_profit_eur
+    description: Net revenue - net product cost (EUR).
+  - name: fulfillment_cost_eur
+    description: Carrier, pick & pack and packaging cost (EUR).
+  - name: payment_fee_eur
+    description: Payment processing fee; also charged on cancelled orders (EUR).
+  - name: return_processing_cost_eur
+    description: Cost of handling returns (EUR).
+  - name: variable_cost_eur
+    description: Fulfillment + payment fee + return processing (EUR).
+  - name: contribution_before_marketing_eur
+    description: Gross profit - variable cost (EUR).
+  - name: marketing_cost_eur
+    description: Campaign spend allocated by booked value, dated on the order (EUR).
+  - name: contribution_after_marketing_eur
+    description: Contribution before marketing - marketing cost. Excludes payroll, rent, tax (EUR).
+- name: fct_returns
+  description: One row per returned order item (EUR).
+  columns:
+  - name: return_item_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the return item.
+  - name: return_id
+    description: Identifier of the return.
+  - name: order_id
+    description: Identifier of the order.
+  - name: order_item_id
+    tests:
+    - relationships:
+        arguments:
+          to: ref('fct_order_items')
+          field: order_item_id
+    description: Identifier of the order item.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: return_status
+    description: Return status.
+  - name: return_reason
+    description: Return reason.
+  - name: is_refunded
+    description: 'Flag: is refunded.'
+  - name: placed_date
+    description: 'Date: placed (Berlin).'
+  - name: requested_on
+    description: 'Date: requested (Berlin).'
+  - name: received_on
+    description: 'Date: received (Berlin).'
+  - name: days_order_to_request
+    description: Days order to request (days).
+  - name: condition
+    description: Condition.
+  - name: is_resellable
+    description: 'Flag: is resellable.'
+  - name: ordered_quantity
+    description: Ordered quantity (units).
+  - name: requested_quantity
+    description: Requested quantity (units).
+  - name: received_quantity
+    description: Received quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: refunded_quantity
+    description: Refunded quantity (units).
+  - name: refund_due_eur
+    description: Refund due (EUR).
+  - name: refunded_eur
+    description: Cash refunded for returns or cancellation (EUR).
+  - name: recoverable_cost_eur
+    description: Recoverable cost (EUR).
+  - name: supplier_funding_reversed_eur
+    description: Supplier funding reversed (EUR).
+- name: fct_sessions
+  description: 'One row per web session: funnel steps, conversion and order value (EUR).'
+  columns:
+  - name: session_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the session.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: anonymous_visitor_id
+    description: Identifier of the anonymous visitor.
+  - name: identity_mode
+    description: known_registered (logged-in customer) or anonymous_unlinked.
+  - name: is_known_customer
+    description: 'Flag: is known customer.'
+  - name: started_at
+    description: Timestamp of started (true UTC).
+  - name: started_at_local
+    description: Berlin local time of started (DATETIME).
+  - name: started_date
+    description: 'Date: started (Berlin).'
+  - name: duration_seconds
+    description: Duration seconds (count/number).
+  - name: device
+    description: Device.
+  - name: landing_page
+    description: Landing page.
+  - name: campaign_id
+    description: Identifier of the campaign.
+  - name: channel_id
+    tests:
+    - not_null
+    description: Identifier of the channel.
+  - name: channel_class
+    description: Channel class.
+  - name: is_email_click_session
+    description: 'Flag: is email click session.'
+  - name: email_message_id
+    description: Identifier of the email message.
+  - name: events
+    description: Events (count/number).
+  - name: reached_view_item
+    description: 'Flag: reached view item.'
+  - name: reached_add_to_cart
+    description: 'Flag: reached add to cart.'
+  - name: reached_begin_checkout
+    description: 'Flag: reached begin checkout.'
+  - name: had_payment_failure
+    description: 'Flag: had payment failure.'
+  - name: placed_order
+    description: True when the session produced any order (any status).
+  - name: converted
+    description: True when the session produced a demand order.
+  - name: order_id
+    description: Identifier of the order.
+  - name: booked_net_merchandise_eur
+    description: Net merchandise value at checkout after discounts, before returns (demand view, EUR).
+  - name: net_revenue_eur
+    description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+  - name: contribution_after_marketing_eur
+    description: Contribution before marketing - marketing cost. Excludes payroll, rent, tax (EUR).
+- name: fct_marketing_daily
+  description: 'Campaign x day: spend, impressions, clicks, sessions and attributed results per attribution model (EUR). Never add models together.'
+  columns:
+  - name: campaign_day_key
+    tests:
+    - unique
+    - not_null
+    description: 'Surrogate key: campaign day.'
+  - name: campaign_id
+    tests:
+    - relationships:
+        arguments:
+          to: ref('dim_campaigns')
+          field: campaign_id
+    description: Identifier of the campaign.
+  - name: campaign_name
+    description: Campaign name.
+  - name: channel_id
+    description: Identifier of the channel.
+  - name: channel_class
+    description: Channel class.
+  - name: objective
+    description: Objective.
+  - name: activity_date
+    description: 'Date: activity (Berlin).'
+  - name: spend_eur
+    description: Campaign spend on the spend day (EUR).
+  - name: impressions
+    description: Impressions (count/number).
+  - name: clicks
+    description: Clicks (count/number).
+  - name: sessions
+    description: Sessions (count/number).
+  - name: first_touch_orders
+    description: Paid orders attributed to the campaign (first touch); fractional for linear.
+  - name: first_touch_booked_merchandise_eur
+    description: Booked net merchandise at paid checkout attributed (first touch, EUR).
+  - name: first_touch_net_revenue_eur
+    description: Realised ledger net revenue attributed (first touch, EUR).
+  - name: first_touch_contribution_eur
+    description: Realised contribution before marketing attributed (first touch, EUR).
+  - name: last_touch_orders
+    description: Paid orders attributed to the campaign (last touch); fractional for linear.
+  - name: last_touch_booked_merchandise_eur
+    description: Booked net merchandise at paid checkout attributed (last touch, EUR).
+  - name: last_touch_net_revenue_eur
+    description: Realised ledger net revenue attributed (last touch, EUR).
+  - name: last_touch_contribution_eur
+    description: Realised contribution before marketing attributed (last touch, EUR).
+  - name: linear_orders
+    description: Paid orders attributed to the campaign (linear); fractional for linear.
+  - name: linear_booked_merchandise_eur
+    description: Booked net merchandise at paid checkout attributed (linear, EUR).
+  - name: linear_net_revenue_eur
+    description: Realised ledger net revenue attributed (linear, EUR).
+  - name: linear_contribution_eur
+    description: Realised contribution before marketing attributed (linear, EUR).
+- name: fct_email_messages
+  description: 'One row per email message: delivery, engagement, click orders (EUR), opt-in at send time.'
+  columns:
+  - name: message_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the message.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: campaign_id
+    description: Identifier of the campaign.
+  - name: assignment_id
+    description: Identifier of the assignment.
+  - name: promotion_id
+    description: Identifier of the promotion.
+  - name: message_purpose
+    description: Message purpose.
+  - name: sent_on
+    description: 'Date: sent (Berlin).'
+  - name: delivery_status
+    description: Delivery status.
+  - name: is_delivered
+    description: 'Flag: is delivered.'
+  - name: was_opened
+    description: 'Flag: was opened.'
+  - name: was_clicked
+    description: 'Flag: was clicked.'
+  - name: first_opened_at
+    description: Timestamp of first opened (true UTC).
+  - name: first_clicked_at
+    description: Timestamp of first clicked (true UTC).
+  - name: click_sessions
+    description: Click sessions (count/number).
+  - name: click_orders
+    description: Click orders (count/number).
+  - name: click_booked_net_merchandise_eur
+    description: Click booked net merchandise (EUR).
+  - name: click_net_revenue_eur
+    description: Click net revenue (EUR).
+  - name: opted_in_at_send
+    description: Opted in at send.
+  - name: sent_without_opt_in
+    description: True when the customer was not opted in at send time (compliance check).
+- name: fct_experiment_assignments
+  description: 'One row per experiment assignment: window outcome and matured return-adjusted outcome (EUR).'
+  columns:
+  - name: assignment_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the assignment.
+  - name: experiment_id
+    description: Identifier of the experiment.
+  - name: experiment_name
+    description: Experiment name.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: variant
+    description: Variant.
+  - name: is_treatment
+    description: True for the offer group, false for the holdout.
+  - name: allocation_probability
+    description: Probability of assignment to the variant (0-1).
+  - name: assigned_on
+    description: 'Date: assigned (Berlin).'
+  - name: horizon_end
+    description: 'Date: horizon end (Berlin).'
+  - name: window_orders
+    description: Window orders (count/number).
+  - name: converted_in_window
+    description: Converted in window.
+  - name: primary_outcome_eur
+    description: Net merchandise booked on demand orders in the experiment window (EUR).
+  - name: is_return_matured
+    description: True when 90 days have passed since the experiment window (return-adjusted outcome is final).
+  - name: return_adjusted_outcome_eur
+    description: Ledger net merchandise revenue of window orders after returns; NULL until matured (EUR).
+  - name: experiment_emails_sent
+    description: Experiment emails sent (count/number).
+  - name: experiment_emails_opened
+    description: Experiment emails opened (count/number).
+- name: fct_inventory_daily
+  description: 'Product x warehouse x day stock snapshot (EUR). Semi-additive: do not sum stock across days.'
+  columns:
+  - name: inventory_day_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the inventory day.
+  - name: product_id
+    description: Identifier of the product.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: day
+    description: 'Date: day (Berlin).'
+  - name: opening_units
+    description: Opening units (units).
+  - name: receipt_units
+    description: Receipt units (units).
+  - name: shipped_units
+    description: Shipped units (units).
+  - name: restocked_units
+    description: Restocked units (units).
+  - name: closing_units
+    description: Closing units (units).
+  - name: unit_landed_cost_eur
+    description: Unit landed cost (EUR).
+  - name: closing_stock_value_eur
+    description: 'Closing stock x standard landed cost (EUR). Snapshot: do not sum across days.'
+  - name: is_stockout
+    description: True when closing stock is zero.
+  - name: is_below_reorder_point
+    description: True when closing stock is below the reorder point of 50 units.
+  - name: avg_daily_shipped_28d
+    description: Average units shipped per day over the trailing 28 days.
+  - name: days_of_cover
+    description: Closing units / avg_daily_shipped_28d; NULL when nothing shipped.
+- name: fct_plan_vs_actual
+  description: 'Category x month: B2C actuals vs budget of the covering planning version (EUR).'
+  columns:
+  - name: category_month_key
+    tests:
+    - unique
+    - not_null
+    description: 'Surrogate key: category month.'
+  - name: category_id
+    description: Identifier of the category.
+  - name: category_name
+    description: Category name.
+  - name: month
+    description: 'Date: month (Berlin).'
+  - name: period_role
+    description: historical_scenario for months with actuals, future_budget for budget-only months.
+  - name: planning_version_id
+    description: Budget version whose horizon covers the month (one per year).
+  - name: plan_basis
+    description: Plan basis.
+  - name: actual_net_merchandise_revenue_eur
+    description: Actual net merchandise revenue for the category-month (EUR).
+  - name: plan_net_merchandise_revenue_eur
+    description: Plan net merchandise revenue for the category-month (EUR).
+  - name: net_merchandise_revenue_variance_eur
+    description: Net merchandise revenue variance (EUR).
+  - name: actual_contribution_before_marketing_eur
+    description: Actual contribution before marketing for the category-month (EUR).
+  - name: plan_contribution_before_marketing_eur
+    description: Plan contribution before marketing for the category-month (EUR).
+  - name: contribution_variance_eur
+    description: Contribution variance (EUR).
+- name: fct_b2b_orders
+  description: One row per B2B order (EUR, costs positive). Separate from B2C.
+  columns:
+  - name: order_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the order.
+  - name: quote_id
+    description: Identifier of the quote.
+  - name: opportunity_id
+    description: Identifier of the opportunity.
+  - name: account_id
+    description: Identifier of the account.
+  - name: account_name
+    description: Account name.
+  - name: sector
+    description: Sector.
+  - name: region
+    description: Region.
+  - name: ordered_on
+    description: 'Date: ordered (Berlin).'
+  - name: captured_on
+    description: 'Date: captured (Berlin).'
+  - name: shipped_on
+    description: 'Date: shipped (Berlin).'
+  - name: delivered_on
+    description: 'Date: delivered (Berlin).'
+  - name: cancelled_on
+    description: 'Date: cancelled (Berlin).'
+  - name: returned_on
+    description: 'Date: returned (Berlin).'
+  - name: refunded_on
+    description: 'Date: refunded (Berlin).'
+  - name: fulfillment_status
+    description: Fulfillment status.
+  - name: payment_status
+    description: Payment status.
+  - name: return_status
+    description: Return status.
+  - name: scenario_case
+    description: Scenario case.
+  - name: currency
+    description: Currency.
+  - name: is_cancelled
+    description: True when the order was cancelled before shipment.
+  - name: order_lines
+    description: Order lines (count/number).
+  - name: ordered_units
+    description: Ordered units (units).
+  - name: fulfilled_units
+    description: Fulfilled units (units).
+  - name: cancelled_units
+    description: Cancelled units (units).
+  - name: returned_units
+    description: Returned units (units).
+  - name: restocked_units
+    description: Restocked units (units).
+  - name: ordered_net_merchandise_eur
+    description: Ordered net merchandise (EUR).
+  - name: delivered_net_merchandise_eur
+    description: Delivered net merchandise (EUR).
+  - name: net_revenue_eur
+    description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+  - name: net_product_cost_eur
+    description: Product cost - cost recovery - supplier funding (EUR).
+  - name: fulfillment_cost_eur
+    description: Carrier, pick & pack and packaging cost (EUR).
+  - name: payment_fee_eur
+    description: Payment processing fee; also charged on cancelled orders (EUR).
+  - name: return_processing_cost_eur
+    description: Cost of handling returns (EUR).
+  - name: contribution_eur
+    description: Contribution (EUR).
+  - name: cash_refund_eur
+    description: Cash refund (EUR).
+  - name: cancellation_refund_eur
+    description: Cancellation refund (EUR).
+- name: fct_b2b_pipeline
+  description: One row per B2B opportunity (EUR).
+  columns:
+  - name: opportunity_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the opportunity.
+  - name: account_id
+    description: Identifier of the account.
+  - name: account_name
+    description: Account name.
+  - name: sector
+    description: Sector.
+  - name: region
+    description: Region.
+  - name: account_status
+    description: Account status.
+  - name: owner
+    description: Owner.
+  - name: source
+    description: Source.
+  - name: stage
+    description: Stage.
+  - name: is_won
+    description: 'Flag: is won.'
+  - name: is_lost
+    description: 'Flag: is lost.'
+  - name: is_open
+    description: 'Flag: is open.'
+  - name: created_on
+    description: 'Date: created (Berlin).'
+  - name: qualified_on
+    description: 'Date: qualified (Berlin).'
+  - name: closed_on
+    description: 'Date: closed (Berlin).'
+  - name: days_to_close
+    description: Days to close (days).
+  - name: expected_value_eur
+    description: Expected value (EUR).
+  - name: win_probability
+    description: Probability of winning the opportunity (0-1).
+  - name: weighted_value_eur
+    description: Expected value x win probability; NULL where the source has no probability (EUR).
+  - name: loss_reason
+    description: Loss reason.
+  - name: quote_versions
+    description: Quote versions (count/number).
+  - name: latest_quote_version
+    description: Latest quote version (count/number).
+  - name: latest_quote_id
+    description: Identifier of the latest quote.
+  - name: latest_quote_status
+    description: Latest quote status.
+  - name: latest_quote_total_eur
+    description: Latest quote total (EUR).
+  - name: accepted_quote_id
+    description: Identifier of the accepted quote.
+  - name: accepted_on
+    description: 'Date: accepted (Berlin).'
+  - name: order_id
+    description: Identifier of the order.
+  - name: order_net_revenue_eur
+    description: Order net revenue (EUR).
+  - name: order_contribution_eur
+    description: Order contribution (EUR).
+- name: dim_date
+  description: One row per calendar day with calendar attributes and planning period role.
+  columns:
+  - name: date_day
+    tests:
+    - unique
+    - not_null
+    description: 'Date: date day (Berlin).'
+  - name: year
+    description: Year (count/number).
+  - name: quarter
+    description: Quarter (count/number).
+  - name: month_number
+    description: Month number (count/number).
+  - name: month_name
+    description: Month name.
+  - name: month_start
+    description: 'Date: month start (Berlin).'
+  - name: iso_week_start
+    description: 'Date: iso week start (Berlin).'
+  - name: iso_week
+    description: Iso week (count/number).
+  - name: day_of_week
+    description: Day of week (count/number).
+  - name: day_name
+    description: Day name.
+  - name: is_weekend
+    description: 'Flag: is weekend.'
+  - name: is_within_data
+    description: True for days on or before the data cutoff (2026-09-30).
+  - name: period_role
+    description: historical_scenario for months with actuals, future_budget for budget-only months.
+- name: dim_promotions
+  description: 'One row per promotion: window, discount and supplier-funded share.'
+  columns:
+  - name: promotion_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the promotion.
+  - name: promotion_name
+    description: Promotion name.
+  - name: starts_on
+    description: 'Date: starts (Berlin).'
+  - name: ends_on
+    description: 'Date: ends (Berlin).'
+  - name: promotion_days
+    description: Promotion days (days).
+  - name: discount_bps
+    description: Discount in basis points (100 bps = 1%).
+  - name: discount_rate
+    description: Discount rate (0-1).
+  - name: supplier_funding_bps
+    description: Supplier funding in basis points (100 bps = 1%).
+  - name: supplier_funding_rate
+    description: Supplier funding rate (0-1).
+  - name: eligibility_rule
+    description: Eligibility rule.
+  - name: promotion_type
+    description: Promotion type.
+- name: dim_suppliers
+  description: One row per supplier with standard lead time and catalogue size.
+  columns:
+  - name: supplier_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the supplier.
+  - name: supplier_name
+    description: Supplier name.
+  - name: lead_time_days
+    description: Lead time days (days).
+  - name: products
+    description: Products (count/number).
+- name: fct_shipments
+  description: 'One row per shipment (parcel): delivery performance and fulfillment cost (EUR).'
+  columns:
+  - name: shipment_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the shipment.
+  - name: order_id
+    tests:
+    - relationships:
+        arguments:
+          to: ref('fct_orders')
+          field: order_id
+    description: Identifier of the order.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: carrier
+    description: Carrier.
+  - name: parcel_number
+    description: Parcel number (count/number).
+  - name: parcels_in_order
+    description: Parcels in order (count/number).
+  - name: placed_date
+    description: 'Date: placed (Berlin).'
+  - name: shipped_on
+    description: 'Date: shipped (Berlin).'
+  - name: promised_delivery_on
+    description: 'Date: promised delivery (Berlin).'
+  - name: delivered_on
+    description: 'Date: delivered (Berlin).'
+  - name: shipment_lines
+    description: Shipment lines (count/number).
+  - name: units
+    description: Units (units).
+  - name: days_order_to_ship
+    description: Days order to ship (days).
+  - name: transit_days
+    description: Transit days (days).
+  - name: days_order_to_delivery
+    description: Days order to delivery (days).
+  - name: is_delivered
+    description: 'Flag: is delivered.'
+  - name: is_on_time
+    description: True when the parcel was delivered on or before the promised date.
+  - name: is_late
+    description: True when the parcel was delivered after the promised date.
+  - name: days_late
+    description: Days late (days).
+  - name: carrier_cost_eur
+    description: Carrier cost (EUR).
+  - name: pick_pack_cost_eur
+    description: Pick pack cost (EUR).
+  - name: packaging_cost_eur
+    description: Packaging cost (EUR).
+  - name: fulfillment_cost_eur
+    description: Carrier, pick & pack and packaging cost (EUR).
+- name: fct_payment_attempts
+  description: One row per payment attempt with journey flags (EUR).
+  columns:
+  - name: attempt_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the attempt.
+  - name: order_id
+    description: Identifier of the order.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: attempted_on
+    description: 'Date: attempted (Berlin).'
+  - name: attempt_number
+    description: Attempt number (count/number).
+  - name: is_first_attempt
+    description: 'Flag: is first attempt.'
+  - name: is_last_attempt
+    description: 'Flag: is last attempt.'
+  - name: outcome
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - Successful
+          - Failed
+    description: Outcome.
+  - name: failure_reason
+    description: Failure reason.
+  - name: is_successful
+    description: 'Flag: is successful.'
+  - name: is_failed
+    description: 'Flag: is failed.'
+  - name: is_recovered_failure
+    description: True for a failed attempt whose order was paid by a later attempt.
+  - name: order_paid
+    description: Order paid.
+  - name: payment_method
+    description: Payment method.
+  - name: order_status
+    description: Order status.
+  - name: amount_eur
+    description: Amount (EUR).
+- name: fct_order_status_events
+  description: One row per order status change (order lifecycle).
+  columns:
+  - name: status_event_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the status event.
+  - name: order_id
+    description: Identifier of the order.
+  - name: occurred_on
+    description: 'Date: occurred (Berlin).'
+  - name: status
+    description: Lifecycle status.
+  - name: reason
+    description: Reason.
+  - name: status_sequence
+    description: Status sequence (count/number).
+  - name: previous_status
+    description: Previous status.
+  - name: days_since_previous_status
+    description: Days since previous status (days).
+  - name: days_since_placed
+    description: Days since placed (days).
+- name: fct_carts
+  description: 'One row per cart: list-price value (EUR) and outcome (converted / abandoned).'
+  columns:
+  - name: cart_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the cart.
+  - name: session_id
+    description: Identifier of the session.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: is_known_customer
+    description: 'Flag: is known customer.'
+  - name: created_at
+    description: Timestamp of created (true UTC).
+  - name: created_at_local
+    description: Berlin local time of created (DATETIME).
+  - name: created_date
+    description: 'Date: created (Berlin).'
+  - name: cart_lines
+    description: Cart lines (count/number).
+  - name: units
+    description: Units (units).
+  - name: distinct_products
+    description: Distinct products (count/number).
+  - name: first_added_at
+    description: Timestamp of first added (true UTC).
+  - name: last_added_at
+    description: Timestamp of last added (true UTC).
+  - name: cart_value_eur
+    description: Cart value at the list price valid on the day each item was added (EUR estimate).
+  - name: order_id
+    description: Identifier of the order.
+  - name: is_converted
+    description: True when an order references the cart.
+  - name: is_abandoned
+    description: True when no order references the cart.
+  - name: is_demand_converted
+    description: True when the cart's order was paid and not cancelled.
+- name: fct_web_events
+  description: One row per web event (synthetic, plus GA4 when enabled).
+  columns:
+  - name: event_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the event.
+  - name: session_id
+    description: Identifier of the session.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: occurred_at
+    description: Timestamp of occurred (true UTC).
+  - name: occurred_at_local
+    description: Berlin local time of occurred (DATETIME).
+  - name: occurred_date
+    description: 'Date: occurred (Berlin).'
+  - name: event_name
+    description: Event name.
+  - name: product_id
+    description: Identifier of the product.
+  - name: cart_id
+    description: Identifier of the cart.
+  - name: transaction_id
+    description: Identifier of the transaction.
+  - name: quantity
+    description: Quantity (units).
+  - name: capture_channel
+    description: How the event was captured (browser, server or ga4_web).
+  - name: is_server_side
+    description: True for events captured server-side (no browser session).
+  - name: has_session
+    description: 'Flag: has session.'
+  - name: data_source
+    description: synthetic or ga4.
+- name: fct_consent_events
+  description: One row per email consent event classified as Initial / Opt_in / Opt_out / Unchanged.
+  columns:
+  - name: consent_event_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the consent event.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: occurred_on
+    description: 'Date: occurred (Berlin).'
+  - name: email_opt_in
+    description: Email opt in.
+  - name: previous_opt_in
+    description: Previous opt in.
+  - name: reason
+    description: Reason.
+  - name: event_number
+    description: Event number (count/number).
+  - name: change_type
+    description: Initial, Opt_in, Opt_out or Unchanged versus the previous consent state.
+- name: fct_product_prices
+  description: 'Product x day list price and landed cost (EUR). Snapshot: average, never sum.'
+  columns:
+  - name: product_day_key
+    tests:
+    - unique
+    - not_null
+    description: 'Surrogate key: product day.'
+  - name: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: day
+    description: 'Date: day (Berlin).'
+  - name: price_id
+    description: Identifier of the price.
+  - name: price_reason
+    description: Price reason.
+  - name: cost_id
+    description: Identifier of the cost.
+  - name: list_price_eur
+    tests:
+    - not_null
+    description: List price (EUR).
+  - name: landed_cost_eur
+    description: Landed cost (EUR).
+  - name: unit_margin_eur
+    description: Unit margin (EUR).
+  - name: unit_margin_rate
+    description: (List price - landed cost) / list price.
+- name: fct_inventory_receipts
+  description: One row per stock receipt with lead time and value (EUR).
+  columns:
+  - name: receipt_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the receipt.
+  - name: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: receipt_type
+    description: Receipt type.
+  - name: is_replenishment
+    description: 'Flag: is replenishment.'
+  - name: ordered_on
+    description: 'Date: ordered (Berlin).'
+  - name: received_on
+    description: 'Date: received (Berlin).'
+  - name: lead_time_days
+    description: Lead time days (days).
+  - name: supplier_standard_lead_time_days
+    description: Supplier standard lead time days (days).
+  - name: lead_time_deviation_days
+    description: Lead time deviation days (days).
+  - name: quantity
+    description: Quantity (units).
+  - name: unit_cost_eur
+    description: Unit cost (EUR).
+  - name: receipt_value_eur
+    description: Receipt value (EUR).
+- name: fct_inventory_movements
+  description: One row per stock movement; quantity_delta signed (+ in, - out).
+  columns:
+  - name: movement_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the movement.
+  - name: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: occurred_on
+    description: 'Date: occurred (Berlin).'
+  - name: movement_type
+    description: Movement type.
+  - name: quantity_delta
+    description: 'Signed stock change: positive in, negative out.'
+  - name: units_in
+    description: Units in (count/number).
+  - name: units_out
+    description: Units out (count/number).
+  - name: source_type
+    description: Source type.
+  - name: source_id
+    description: Identifier of the source.
+- name: dim_b2b_accounts
+  description: One row per B2B account with contact coverage and pipeline totals (EUR).
+  columns:
+  - name: account_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the account.
+  - name: account_name
+    description: Account name.
+  - name: account_status
+    description: Account status.
+  - name: sector
+    description: Sector.
+  - name: region
+    description: Region.
+  - name: created_on
+    description: 'Date: created (Berlin).'
+  - name: contacts
+    description: Contacts (count/number).
+  - name: consented_contacts
+    description: Consented contacts (count/number).
+  - name: suppressed_contacts
+    description: Suppressed contacts (count/number).
+  - name: verified_contacts
+    description: Verified contacts (count/number).
+  - name: opportunities
+    description: Opportunities (count/number).
+  - name: won_opportunities
+    description: Won opportunities (count/number).
+  - name: won_net_revenue_eur
+    description: Won net revenue (EUR).
+- name: fct_b2b_quote_lines
+  description: 'One row per B2B quote line: pricing, expected margin, stock eligibility (EUR).'
+  columns:
+  - name: quote_line_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the quote line.
+  - name: quote_id
+    description: Identifier of the quote.
+  - name: opportunity_id
+    description: Identifier of the opportunity.
+  - name: account_id
+    description: Identifier of the account.
+  - name: product_id
+    description: Identifier of the product.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: quote_version
+    description: Quote version (count/number).
+  - name: quote_status
+    description: Quote status.
+  - name: issued_on
+    description: 'Date: issued (Berlin).'
+  - name: quantity
+    description: Quantity (units).
+  - name: discount_bps
+    description: Discount in basis points (100 bps = 1%).
+  - name: unit_price_eur
+    description: Unit price (EUR).
+  - name: discount_eur
+    description: Discount granted (EUR).
+  - name: net_amount_eur
+    description: Net amount (EUR).
+  - name: landed_cost_eur
+    description: Landed cost (EUR).
+  - name: expected_gross_margin_eur
+    description: Expected gross margin (EUR).
+  - name: available_units_at_quote
+    description: Available units at quote (count/number).
+  - name: stock_eligible
+    description: Stock eligible.
+  - name: available_units_at_acceptance
+    description: Available units at acceptance (count/number).
+  - name: acceptance_stock_eligible
+    description: Acceptance stock eligible.
+- name: fct_b2b_activities
+  description: One row per B2B sales automation activity with compliance checks.
+  columns:
+  - name: activity_id
+    tests:
+    - unique
+    - not_null
+    description: Identifier of the activity.
+  - name: account_id
+    description: Identifier of the account.
+  - name: contact_id
+    description: Identifier of the contact.
+  - name: opportunity_id
+    description: Identifier of the opportunity.
+  - name: activity_type
+    description: Activity type.
+  - name: status
+    description: Lifecycle status.
+  - name: is_blocked
+    description: 'Flag: is blocked.'
+  - name: occurred_at
+    description: Timestamp of occurred (true UTC).
+  - name: occurred_at_local
+    description: Berlin local time of occurred (DATETIME).
+  - name: occurred_date
+    description: 'Date: occurred (Berlin).'
+  - name: execution_id
+    description: Identifier of the execution.
+  - name: consent_checked
+    description: Consent checked.
+  - name: suppression_checked
+    description: Suppression checked.
+  - name: human_approval
+    description: Human approval.
+  - name: source
+    description: Source.
+  - name: payload_json
+    description: Payload json.
