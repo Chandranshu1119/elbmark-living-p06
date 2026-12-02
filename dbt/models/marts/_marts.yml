@@ -1,10 +1,40 @@
 version: 2
 
 models:
+  # ---------- core ----------
+  - name: metricflow_time_spine
+    description: "Daily time spine (2023-01-01..2027-12-31) for the dbt Semantic Layer."
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+        tests: [unique, not_null]
+  - name: dim_customers
+    description: "One row per customer: attributes, acquisition, latest email consent, lifetime stats over demand orders (EUR)."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: lifetime_orders
+        tests: [not_null, non_negative]
+  - name: dim_products
+    description: "One row per product with category, supplier, warehouse and price/cost at the data cutoff (EUR)."
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: current_price_eur
+        tests: [not_null]
+  - name: dim_campaigns
+    description: "One row per campaign with its channel."
+    columns:
+      - name: campaign_id
+        tests: [unique, not_null]
+
+  # ---------- sales ----------
   - name: fct_orders
     description: >
-      One row per order, all statuses. EUR. net_* / gross_profit / contribution_* are ledger-based (recognized on delivery,
-      net of return credits); booked_* / merchandise_* are checkout values. Use is_demand_order for demand KPIs.
+      One row per B2C order, all statuses (EUR). booked_* = checkout values; P&L columns are ledger-based
+      (recognized on delivery, net of returns) with costs as positive amounts. is_demand_order = paid and not cancelled.
     columns:
       - name: order_id
         tests: [unique, not_null]
@@ -13,17 +43,87 @@ models:
           - not_null
           - relationships:
               arguments: {to: ref('dim_customers'), field: customer_id}
-      - name: status
-        tests: [not_null]
       - name: is_demand_order
         tests: [not_null]
-  - name: dim_customers
-    description: "One row per customer; order stats over demand orders (paid, not cancelled); latest email consent. EUR."
+      - name: checkout_campaign_id
+        tests:
+          - relationships:
+              arguments: {to: ref('dim_campaigns'), field: campaign_id}
+  - name: fct_order_items
+    description: "One row per B2C order item (EUR), same P&L ladder as fct_orders; items sum exactly to their order."
     columns:
-      - name: customer_id
+      - name: order_item_id
         tests: [unique, not_null]
-  - name: fct_sessions_daily
-    description: "Sessions per Berlin date and device."
+      - name: order_id
+        tests:
+          - relationships:
+              arguments: {to: ref('fct_orders'), field: order_id}
+      - name: product_id
+        tests:
+          - relationships:
+              arguments: {to: ref('dim_products'), field: product_id}
+  - name: fct_returns
+    description: "One row per returned order item (EUR)."
     columns:
-      - name: session_date
+      - name: return_item_id
+        tests: [unique, not_null]
+      - name: order_item_id
+        tests:
+          - relationships:
+              arguments: {to: ref('fct_order_items'), field: order_item_id}
+
+  # ---------- marketing ----------
+  - name: fct_sessions
+    description: "One row per web session: funnel steps, conversion and order value (EUR)."
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+      - name: channel_id
         tests: [not_null]
+  - name: fct_marketing_daily
+    description: "Campaign x day: spend, impressions, clicks, sessions and attributed results per attribution model (EUR). Never add models together."
+    columns:
+      - name: campaign_day_key
+        tests: [unique, not_null]
+      - name: campaign_id
+        tests:
+          - relationships:
+              arguments: {to: ref('dim_campaigns'), field: campaign_id}
+
+  # ---------- crm ----------
+  - name: fct_email_messages
+    description: "One row per email message: delivery, engagement, click orders (EUR), opt-in at send time."
+    columns:
+      - name: message_id
+        tests: [unique, not_null]
+  - name: fct_experiment_assignments
+    description: "One row per experiment assignment: window outcome and matured return-adjusted outcome (EUR)."
+    columns:
+      - name: assignment_id
+        tests: [unique, not_null]
+
+  # ---------- product ----------
+  - name: fct_inventory_daily
+    description: "Product x warehouse x day stock snapshot (EUR). Semi-additive: do not sum stock across days."
+    columns:
+      - name: inventory_day_id
+        tests: [unique, not_null]
+
+  # ---------- planning ----------
+  - name: fct_plan_vs_actual
+    description: "Category x month: B2C actuals vs budget of the covering planning version (EUR)."
+    columns:
+      - name: category_month_key
+        tests: [unique, not_null]
+
+  # ---------- b2b ----------
+  - name: fct_b2b_orders
+    description: "One row per B2B order (EUR, costs positive). Separate from B2C."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: fct_b2b_pipeline
+    description: "One row per B2B opportunity (EUR)."
+    columns:
+      - name: opportunity_id
+        tests: [unique, not_null]
