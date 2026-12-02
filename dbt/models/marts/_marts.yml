@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: fct_orders
+    description: One row per order with item, payment, refund and margin rollups.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_customers'), field: customer_id}
+      - name: units
+        tests: [not_null]
+  - name: dim_customers
+    description: One row per customer with lifetime order stats.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: fct_sessions_daily
+    description: Sessions per Berlin date and device.
