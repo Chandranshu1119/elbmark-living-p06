@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: stg_web_events_synthetic
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: event_name
+        tests:
+          - accepted_values:
+              arguments:
+                values: [session_start, view_item, add_to_cart, begin_checkout, payment_failed, order_confirmed]
+  - name: stg_sessions
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+      - name: duration_seconds
+        tests:
+          - non_negative
+  - name: stg_orders_confirmed_events
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]

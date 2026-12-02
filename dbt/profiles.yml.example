@@ -1,0 +1,11 @@
+# Copy to ~/.dbt/profiles.yml (never commit credentials). Auth: gcloud auth application-default login
+elbmark_p06:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: project-f7c3b2b3-28fe-443e-b14
+      dataset: p06_dev
+      location: EU
+      threads: 4

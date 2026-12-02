@@ -1,0 +1,13 @@
+name: elbmark_p06
+version: "1.0.0"
+config-version: 2
+profile: elbmark_p06
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+models:
+  elbmark_p06:
+    staging:
+      +materialized: view
+      +schema: staging
