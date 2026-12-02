@@ -1,0 +1,396 @@
+{
+ "exportFormatVersion": 2,
+ "exportTime": "2026-12-02 00:00:00",
+ "containerVersion": {
+  "path": "accounts/6409805814/containers/289927097/versions/0",
+  "accountId": "6409805814",
+  "containerId": "289927097",
+  "containerVersionId": "0",
+  "container": {
+   "path": "accounts/6409805814/containers/289927097",
+   "accountId": "6409805814",
+   "containerId": "289927097",
+   "name": "elbmark-living-shop",
+   "publicId": "GTM-WXMGRHCV",
+   "usageContext": [
+    "WEB"
+   ],
+   "fingerprint": "0",
+   "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/6409805814/containers/289927097/workspaces?apiLink=container"
+  },
+  "tag": [
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "tagId": "20",
+    "name": "GA4 - Event - shop events",
+    "type": "gaawe",
+    "parameter": [
+     {
+      "type": "BOOLEAN",
+      "key": "sendEcommerceData",
+      "value": "true"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "eventName",
+      "value": "{{Event}}"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "getEcommerceDataFrom",
+      "value": "dataLayer"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "measurementIdOverride",
+      "value": "G-M9T0BLXBNY"
+     },
+     {
+      "type": "LIST",
+      "key": "eventSettingsTable",
+      "list": [
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "customer_type"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - customer_type}}"
+         }
+        ]
+       },
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "quote_id"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - quote_id}}"
+         }
+        ]
+       },
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "lead_source"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - lead_source}}"
+         }
+        ]
+       },
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "search_term"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - search_term}}"
+         }
+        ]
+       },
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "page_type"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - page_type}}"
+         }
+        ]
+       },
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "payment_type"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - payment_type}}"
+         }
+        ]
+       },
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "error_reason"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DLV - error_reason}}"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "fingerprint": "0",
+    "firingTriggerId": [
+     "10"
+    ],
+    "tagFiringOption": "ONCE_PER_EVENT",
+    "monitoringMetadata": {
+     "type": "MAP"
+    },
+    "consentSettings": {
+     "consentStatus": "NOT_SET"
+    }
+   }
+  ],
+  "trigger": [
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "triggerId": "10",
+    "name": "CE - shop ecommerce events",
+    "type": "CUSTOM_EVENT",
+    "customEventFilter": [
+     {
+      "type": "MATCH_REGEX",
+      "parameter": [
+       {
+        "type": "TEMPLATE",
+        "key": "arg0",
+        "value": "{{_event}}"
+       },
+       {
+        "type": "TEMPLATE",
+        "key": "arg1",
+        "value": "^(view_item_list|select_item|view_item|add_to_cart|remove_from_cart|view_cart|begin_checkout|add_shipping_info|add_payment_info|purchase|generate_lead|search|view_promotion|select_promotion|payment_failed)$"
+       }
+      ]
+     }
+    ],
+    "fingerprint": "0"
+   }
+  ],
+  "variable": [
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "1",
+    "name": "DLV - customer_type",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "customer_type"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   },
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "2",
+    "name": "DLV - quote_id",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "quote_id"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   },
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "3",
+    "name": "DLV - lead_source",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "lead_source"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   },
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "4",
+    "name": "DLV - search_term",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "search_term"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   },
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "5",
+    "name": "DLV - page_type",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "page_type"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   },
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "6",
+    "name": "DLV - payment_type",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "payment_type"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   },
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "variableId": "7",
+    "name": "DLV - error_reason",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "error_reason"
+     }
+    ],
+    "fingerprint": "0",
+    "formatValue": {}
+   }
+  ],
+  "builtInVariable": [
+   {
+    "accountId": "6409805814",
+    "containerId": "289927097",
+    "type": "EVENT",
+    "name": "Event"
+   }
+  ],
+  "fingerprint": "0",
+  "tagManagerUrl": "x"
+ }
+}
