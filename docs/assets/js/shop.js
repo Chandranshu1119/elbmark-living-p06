@@ -294,7 +294,7 @@
       return;
     }
     root.innerHTML = '<div class="cart-grid"><ul class="clist">' + summaryLines(true) + '</ul><aside class="panel"><h2>Order summary</h2>' + totalsBlock() + '<a class="btn accent block" href="checkout.html">Go to checkout</a></aside></div>';
-    if (first) { send("view_cart", { value: totals().sub, items: cartItems() }); }
+    if (first) { send("view_cart", { value: Math.round(totals().net * 100) / 100, items: cartItems() }); }
   }
 
   document.addEventListener("click", function (e) {
