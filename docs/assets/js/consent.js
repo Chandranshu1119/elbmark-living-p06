@@ -9,6 +9,30 @@
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
 
+  /* Test mode: run localStorage.setItem("elbmark_debug","1") in the browser console.
+     Turns on GA4 DebugView and records outgoing GA4 requests in sessionStorage ("__cap"). Off for normal visitors. */
+  var debug = false;
+  try { debug = window.localStorage.getItem("elbmark_debug") === "1"; } catch (e) { /* ignore */ }
+  if (debug) {
+    var rec = function (kind, url, body) {
+      try {
+        var a = JSON.parse(window.sessionStorage.getItem("__cap") || "[]");
+        a.push({ k: kind, u: String(url).slice(0, 1500), b: body == null ? "" : String(body).slice(0, 3000) });
+        window.sessionStorage.setItem("__cap", JSON.stringify(a));
+      } catch (e) { /* ignore */ }
+    };
+    var sb = navigator.sendBeacon;
+    navigator.sendBeacon = function (u, d) { if (/collect/.test(u)) { rec("beacon", u, d); } return sb.apply(this, arguments); };
+    var ft = window.fetch;
+    window.fetch = function (u, o) { var s = typeof u === "string" ? u : (u && u.url); if (/g\/collect/.test(s)) { rec("fetch", s, o && o.body); } return ft.apply(this, arguments); };
+    var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return xo.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function (b) { if (/g\/collect/.test(this.__u || "")) { rec("xhr", this.__u, b); } return xs.apply(this, arguments); };
+    var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(HTMLImageElement.prototype, "src", { set: function (v) { if (/g\/collect/.test(v)) { rec("img", v, ""); } d.set.call(this, v); }, get: d.get });
+    gtag("set", "debug_mode", true);
+  }
+
   var saved = null;
   try { saved = window.localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
 
