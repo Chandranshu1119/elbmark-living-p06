@@ -141,7 +141,7 @@ models:
       - name: return_status
         tests:
           - accepted_values:
-              arguments: {values: ["Full_return_received", "None", "Partial_return_received", "Requested"]}
+              arguments: {values: ["Full_return_received", "Partial_return_received", "Requested"]}
   - name: stg_b2b_quote_lines
     description: "1:1 staging of p06_raw.b2b_quote_lines. Money in integer EUR cents."
     columns:

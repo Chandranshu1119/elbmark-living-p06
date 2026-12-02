@@ -10,6 +10,7 @@ cd dbt && dbt build
 ```
 
 - `stg` macro (`macros/stg.sql`): one 1:1 view per raw table, explicit columns read from the source at compile time (no `SELECT *`).
+  Options: `renames`, `booleans` (0/1 to BOOL), `json_columns` (to JSON), `null_if` (text sentinels such as 'None' to NULL).
   - **Timestamps:** raw values are Berlin wall-clock time stored as UTC. Each TIMESTAMP column `x_at` becomes
     `x_at` (true UTC instant), `x_at_local` (DATETIME, Berlin wall-clock) and `x_date` (DATE, Berlin). Timezone: `var('local_timezone')`.
   - **Money** stays as exact integer cents (`*_cents`); convert to EUR in marts.
@@ -22,13 +23,33 @@ cd dbt && dbt build
 
 ## Intermediate (`p06_intermediate`, views)
 
-- `int_order_ledger`: commerce ledger pivoted to order grain by component (cents, ledger signs: revenue > 0, costs < 0).
-- `int_order_marketing`: campaign cost allocated per paid order (negated to ledger sign); reconciles to ledger MARKETING.
-- `int_order_fulfillment`, `int_order_after_sales`: shipments, returns and refunds at order grain.
-- `int_order_economics`: one row per order with status flags, booked values and the contribution ladder:
-  `net_revenue` -> `gross_profit` (+ product COGS, COGS recovery, supplier funding) -> `contribution_before_marketing`
-  (+ fulfillment, payment fees, return processing) -> `contribution_after_marketing` (+ allocated marketing).
-  Revenue is ledger-based (recognized on delivery, net of return credits); pending and cancelled orders carry no revenue.
+Business logic, one grain per model. Cents with ledger signs (revenue > 0, costs < 0) unless stated.
+
+| Folder | Model | Grain | Purpose |
+|---|---|---|---|
+| finance | `int_order_ledger` | order | Ledger pivoted by component |
+| finance | `int_order_marketing` | order | Allocated campaign cost (reconciles to ledger MARKETING) |
+| finance | `int_order_economics` | order | Status flags, booked values, contribution ladder |
+| finance | `int_item_ledger_entries` | ledger entry x item | Every ledger cent at item grain with its date (order-wide rows via source allocation, marketing by net-merch weight) |
+| finance | `int_order_item_economics` | order item | Product context, lifecycle quantities, contribution ladder; sums exactly to the order |
+| orders | `int_order_fulfillment` | order | Shipments, delivery, late parcels |
+| orders | `int_order_after_sales` | order | Return and refund |
+| orders | `int_return_items` | return item | Condition, quantities, refund, supplier-funding reversal |
+| orders | `int_customer_orders` | demand order | Order number, first vs repeat, days between orders, cohort |
+| marketing | `int_session_funnel` | session | Funnel steps, resulting order, channel, email click |
+| marketing | `int_campaign_daily` | campaign x day | Spend, clicks, sessions, attributed orders per model (never add models) |
+| marketing | `int_email_messages` | message | Delivery, engagement, click orders, opt-in at send time |
+| marketing | `int_experiment_outcomes` | assignment | Window outcome; return-adjusted outcome NULL until 90 days matured |
+| product | `int_product_daily_price_cost` | product x day | Valid price and landed cost (half-open validity periods) |
+| product | `int_inventory_daily` | product x warehouse x day | Stock value, stock-out, reorder (< 50), days of cover |
+| planning | `int_plan_vs_actual` | category x month | B2C ledger actuals vs the covering planning version |
+| b2b | `int_b2b_order_economics` | B2B order | Line rollups and contribution (separate from B2C) |
+| b2b | `int_b2b_pipeline` | opportunity | Stage, weighted value, quotes, resulting order |
+| web | `int_web_events` | event | Synthetic events, plus GA4 when enabled |
+
+Reconciliation tests (`tests/intermediate/`): item ledger = ledger, items sum to orders, campaign spend = ledger
+MARKETING, each attribution model covers every paid order once, every order has a session, plan-vs-actual covers
+every ledger cent and every budget row, B2B = commercial events.
 
 ## Marts (`p06_marts`, tables, EUR)
 

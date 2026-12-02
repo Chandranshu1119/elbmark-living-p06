@@ -1,6 +1,7 @@
 version: 2
 
 models:
+  # ---------- finance ----------
   - name: int_order_ledger
     description: "Commerce ledger pivoted to order grain by component (cents, ledger signs). Excludes MARKETING (no order_id)."
     columns:
@@ -15,6 +16,35 @@ models:
         tests:
           - accepted_values:
               arguments: {values: ["First_paid_checkout", "Repeat_paid_checkout"]}
+  - name: int_order_economics
+    description: "One row per order with booked values, status flags and ledger-based contribution ladder (cents)."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [not_null]
+  - name: int_item_ledger_entries
+    description: "Every ledger amount at order-item grain with its date: item ledger rows, order-wide rows split by the source allocation, and order marketing split by net-merchandise weight."
+    columns:
+      - name: entry_id
+        tests: [unique, not_null]
+      - name: order_item_id
+        tests: [not_null]
+      - name: occurred_on
+        tests: [not_null]
+      - name: entry_source
+        tests:
+          - accepted_values:
+              arguments: {values: ["ledger_item", "order_cost_allocation", "marketing_allocation"]}
+  - name: int_order_item_economics
+    description: "One row per order item: product context, lifecycle quantities and the contribution ladder (cents). Items sum exactly to their order."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: category_id
+        tests: [not_null]
+
+  # ---------- orders ----------
   - name: int_order_fulfillment
     description: "Shipments rolled up to order grain."
     columns:
@@ -33,10 +63,89 @@ models:
         tests:
           - accepted_values:
               arguments: {values: [0, 1], quote: false}
-  - name: int_order_economics
-    description: "One row per order with booked values, status flags and ledger-based contribution ladder (cents)."
+  - name: int_return_items
+    description: "One row per returned item: lifecycle, quantities, refund and supplier-funding reversal."
+    columns:
+      - name: return_item_id
+        tests: [unique, not_null]
+      - name: refunded_cents
+        tests: [non_negative]
+  - name: int_customer_orders
+    description: "Demand orders in customer sequence: order number, first vs repeat, days between orders, cohort month."
     columns:
       - name: order_id
         tests: [unique, not_null]
-      - name: customer_id
+      - name: customer_order_number
         tests: [not_null]
+      - name: days_since_previous_order
+        tests: [non_negative]
+
+  # ---------- marketing ----------
+  - name: int_session_funnel
+    description: "One row per session: funnel steps reached, resulting order, channel and email-click context."
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+  - name: int_campaign_daily
+    description: "Campaign x day: spend, impressions, clicks, sessions and attributed orders/merchandise per attribution model."
+    columns:
+      - name: campaign_day_key
+        tests: [unique, not_null]
+      - name: channel_id
+        tests: [not_null]
+  - name: int_email_messages
+    description: "One row per email message: delivery, engagement, click sessions/orders and consent at send time."
+    columns:
+      - name: message_id
+        tests: [unique, not_null]
+  - name: int_experiment_outcomes
+    description: "One row per experiment assignment: window outcome and a matured, return-adjusted outcome (NULL until mature)."
+    columns:
+      - name: assignment_id
+        tests: [unique, not_null]
+      - name: primary_outcome_cents
+        tests: [not_null, non_negative]
+
+  # ---------- product ----------
+  - name: int_product_daily_price_cost
+    description: "Product x day (launch to cutoff) with the valid list price and standard landed cost."
+    columns:
+      - name: product_day_key
+        tests: [unique, not_null]
+      - name: unit_price_cents
+        tests: [not_null]
+      - name: unit_landed_cost_cents
+        tests: [not_null]
+  - name: int_inventory_daily
+    description: "Product x warehouse x day: stock flows, stock value, stock-out/reorder flags and days of cover."
+    columns:
+      - name: inventory_day_id
+        tests: [unique, not_null]
+      - name: unit_landed_cost_cents
+        tests: [not_null]
+
+  # ---------- planning ----------
+  - name: int_plan_vs_actual
+    description: "Category x month: B2C ledger actuals vs the budget of the planning version covering that month."
+    columns:
+      - name: category_month_key
+        tests: [unique, not_null]
+
+  # ---------- b2b ----------
+  - name: int_b2b_order_economics
+    description: "One row per B2B order: line rollups and contribution (ledger sign convention). Separate from B2C."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: int_b2b_pipeline
+    description: "One row per B2B opportunity: stage, timing, weighted value, quote history and resulting order."
+    columns:
+      - name: opportunity_id
+        tests: [unique, not_null]
+
+  # ---------- web ----------
+  - name: int_web_events
+    description: "All web events in one schema: synthetic, plus GA4 when var ga4_dataset is set."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]

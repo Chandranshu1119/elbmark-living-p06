@@ -3,6 +3,9 @@
 
   - Explicit column list, read from the source at compile time (no SELECT *).
   - renames: {raw_column: new_name} for columns whose raw name is unusable.
+  - booleans: raw 0/1 INT64 flags to cast to BOOL.
+  - json_columns: STRING columns holding JSON, parsed to the JSON type (SAFE: invalid JSON becomes NULL).
+  - null_if: {raw_column: sentinel} for text sentinels that mean "no value" (e.g. 'None').
   - TIMESTAMP columns: the raw values are Berlin wall-clock time stored as if UTC (all orders/sessions fall
     between 09:00 and 19:59 "UTC"). They are re-interpreted in var('local_timezone') and emitted as
         <col>        true UTC instant
@@ -10,7 +13,7 @@
         <base>_date  DATE in local time, where <base> is <col> without a trailing '_at'
   - Money stays as exact integer cents (see p06 rule MONEY); convert to EUR in marts only.
 #}
-{% macro stg(table_name, renames={}) -%}
+{% macro stg(table_name, renames={}, booleans=[], json_columns=[], null_if={}) -%}
   {%- set rel = source('p06_raw', table_name) -%}
   {%- set tz = var('local_timezone') -%}
   {%- if execute -%}
@@ -26,6 +29,12 @@
       {%- do out.append("timestamp(datetime(`" ~ c.name ~ "`), '" ~ tz ~ "') as `" ~ name ~ "`") -%}
       {%- do out.append("datetime(`" ~ c.name ~ "`) as `" ~ name ~ "_local`") -%}
       {%- do out.append("date(datetime(`" ~ c.name ~ "`)) as `" ~ base ~ "_date`") -%}
+    {%- elif c.name in booleans -%}
+      {%- do out.append("cast(`" ~ c.name ~ "` as bool) as `" ~ name ~ "`") -%}
+    {%- elif c.name in json_columns -%}
+      {%- do out.append("safe.parse_json(`" ~ c.name ~ "`) as `" ~ name ~ "`") -%}
+    {%- elif c.name in null_if -%}
+      {%- do out.append("nullif(`" ~ c.name ~ "`, '" ~ null_if[c.name] ~ "') as `" ~ name ~ "`") -%}
     {%- elif name != c.name -%}
       {%- do out.append("`" ~ c.name ~ "` as `" ~ name ~ "`") -%}
     {%- else -%}
