@@ -9,6 +9,23 @@ cp profiles.yml.example ~/.dbt/profiles.yml   # merge into your existing file if
 cd dbt && dbt build
 ```
 
+### Metadata-driven staging
+
+`models/staging/_sources.yml` is the single source of truth. Each raw table has `config.meta.staging`
+(primary key, foreign keys, accepted values, non-negative columns, renames, booleans, JSON columns, sentinels).
+From it, `scripts/gen_staging.py` generates every 1:1 `stg_<table>.sql` and `_staging.yml` (all tests), and the
+`stg` macro reads its options at compile time. Generated files are never edited by hand; CI
+(`.github/workflows/dbt-metadata.yml`) fails if they drift.
+
+```bash
+python scripts/gen_staging.py add <new_raw_table>   # profile it in BigQuery, append metadata, generate model + tests
+python scripts/gen_staging.py generate              # after editing _sources.yml
+python scripts/gen_staging.py check                 # CI: generated files match metadata
+```
+
+Hand-written exceptions: `stg_sessions` (`custom_model: true`, adds duration and flags) and the derived models in
+`_staging_derived.yml`.
+
 - `stg` macro (`macros/stg.sql`): one 1:1 view per raw table, explicit columns read from the source at compile time (no `SELECT *`).
   Options: `renames`, `booleans` (0/1 to BOOL), `json_columns` (to JSON), `null_if` (text sentinels such as 'None' to NULL).
   - **Timestamps:** raw values are Berlin wall-clock time stored as UTC. Each TIMESTAMP column `x_at` becomes

@@ -1,0 +1,25 @@
+name: dbt metadata
+
+# Fails when generated dbt files drift from their metadata. Needs no warehouse access.
+on:
+  push:
+    paths: ["dbt/**", ".github/workflows/dbt-metadata.yml"]
+  pull_request:
+    paths: ["dbt/**", ".github/workflows/dbt-metadata.yml"]
+
+jobs:
+  generated-files:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Staging models and tests match _sources.yml
+        run: python scripts/gen_staging.py check
+      - name: Semantic layer YAML matches its generator
+        run: python scripts/gen_semantic.py check

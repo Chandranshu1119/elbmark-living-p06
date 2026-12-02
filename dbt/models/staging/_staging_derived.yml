@@ -1,0 +1,24 @@
+version: 2
+
+# Hand-written: staging models derived from other staging models (not 1:1 with a raw table).
+models:
+  - name: stg_web_events_synthetic
+    description: "Web events in the shared web-event schema (event_name, transaction_id, capture_channel), built on stg_web_events."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: event_name
+        tests:
+          - accepted_values:
+              arguments:
+                values: [session_start, view_item, add_to_cart, begin_checkout, payment_failed, order_confirmed]
+  - name: stg_orders_confirmed_events
+    description: "order_confirmed events recorded server-side without a session."
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+  - name: stg_ga4_events
+    description: "GA4 export events in the shared web-event schema. Enabled only when var ga4_dataset is set."
+    columns:
+      - name: event_id
+        tests: [not_null]

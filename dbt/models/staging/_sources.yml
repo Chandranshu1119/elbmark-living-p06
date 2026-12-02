@@ -1,62 +1,654 @@
+# Source metadata: single source of truth for the staging layer.
+# Per table, config.meta.staging drives the stg macro and the generated tests (scripts/gen_staging.py).
 version: 2
 sources:
-  - name: p06_raw
-    database: project-f7c3b2b3-28fe-443e-b14
-    schema: p06_raw
-    tables:
-      - name: b2b_accounts
-      - name: b2b_activities
-      - name: b2b_commercial_events
-      - name: b2b_contacts
-      - name: b2b_opportunities
-      - name: b2b_order_lines
-      - name: b2b_orders
-      - name: b2b_quote_lines
-      - name: b2b_quotes
-      - name: calendar_months
-      - name: campaign_daily_spend
-      - name: campaigns
-      - name: cart_items
-      - name: carts
-      - name: categories
-      - name: category_budget
-      - name: channels
-      - name: commerce_ledger
-      - name: company
-      - name: cost_history
-      - name: customer_consent_events
-      - name: customers
-      - name: email_events
-      - name: email_messages
-      - name: experiment_assignments
-      - name: experiments
-      - name: fulfillment_costs
-      - name: inventory_daily
-      - name: inventory_movements
-      - name: inventory_receipts
-      - name: marketing_attribution
-      - name: marketing_cost_allocations
-      - name: order_cost_allocations
-      - name: order_items
-      - name: order_status_events
-      - name: orders
-      - name: payment_attempts
-      - name: payments
-      - name: planning_versions
-      - name: price_history
-      - name: products
-      - name: promotions
-      - name: refund_items
-      - name: refunds
-      - name: return_credits
-      - name: return_items
-      - name: returns
-      - name: scenario_rules
-      - name: shipment_items
-      - name: shipments
-      - name: source_systems
-      - name: supplier_funding
-      - name: suppliers
-      - name: warehouses
-      - name: web_events
-      - name: sessions
+- name: p06_raw
+  description: 'Raw layer: 56 synthetic tables loaded as-is into BigQuery (EU). Never edited; staging reads it 1:1.'
+  database: project-f7c3b2b3-28fe-443e-b14
+  schema: p06_raw
+  config:
+    meta:
+      owner: analytics engineering
+      load:
+        mode: full_refresh
+        method: bq load from CSV (static synthetic extract)
+        refresh: manual
+        data_window: 2023-10-01..2026-09-30 (B2C), 2026-10 (B2B demo)
+      freshness: 'not monitored: static extract with no load timestamp'
+  tables:
+  - name: b2b_accounts
+    description: Raw b2b_accounts as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: account_id
+          accepted_values:
+            status: [Customer, Prospect]
+          model_description: 1:1 staging of p06_raw.b2b_accounts.
+  - name: b2b_activities
+    description: Raw b2b_activities as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: activity_id
+          foreign_keys:
+            account_id: b2b_accounts
+            contact_id: b2b_contacts
+            opportunity_id: b2b_opportunities
+          booleans: [consent_checked, suppression_checked]
+          json_columns: [payload_json]
+          model_description: 1:1 staging of p06_raw.b2b_activities. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC
+            plus _local and _date columns.
+  - name: b2b_commercial_events
+    description: Raw b2b_commercial_events as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: event_id
+          foreign_keys:
+            account_id: b2b_accounts
+            opportunity_id: b2b_opportunities
+            quote_id: b2b_quotes
+            order_id: b2b_orders
+            order_line_id: b2b_order_lines
+            product_id: products
+            warehouse_id: warehouses
+          model_description: 1:1 staging of p06_raw.b2b_commercial_events. Money in integer EUR cents. Timestamps (occurred_at) are Berlin wall-clock
+            in raw; emitted as true UTC plus _local and _date columns.
+  - name: b2b_contacts
+    description: Raw b2b_contacts as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: contact_id
+          foreign_keys:
+            account_id: b2b_accounts
+          booleans: [consent, suppressed, verified]
+          model_description: 1:1 staging of p06_raw.b2b_contacts.
+  - name: b2b_opportunities
+    description: Raw b2b_opportunities as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: opportunity_id
+          foreign_keys:
+            account_id: b2b_accounts
+          accepted_values:
+            stage: [Lost, Proposal, Prospect, Qualified, Won]
+          json_columns: [stage_history_json]
+          model_description: 1:1 staging of p06_raw.b2b_opportunities. Money in integer EUR cents.
+  - name: b2b_order_lines
+    description: Raw b2b_order_lines as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: order_line_id
+          foreign_keys:
+            order_id: b2b_orders
+            quote_line_id: b2b_quote_lines
+            product_id: products
+            warehouse_id: warehouses
+          model_description: 1:1 staging of p06_raw.b2b_order_lines. Money in integer EUR cents.
+  - name: b2b_orders
+    description: Raw b2b_orders as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: order_id
+          foreign_keys:
+            quote_id: b2b_quotes
+            account_id: b2b_accounts
+          accepted_values:
+            return_status: [Full_return_received, Partial_return_received, Requested]
+            fulfillment_status: [Awaiting_dispatch, Awaiting_payment, Cancelled, Delivered, In_transit, Partially_delivered]
+            payment_status: [Captured, Partially_refunded, Pending, Refunded]
+          null_if:
+            return_status: None
+          model_description: 1:1 staging of p06_raw.b2b_orders. Money in integer EUR cents.
+  - name: b2b_quote_lines
+    description: Raw b2b_quote_lines as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: quote_line_id
+          foreign_keys:
+            quote_id: b2b_quotes
+            product_id: products
+            price_id: price_history
+            cost_id: cost_history
+            warehouse_id: warehouses
+          booleans: [stock_eligible, acceptance_stock_eligible]
+          model_description: 1:1 staging of p06_raw.b2b_quote_lines. Money in integer EUR cents.
+  - name: b2b_quotes
+    description: Raw b2b_quotes as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: quote_id
+          foreign_keys:
+            opportunity_id: b2b_opportunities
+          accepted_values:
+            currency: [EUR]
+            status: [Accepted, Approved, Draft, Expired, Held_stock, Rejected, Superseded]
+          model_description: 1:1 staging of p06_raw.b2b_quotes. Money in integer EUR cents. Timestamps (evaluated_at, accepted_at) are Berlin
+            wall-clock in raw; emitted as true UTC plus _local and _date columns.
+  - name: calendar_months
+    description: Raw calendar_months as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: month
+          model_description: 1:1 staging of p06_raw.calendar_months.
+  - name: campaign_daily_spend
+    description: Raw campaign_daily_spend as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: spend_id
+          foreign_keys:
+            campaign_id: campaigns
+          non_negative: [spend_cents, impressions, clicks]
+          model_description: 1:1 staging of p06_raw.campaign_daily_spend. Money in integer EUR cents.
+  - name: campaigns
+    description: Raw campaigns as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: campaign_id
+          foreign_keys:
+            channel_id: channels
+          model_description: 1:1 staging of p06_raw.campaigns. Money in integer EUR cents.
+  - name: cart_items
+    description: Raw cart_items as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: cart_item_id
+          foreign_keys:
+            cart_id: carts
+            product_id: products
+          non_negative: [quantity]
+          model_description: 1:1 staging of p06_raw.cart_items. Timestamps (added_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
+            and _date columns.
+  - name: carts
+    description: Raw carts as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: cart_id
+          foreign_keys:
+            session_id: sessions
+            customer_id: customers
+          model_description: 1:1 staging of p06_raw.carts. Timestamps (created_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
+            and _date columns.
+  - name: categories
+    description: Raw categories as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: category_id
+          model_description: 1:1 staging of p06_raw.categories.
+  - name: category_budget
+    description: Raw category_budget as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: budget_row_id
+          foreign_keys:
+            planning_version_id: planning_versions
+            category_id: categories
+            month: calendar_months
+          model_description: 1:1 staging of p06_raw.category_budget. Money in integer EUR cents.
+  - name: channels
+    description: Raw channels as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: channel_id
+          model_description: 1:1 staging of p06_raw.channels.
+  - name: commerce_ledger
+    description: Raw commerce_ledger as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: ledger_id
+          foreign_keys:
+            order_id: orders
+            order_item_id: order_items
+            campaign_id: campaigns
+          accepted_values:
+            component: [COGS_RECOVERY, FULFILLMENT, MARKETING, MERCH_REVENUE, PAYMENT_FEES, PRODUCT_COGS, RETURN_CREDIT_MERCH, RETURN_CREDIT_SHIPPING,
+              RETURN_PROCESSING, SHIPPING_REVENUE, SUPPLIER_FUNDING]
+            source_type: [campaign_spend, delivery, fulfillment, order_delivery, payment, return, return_credit, return_item, supplier_funding]
+          model_description: 1:1 staging of p06_raw.commerce_ledger. Money in integer EUR cents.
+  - name: company
+    description: Raw company as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: company_id
+          model_description: 1:1 staging of p06_raw.company.
+  - name: cost_history
+    description: Raw cost_history as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: cost_id
+          foreign_keys:
+            product_id: products
+          model_description: 1:1 staging of p06_raw.cost_history. Money in integer EUR cents.
+  - name: customer_consent_events
+    description: Raw customer_consent_events as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: consent_event_id
+          foreign_keys:
+            customer_id: customers
+          booleans: [email_opt_in]
+          model_description: 1:1 staging of p06_raw.customer_consent_events.
+  - name: customers
+    description: Raw customers as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: customer_id
+          foreign_keys:
+            preferred_category_id: categories
+            initial_channel_id: channels
+          accepted_values:
+            country: [AT, DE]
+          model_description: 1:1 staging of p06_raw.customers.
+  - name: email_events
+    description: Raw email_events as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: email_event_id
+          foreign_keys:
+            message_id: email_messages
+            session_id: sessions
+          accepted_values:
+            event_type: [Clicked, Delivered, Opened]
+          model_description: 1:1 staging of p06_raw.email_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus
+            _local and _date columns.
+  - name: email_messages
+    description: Raw email_messages as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: message_id
+          foreign_keys:
+            customer_id: customers
+            campaign_id: campaigns
+            assignment_id: experiment_assignments
+            promotion_id: promotions
+          accepted_values:
+            delivery_status: [Bounced, Delivered]
+          model_description: 1:1 staging of p06_raw.email_messages.
+  - name: experiment_assignments
+    description: Raw experiment_assignments as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: assignment_id
+          foreign_keys:
+            experiment_id: experiments
+            customer_id: customers
+          accepted_values:
+            variant: [EmailOffer, Holdout]
+          model_description: 1:1 staging of p06_raw.experiment_assignments.
+  - name: experiments
+    description: Raw experiments as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: experiment_id
+          model_description: 1:1 staging of p06_raw.experiments.
+  - name: fulfillment_costs
+    description: Raw fulfillment_costs as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: fulfillment_cost_id
+          foreign_keys:
+            shipment_id: shipments
+          non_negative: [total_cents]
+          model_description: 1:1 staging of p06_raw.fulfillment_costs. Money in integer EUR cents.
+  - name: inventory_daily
+    description: Raw inventory_daily as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: inventory_day_id
+          foreign_keys:
+            product_id: products
+            warehouse_id: warehouses
+          non_negative: [opening_units, closing_units]
+          model_description: 1:1 staging of p06_raw.inventory_daily.
+  - name: inventory_movements
+    description: Raw inventory_movements as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: movement_id
+          foreign_keys:
+            product_id: products
+            warehouse_id: warehouses
+          accepted_values:
+            movement_type: [Receipt, Return_restock, Shipment]
+          model_description: 1:1 staging of p06_raw.inventory_movements.
+  - name: inventory_receipts
+    description: Raw inventory_receipts as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: receipt_id
+          foreign_keys:
+            product_id: products
+            warehouse_id: warehouses
+          accepted_values:
+            receipt_type: [Initial_stock, Scheduled_replenishment]
+          model_description: 1:1 staging of p06_raw.inventory_receipts. Money in integer EUR cents.
+  - name: marketing_attribution
+    description: Raw marketing_attribution as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: attribution_id
+          foreign_keys:
+            order_id: orders
+            session_id: sessions
+            campaign_id: campaigns
+          accepted_values:
+            model: [First_touch, Last_touch, Linear]
+          model_description: 1:1 staging of p06_raw.marketing_attribution. Money in integer EUR cents.
+  - name: marketing_cost_allocations
+    description: Raw marketing_cost_allocations as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: allocation_id
+          foreign_keys:
+            campaign_id: campaigns
+            order_id: orders
+            customer_id: customers
+            month: calendar_months
+          model_description: 1:1 staging of p06_raw.marketing_cost_allocations. Money in integer EUR cents.
+  - name: order_cost_allocations
+    description: Raw order_cost_allocations as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: cost_allocation_id
+          foreign_keys:
+            ledger_id: commerce_ledger
+            order_item_id: order_items
+          model_description: 1:1 staging of p06_raw.order_cost_allocations. Money in integer EUR cents.
+  - name: order_items
+    description: Raw order_items as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: order_item_id
+          foreign_keys:
+            order_id: orders
+            product_id: products
+            price_id: price_history
+            cost_id: cost_history
+            promotion_id: promotions
+          non_negative: [quantity, unit_price_cents, net_amount_cents, unit_landed_cost_cents, discount_cents]
+          model_description: 1:1 staging of p06_raw.order_items. Money in integer EUR cents.
+  - name: order_status_events
+    description: Raw order_status_events as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: status_event_id
+          foreign_keys:
+            order_id: orders
+          accepted_values:
+            status: [Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Placed, Return_requested, Returned]
+          model_description: 1:1 staging of p06_raw.order_status_events.
+  - name: orders
+    description: Raw orders as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: order_id
+          foreign_keys:
+            customer_id: customers
+            session_id: sessions
+            cart_id: carts
+          accepted_values:
+            status: [Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Return_requested, Returned]
+            currency: [EUR]
+          non_negative: [total_cents, merchandise_net_cents, shipping_charge_cents, discount_cents]
+          model_description: 1:1 staging of p06_raw.orders. Money in integer EUR cents. Timestamps (placed_at) are Berlin wall-clock in raw; emitted
+            as true UTC plus _local and _date columns.
+  - name: payment_attempts
+    description: Raw payment_attempts as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: attempt_id
+          foreign_keys:
+            order_id: orders
+          accepted_values:
+            outcome: [Failed, Successful]
+          model_description: 1:1 staging of p06_raw.payment_attempts. Money in integer EUR cents.
+  - name: payments
+    description: Raw payments as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: payment_id
+          foreign_keys:
+            order_id: orders
+            attempt_id: payment_attempts
+          accepted_values:
+            method: [Bank debit, Card, Wallet]
+          non_negative: [amount_cents, processing_fee_cents]
+          model_description: 1:1 staging of p06_raw.payments. Money in integer EUR cents.
+  - name: planning_versions
+    description: Raw planning_versions as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: planning_version_id
+          model_description: 1:1 staging of p06_raw.planning_versions.
+  - name: price_history
+    description: Raw price_history as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: price_id
+          foreign_keys:
+            product_id: products
+          model_description: 1:1 staging of p06_raw.price_history. Money in integer EUR cents.
+  - name: products
+    description: Raw products as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: product_id
+          foreign_keys:
+            category_id: categories
+            supplier_id: suppliers
+            warehouse_id: warehouses
+          non_negative: [base_price_cents, base_landed_cost_cents]
+          model_description: 1:1 staging of p06_raw.products. Money in integer EUR cents.
+  - name: promotions
+    description: Raw promotions as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: promotion_id
+          model_description: 1:1 staging of p06_raw.promotions.
+  - name: refund_items
+    description: Raw refund_items as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: refund_item_id
+          foreign_keys:
+            refund_id: refunds
+            order_item_id: order_items
+          model_description: 1:1 staging of p06_raw.refund_items. Money in integer EUR cents.
+  - name: refunds
+    description: Raw refunds as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: refund_id
+          foreign_keys:
+            order_id: orders
+            return_id: returns
+            credit_id: return_credits
+          accepted_values:
+            refund_type: [Cancellation, Return]
+          non_negative: [total_cents]
+          model_description: 1:1 staging of p06_raw.refunds. Money in integer EUR cents.
+  - name: return_credits
+    description: Raw return_credits as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: credit_id
+          foreign_keys:
+            return_id: returns
+          model_description: 1:1 staging of p06_raw.return_credits. Money in integer EUR cents.
+  - name: return_items
+    description: Raw return_items as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: return_item_id
+          foreign_keys:
+            return_id: returns
+            order_item_id: order_items
+          accepted_values:
+            condition: [Nonrecoverable, Resellable]
+          model_description: 1:1 staging of p06_raw.return_items. Money in integer EUR cents.
+  - name: returns
+    description: Raw returns as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: return_id
+          foreign_keys:
+            order_id: orders
+          accepted_values:
+            status: [Received, Refunded, Requested]
+          model_description: 1:1 staging of p06_raw.returns. Money in integer EUR cents.
+  - name: scenario_rules
+    description: Raw scenario_rules as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: rule_id
+          renames:
+            string_field_0: rule_id
+            string_field_1: domain
+            string_field_2: rule_text
+            string_field_3: basis
+            string_field_4: rule_type
+          model_description: 1:1 staging of p06_raw.scenario_rules with meaningful column names (raw columns were string_field_N).
+  - name: sessions
+    description: Raw sessions as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: session_id
+          foreign_keys:
+            customer_id: customers
+            campaign_id: campaigns
+          accepted_values:
+            identity_mode: [anonymous_unlinked, known_registered]
+            device: [desktop, mobile, tablet]
+          non_negative: [duration_seconds]
+          custom_model: true
+          model_description: 1:1 staging of p06_raw.sessions. Timestamps (started_at, ended_at) are Berlin wall-clock in raw; emitted as true
+            UTC plus _local and _date columns.
+  - name: shipment_items
+    description: Raw shipment_items as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: shipment_item_id
+          foreign_keys:
+            shipment_id: shipments
+            order_item_id: order_items
+          non_negative: [quantity]
+          model_description: 1:1 staging of p06_raw.shipment_items.
+  - name: shipments
+    description: Raw shipments as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: shipment_id
+          foreign_keys:
+            order_id: orders
+            warehouse_id: warehouses
+          accepted_values:
+            carrier: [Elbe Express Logistik, Hanse Parcel Service]
+          model_description: 1:1 staging of p06_raw.shipments.
+  - name: source_systems
+    description: Raw source_systems as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: source_system_id
+          renames:
+            string_field_0: source_system_id
+            string_field_1: source_system_name
+            string_field_2: scope_description
+            string_field_3: origin
+          model_description: 1:1 staging of p06_raw.source_systems with meaningful column names (raw columns were string_field_N).
+  - name: supplier_funding
+    description: Raw supplier_funding as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: funding_id
+          foreign_keys:
+            order_item_id: order_items
+            return_item_id: return_items
+          accepted_values:
+            event_type: [Earned, Reversed]
+          model_description: 1:1 staging of p06_raw.supplier_funding. Money in integer EUR cents.
+  - name: suppliers
+    description: Raw suppliers as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: supplier_id
+          model_description: 1:1 staging of p06_raw.suppliers.
+  - name: warehouses
+    description: Raw warehouses as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: warehouse_id
+          renames:
+            string_field_0: warehouse_id
+            string_field_1: warehouse_name
+            string_field_2: country
+          model_description: 1:1 staging of p06_raw.warehouses with meaningful column names (raw columns were string_field_N).
+  - name: web_events
+    description: Raw web_events as loaded from the synthetic source extract.
+    config:
+      meta:
+        staging:
+          primary_key: event_id
+          foreign_keys:
+            session_id: sessions
+            customer_id: customers
+            product_id: products
+            cart_id: carts
+            order_id: orders
+          accepted_values:
+            source: [browser, server]
+            event_type: [add_to_cart, begin_checkout, order_confirmed, payment_failed, session_start, view_item]
+          model_description: 1:1 staging of p06_raw.web_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus
+            _local and _date columns.

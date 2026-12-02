@@ -2,10 +2,10 @@
   Standard staging select for one raw table (1:1 with the source, no joins, no business logic).
 
   - Explicit column list, read from the source at compile time (no SELECT *).
-  - renames: {raw_column: new_name} for columns whose raw name is unusable.
-  - booleans: raw 0/1 INT64 flags to cast to BOOL.
-  - json_columns: STRING columns holding JSON, parsed to the JSON type (SAFE: invalid JSON becomes NULL).
-  - null_if: {raw_column: sentinel} for text sentinels that mean "no value" (e.g. 'None').
+  - Options come from the source metadata (_sources.yml, config.meta.staging) and can be overridden by arguments:
+      renames: {raw_column: new_name}; booleans: raw 0/1 INT64 flags to BOOL;
+      json_columns: JSON text to the JSON type (SAFE: invalid JSON becomes NULL);
+      null_if: {raw_column: sentinel} for text that means "no value" (e.g. 'None').
   - TIMESTAMP columns: the raw values are Berlin wall-clock time stored as if UTC (all orders/sessions fall
     between 09:00 and 19:59 "UTC"). They are re-interpreted in var('local_timezone') and emitted as
         <col>        true UTC instant
@@ -13,10 +13,15 @@
         <base>_date  DATE in local time, where <base> is <col> without a trailing '_at'
   - Money stays as exact integer cents (see p06 rule MONEY); convert to EUR in marts only.
 #}
-{% macro stg(table_name, renames={}, booleans=[], json_columns=[], null_if={}) -%}
+{% macro stg(table_name, renames=none, booleans=none, json_columns=none, null_if=none) -%}
   {%- set rel = source('p06_raw', table_name) -%}
   {%- set tz = var('local_timezone') -%}
   {%- if execute -%}
+    {%- set meta = stg_meta(table_name) -%}
+    {%- set renames = renames if renames is not none else meta.get('renames', {}) -%}
+    {%- set booleans = booleans if booleans is not none else meta.get('booleans', []) -%}
+    {%- set json_columns = json_columns if json_columns is not none else meta.get('json_columns', []) -%}
+    {%- set null_if = null_if if null_if is not none else meta.get('null_if', {}) -%}
     {%- set cols = adapter.get_columns_in_relation(rel) -%}
   {%- else -%}
     {%- set cols = [] -%}
@@ -44,4 +49,14 @@
 select
   {{ out | join(",\n  ") if out else "1 as placeholder" }}
 from {{ rel }}
+{%- endmacro %}
+
+
+{# Staging metadata of a p06_raw table: config.meta.staging in _sources.yml ({} when absent). #}
+{% macro stg_meta(table_name) -%}
+  {%- for node in graph.sources.values() if node.source_name == 'p06_raw' and node.name == table_name -%}
+    {%- set m = (node.config.meta if node.config and node.config.meta else node.meta) or {} -%}
+    {%- do return(m.get('staging', {})) -%}
+  {%- endfor -%}
+  {%- do return({}) -%}
 {%- endmacro %}
