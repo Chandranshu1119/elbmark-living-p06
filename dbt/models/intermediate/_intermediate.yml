@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: int_order_ledger
+    description: "Commerce ledger pivoted to order grain by component (cents, ledger signs). Excludes MARKETING (no order_id)."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: int_order_marketing
+    description: "Campaign cost allocated per paid order, negated to the ledger sign convention."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: acquisition_class
+        tests:
+          - accepted_values:
+              arguments: {values: ["First_paid_checkout", "Repeat_paid_checkout"]}
+  - name: int_order_fulfillment
+    description: "Shipments rolled up to order grain."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: int_order_after_sales
+    description: "Returns and refunds at order grain (one RMA and at most one refund per order)."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: return_count
+        tests:
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}
+      - name: refund_count
+        tests:
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}
+  - name: int_order_economics
+    description: "One row per order with booked values, status flags and ledger-based contribution ladder (cents)."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [not_null]

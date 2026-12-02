@@ -1,1 +1,1 @@
-{{ pass_through('calendar_months') }}
+{{ stg('calendar_months') }}

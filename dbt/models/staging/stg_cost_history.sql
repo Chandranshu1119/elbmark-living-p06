@@ -1,1 +1,1 @@
-{{ pass_through('cost_history') }}
+{{ stg('cost_history') }}

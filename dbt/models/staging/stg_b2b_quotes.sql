@@ -1,1 +1,1 @@
-{{ pass_through('b2b_quotes') }}
+{{ stg('b2b_quotes') }}

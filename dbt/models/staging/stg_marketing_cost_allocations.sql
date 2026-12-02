@@ -1,1 +1,1 @@
-{{ pass_through('marketing_cost_allocations') }}
+{{ stg('marketing_cost_allocations') }}

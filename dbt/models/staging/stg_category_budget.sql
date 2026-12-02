@@ -1,1 +1,1 @@
-{{ pass_through('category_budget') }}
+{{ stg('category_budget') }}

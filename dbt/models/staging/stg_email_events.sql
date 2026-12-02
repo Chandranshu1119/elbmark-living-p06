@@ -1,1 +1,1 @@
-{{ pass_through('email_events') }}
+{{ stg('email_events') }}

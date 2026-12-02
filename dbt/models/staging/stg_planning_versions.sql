@@ -1,1 +1,1 @@
-{{ pass_through('planning_versions') }}
+{{ stg('planning_versions') }}

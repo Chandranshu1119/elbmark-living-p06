@@ -1,0 +1,14 @@
+version: 2
+
+# GA4 BigQuery export (property G-M9T0BLXBNY). Disabled until the export exists:
+#   GA4 Admin > Product links > BigQuery links, then build with
+#   dbt build --vars '{ga4_dataset: analytics_<property_id>}'   (optionally ga4_project: <gcp project>)
+sources:
+  - name: ga4
+    database: "{{ var('ga4_project', target.project) }}"
+    schema: "{{ var('ga4_dataset', 'ga4_not_linked') }}"
+    config:
+      enabled: "{{ var('ga4_dataset', none) is not none }}"
+    tables:
+      - name: events
+        identifier: "events_*"

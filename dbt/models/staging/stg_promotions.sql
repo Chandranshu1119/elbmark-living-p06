@@ -1,1 +1,1 @@
-{{ pass_through('promotions') }}
+{{ stg('promotions') }}

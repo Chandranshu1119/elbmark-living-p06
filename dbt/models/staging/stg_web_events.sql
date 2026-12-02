@@ -1,1 +1,1 @@
-{{ pass_through('web_events') }}
+{{ stg('web_events') }}

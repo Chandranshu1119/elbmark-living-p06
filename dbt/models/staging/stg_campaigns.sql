@@ -1,1 +1,1 @@
-{{ pass_through('campaigns') }}
+{{ stg('campaigns') }}

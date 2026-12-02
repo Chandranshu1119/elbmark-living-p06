@@ -1,1 +1,1 @@
-{{ pass_through('fulfillment_costs') }}
+{{ stg('fulfillment_costs') }}

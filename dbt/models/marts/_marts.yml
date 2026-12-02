@@ -1,7 +1,10 @@
 version: 2
+
 models:
   - name: fct_orders
-    description: One row per order with item, payment, refund and margin rollups.
+    description: >
+      One row per order, all statuses. EUR. net_* / gross_profit / contribution_* are ledger-based (recognized on delivery,
+      net of return credits); booked_* / merchandise_* are checkout values. Use is_demand_order for demand KPIs.
     columns:
       - name: order_id
         tests: [unique, not_null]
@@ -9,13 +12,18 @@ models:
         tests:
           - not_null
           - relationships:
-              arguments: {to: ref('stg_customers'), field: customer_id}
-      - name: units
+              arguments: {to: ref('dim_customers'), field: customer_id}
+      - name: status
+        tests: [not_null]
+      - name: is_demand_order
         tests: [not_null]
   - name: dim_customers
-    description: One row per customer with lifetime order stats.
+    description: "One row per customer; order stats over demand orders (paid, not cancelled); latest email consent. EUR."
     columns:
       - name: customer_id
         tests: [unique, not_null]
   - name: fct_sessions_daily
-    description: Sessions per Berlin date and device.
+    description: "Sessions per Berlin date and device."
+    columns:
+      - name: session_date
+        tests: [not_null]

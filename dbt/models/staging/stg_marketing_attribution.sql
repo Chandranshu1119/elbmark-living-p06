@@ -1,1 +1,1 @@
-{{ pass_through('marketing_attribution') }}
+{{ stg('marketing_attribution') }}

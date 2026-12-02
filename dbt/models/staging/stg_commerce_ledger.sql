@@ -1,1 +1,1 @@
-{{ pass_through('commerce_ledger') }}
+{{ stg('commerce_ledger') }}

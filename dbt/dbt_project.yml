@@ -2,6 +2,8 @@ name: elbmark_p06
 version: "1.0.0"
 config-version: 2
 profile: elbmark_p06
+vars:
+  local_timezone: "Europe/Berlin"
 model-paths: ["models"]
 macro-paths: ["macros"]
 target-path: "target"
@@ -11,6 +13,12 @@ models:
     staging:
       +materialized: view
       +schema: staging
+      +tags: [staging]
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+      +tags: [intermediate]
     marts:
       +materialized: table
       +schema: marts
+      +tags: [marts]

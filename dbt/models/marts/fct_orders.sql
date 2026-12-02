@@ -1,41 +1,22 @@
-with items as (
-  select
-    order_id,
-    sum(quantity) as units,
-    sum(quantity * unit_landed_cost_cents) as landed_cost_cents
-  from {{ ref('stg_order_items') }}
-  group by order_id
-),
-pay as (
-  select order_id, sum(amount_cents) as captured_cents, sum(processing_fee_cents) as processing_fee_cents
-  from {{ ref('stg_payments') }}
-  group by order_id
-),
-ref as (
-  select order_id, sum(total_cents) as refunded_cents
-  from {{ ref('stg_refunds') }}
-  group by order_id
-)
+-- One row per order (all statuses). Amounts in EUR. Revenue and costs are ledger-based (recognized on delivery);
+-- booked_* columns show what was ordered at checkout. Filter is_demand_order for demand KPIs.
+{%- set eur = [
+  'merchandise_list', 'discount', 'merchandise_net', 'shipping_charge', 'booked_total', 'captured', 'refunded',
+  'net_merch_revenue', 'net_shipping_revenue', 'net_revenue', 'net_product_cost', 'gross_profit',
+  'fulfillment', 'payment_fees', 'return_processing', 'order_variable_cost',
+  'contribution_before_marketing', 'marketing_cost', 'contribution_after_marketing'
+] %}
 select
-  o.order_id,
-  o.customer_id,
-  o.session_id,
-  o.placed_at,
-  date(o.placed_at) as placed_date,
-  o.status,
-  o.currency,
-  o.merchandise_list_cents,
-  o.discount_cents,
-  o.merchandise_net_cents,
-  o.shipping_charge_cents,
-  o.total_cents,
-  coalesce(i.units, 0) as units,
-  coalesce(i.landed_cost_cents, 0) as landed_cost_cents,
-  coalesce(p.captured_cents, 0) as captured_cents,
-  coalesce(p.processing_fee_cents, 0) as processing_fee_cents,
-  coalesce(r.refunded_cents, 0) as refunded_cents,
-  o.merchandise_net_cents - coalesce(i.landed_cost_cents, 0) as gross_margin_cents
-from {{ ref('stg_orders') }} o
-left join items i using (order_id)
-left join pay p using (order_id)
-left join ref r using (order_id)
+  order_id, customer_id, session_id,
+  placed_at, placed_at_local, placed_date,
+  date_trunc(placed_date, month) as placed_month,
+  status, currency,
+  is_pending_payment, is_cancelled, is_paid, is_demand_order, has_recognized_revenue, has_return,
+  payment_method, captured_on, first_revenue_on, cancelled_on,
+  shipment_count, first_shipped_on, fully_delivered_on, late_shipments,
+  return_status, return_reason, refund_type, refunded_on,
+  allocated_campaign_id, acquisition_class,
+  {%- for c in eur %}
+  {{ cents_to_eur(c ~ '_cents') }} as {{ c }}_eur{{ ',' if not loop.last }}
+  {%- endfor %}
+from {{ ref('int_order_economics') }}

@@ -1,1 +1,1 @@
-{{ pass_through('channels') }}
+{{ stg('channels') }}

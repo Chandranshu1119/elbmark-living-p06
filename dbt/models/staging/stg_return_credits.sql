@@ -1,1 +1,1 @@
-{{ pass_through('return_credits') }}
+{{ stg('return_credits') }}

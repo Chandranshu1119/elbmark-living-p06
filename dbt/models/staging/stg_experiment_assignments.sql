@@ -1,1 +1,1 @@
-{{ pass_through('experiment_assignments') }}
+{{ stg('experiment_assignments') }}

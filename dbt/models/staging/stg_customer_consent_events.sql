@@ -1,1 +1,1 @@
-{{ pass_through('customer_consent_events') }}
+{{ stg('customer_consent_events') }}

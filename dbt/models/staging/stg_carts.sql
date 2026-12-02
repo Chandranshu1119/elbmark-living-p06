@@ -1,1 +1,1 @@
-{{ pass_through('carts') }}
+{{ stg('carts') }}

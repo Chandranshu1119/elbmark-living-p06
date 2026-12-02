@@ -1,1 +1,1 @@
-{{ pass_through('payments') }}
+{{ stg('payments') }}

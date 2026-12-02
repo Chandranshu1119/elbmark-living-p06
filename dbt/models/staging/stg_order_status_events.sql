@@ -1,1 +1,1 @@
-{{ pass_through('order_status_events') }}
+{{ stg('order_status_events') }}

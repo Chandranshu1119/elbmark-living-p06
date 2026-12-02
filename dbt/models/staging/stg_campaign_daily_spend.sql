@@ -1,1 +1,1 @@
-{{ pass_through('campaign_daily_spend') }}
+{{ stg('campaign_daily_spend') }}

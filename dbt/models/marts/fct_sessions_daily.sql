@@ -1,5 +1,5 @@
 select
-  session_date_berlin as session_date,
+  started_date as session_date,
   device,
   count(*) as sessions,
   countif(is_known_customer) as known_sessions,

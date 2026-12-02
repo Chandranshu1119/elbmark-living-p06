@@ -1,1 +1,1 @@
-{{ pass_through('email_messages') }}
+{{ stg('email_messages') }}

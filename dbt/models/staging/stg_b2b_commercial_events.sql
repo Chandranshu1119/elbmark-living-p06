@@ -1,1 +1,1 @@
-{{ pass_through('b2b_commercial_events') }}
+{{ stg('b2b_commercial_events') }}
