@@ -1,0 +1,8 @@
+string_field_0,string_field_1,string_field_2,string_field_3
+COST,Synthetic COST export,standard costs/vendor funding,synthetic
+CRM,Synthetic CRM export,customers/preferences/email/experiments,synthetic
+MKT,Synthetic MKT export,campaigns/spend,synthetic
+PAY,Synthetic PAY export,captures/refunds/attempts,synthetic
+SHOP,Synthetic SHOP export,orders/prices/promotions,synthetic
+WEB,Synthetic WEB export,sessions/events/carts,synthetic
+WMS,Synthetic WMS export,shipments/returns/stock,synthetic

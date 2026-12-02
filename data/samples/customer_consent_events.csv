@@ -1,0 +1,101 @@
+consent_event_id,customer_id,occurred_on,email_opt_in,reason
+CNS-000000001,CUS-000000001,2025-07-18,1,Initial synthetic preference
+CNS-000000002,CUS-000000002,2026-06-10,1,Initial synthetic preference
+CNS-000000003,CUS-000000003,2025-08-18,1,Initial synthetic preference
+CNS-000000004,CUS-000000004,2025-06-01,1,Initial synthetic preference
+CNS-000000005,CUS-000000005,2025-06-20,0,Initial synthetic preference
+CNS-000000006,CUS-000000006,2025-05-19,1,Initial synthetic preference
+CNS-000000007,CUS-000000007,2024-06-25,0,Initial synthetic preference
+CNS-000000008,CUS-000000008,2025-03-04,1,Initial synthetic preference
+CNS-000000009,CUS-000000009,2025-07-14,0,Initial synthetic preference
+CNS-000000010,CUS-000000010,2026-09-04,1,Initial synthetic preference
+CNS-000000011,CUS-000000011,2025-12-20,0,Initial synthetic preference
+CNS-000000012,CUS-000000012,2024-04-24,1,Initial synthetic preference
+CNS-000000013,CUS-000000013,2024-10-24,0,Initial synthetic preference
+CNS-000000014,CUS-000000014,2024-10-06,0,Initial synthetic preference
+CNS-000000015,CUS-000000015,2026-06-24,1,Initial synthetic preference
+CNS-000000016,CUS-000000016,2025-12-04,1,Initial synthetic preference
+CNS-000000017,CUS-000000017,2026-01-21,1,Initial synthetic preference
+CNS-000000018,CUS-000000018,2024-10-23,1,Initial synthetic preference
+CNS-000000019,CUS-000000019,2025-02-14,1,Initial synthetic preference
+CNS-000000020,CUS-000000020,2026-01-05,1,Initial synthetic preference
+CNS-000000021,CUS-000000021,2026-02-21,1,Initial synthetic preference
+CNS-000000022,CUS-000000022,2025-10-20,0,Initial synthetic preference
+CNS-000000023,CUS-000000023,2024-07-11,1,Initial synthetic preference
+CNS-000000024,CUS-000000024,2023-11-13,1,Initial synthetic preference
+CNS-000000025,CUS-000000025,2025-02-01,0,Initial synthetic preference
+CNS-000000026,CUS-000000026,2024-11-02,1,Initial synthetic preference
+CNS-000000027,CUS-000000026,2025-07-21,0,Synthetic unsubscribe
+CNS-000000028,CUS-000000027,2026-08-05,0,Initial synthetic preference
+CNS-000000029,CUS-000000028,2024-08-12,0,Initial synthetic preference
+CNS-000000030,CUS-000000029,2025-12-02,1,Initial synthetic preference
+CNS-000000031,CUS-000000030,2026-05-09,1,Initial synthetic preference
+CNS-000000032,CUS-000000031,2025-07-19,1,Initial synthetic preference
+CNS-000000033,CUS-000000032,2024-10-25,0,Initial synthetic preference
+CNS-000000034,CUS-000000033,2026-04-14,1,Initial synthetic preference
+CNS-000000035,CUS-000000033,2026-06-02,0,Synthetic unsubscribe
+CNS-000000036,CUS-000000034,2025-07-07,1,Initial synthetic preference
+CNS-000000037,CUS-000000035,2024-11-12,1,Initial synthetic preference
+CNS-000000038,CUS-000000036,2024-08-08,1,Initial synthetic preference
+CNS-000000039,CUS-000000037,2025-12-25,1,Initial synthetic preference
+CNS-000000040,CUS-000000037,2026-04-30,0,Synthetic unsubscribe
+CNS-000000041,CUS-000000038,2025-04-08,0,Initial synthetic preference
+CNS-000000042,CUS-000000039,2024-05-06,1,Initial synthetic preference
+CNS-000000043,CUS-000000040,2025-07-10,1,Initial synthetic preference
+CNS-000000044,CUS-000000041,2025-11-22,1,Initial synthetic preference
+CNS-000000045,CUS-000000042,2026-04-04,1,Initial synthetic preference
+CNS-000000046,CUS-000000043,2025-08-03,1,Initial synthetic preference
+CNS-000000047,CUS-000000044,2026-01-23,1,Initial synthetic preference
+CNS-000000048,CUS-000000045,2024-06-25,1,Initial synthetic preference
+CNS-000000049,CUS-000000046,2026-05-25,1,Initial synthetic preference
+CNS-000000050,CUS-000000047,2025-04-08,1,Initial synthetic preference
+CNS-000000051,CUS-000000047,2026-05-05,0,Synthetic unsubscribe
+CNS-000000052,CUS-000000048,2024-11-23,0,Initial synthetic preference
+CNS-000000053,CUS-000000049,2026-09-03,1,Initial synthetic preference
+CNS-000000054,CUS-000000050,2024-09-09,0,Initial synthetic preference
+CNS-000000055,CUS-000000051,2026-01-12,0,Initial synthetic preference
+CNS-000000056,CUS-000000052,2025-04-19,1,Initial synthetic preference
+CNS-000000057,CUS-000000053,2024-04-23,1,Initial synthetic preference
+CNS-000000058,CUS-000000054,2024-02-18,1,Initial synthetic preference
+CNS-000000059,CUS-000000055,2025-10-06,1,Initial synthetic preference
+CNS-000000060,CUS-000000056,2024-02-07,1,Initial synthetic preference
+CNS-000000061,CUS-000000056,2024-08-02,0,Synthetic unsubscribe
+CNS-000000062,CUS-000000057,2024-11-10,0,Initial synthetic preference
+CNS-000000063,CUS-000000058,2024-01-04,0,Initial synthetic preference
+CNS-000000064,CUS-000000059,2026-07-07,0,Initial synthetic preference
+CNS-000000065,CUS-000000060,2024-01-23,1,Initial synthetic preference
+CNS-000000066,CUS-000000061,2025-10-22,1,Initial synthetic preference
+CNS-000000067,CUS-000000062,2025-08-05,0,Initial synthetic preference
+CNS-000000068,CUS-000000063,2026-01-17,0,Initial synthetic preference
+CNS-000000069,CUS-000000064,2026-04-23,0,Initial synthetic preference
+CNS-000000070,CUS-000000065,2024-11-22,1,Initial synthetic preference
+CNS-000000071,CUS-000000066,2025-11-11,1,Initial synthetic preference
+CNS-000000072,CUS-000000067,2025-02-18,1,Initial synthetic preference
+CNS-000000073,CUS-000000068,2024-05-11,1,Initial synthetic preference
+CNS-000000074,CUS-000000069,2026-02-13,1,Initial synthetic preference
+CNS-000000075,CUS-000000070,2026-05-19,1,Initial synthetic preference
+CNS-000000076,CUS-000000071,2026-03-11,1,Initial synthetic preference
+CNS-000000077,CUS-000000072,2026-01-13,1,Initial synthetic preference
+CNS-000000078,CUS-000000073,2024-04-21,1,Initial synthetic preference
+CNS-000000079,CUS-000000074,2025-06-15,1,Initial synthetic preference
+CNS-000000080,CUS-000000075,2025-10-02,0,Initial synthetic preference
+CNS-000000081,CUS-000000076,2025-02-16,0,Initial synthetic preference
+CNS-000000082,CUS-000000077,2024-12-19,1,Initial synthetic preference
+CNS-000000083,CUS-000000078,2025-11-19,1,Initial synthetic preference
+CNS-000000084,CUS-000000078,2026-01-27,0,Synthetic unsubscribe
+CNS-000000085,CUS-000000079,2026-03-15,0,Initial synthetic preference
+CNS-000000086,CUS-000000080,2026-02-05,0,Initial synthetic preference
+CNS-000000087,CUS-000000081,2025-08-24,1,Initial synthetic preference
+CNS-000000088,CUS-000000081,2026-02-03,0,Synthetic unsubscribe
+CNS-000000089,CUS-000000082,2025-11-17,1,Initial synthetic preference
+CNS-000000090,CUS-000000083,2025-03-24,1,Initial synthetic preference
+CNS-000000091,CUS-000000084,2026-03-21,1,Initial synthetic preference
+CNS-000000092,CUS-000000084,2026-09-12,0,Synthetic unsubscribe
+CNS-000000093,CUS-000000085,2026-07-12,0,Initial synthetic preference
+CNS-000000094,CUS-000000086,2026-06-23,1,Initial synthetic preference
+CNS-000000095,CUS-000000086,2026-08-28,0,Synthetic unsubscribe
+CNS-000000096,CUS-000000087,2023-11-18,0,Initial synthetic preference
+CNS-000000097,CUS-000000088,2024-02-16,1,Initial synthetic preference
+CNS-000000098,CUS-000000089,2024-03-03,0,Initial synthetic preference
+CNS-000000099,CUS-000000090,2025-11-19,1,Initial synthetic preference
+CNS-000000100,CUS-000000091,2024-06-01,1,Initial synthetic preference

@@ -1,0 +1,11 @@
+promotion_id,promotion_name,starts_on,ends_on,discount_bps,supplier_funding_bps,eligibility_rule
+CRM-JUL25,Randomized CRM offer,2025-07-02,2025-07-31,1500,0,Eligible customers randomized to EmailOffer; no stacking
+PRO-000000001,Black Week Offer 2023,2023-11-20,2023-11-27,2000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000002,Winter Sale Offer 2024,2024-02-20,2024-02-27,1000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000003,Summer Sale Offer 2024,2024-06-20,2024-06-27,1000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000004,Black Week Offer 2024,2024-11-20,2024-11-27,2000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000005,Winter Sale Offer 2025,2025-02-20,2025-02-27,1000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000006,Summer Sale Offer 2025,2025-06-20,2025-06-27,1000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000007,Black Week Offer 2025,2025-11-20,2025-11-27,2000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000008,Winter Sale Offer 2026,2026-02-20,2026-02-27,1000,3000,"All launched SKUs; maximum one offer, no stacking"
+PRO-000000009,Summer Sale Offer 2026,2026-06-20,2026-06-27,1000,3000,"All launched SKUs; maximum one offer, no stacking"

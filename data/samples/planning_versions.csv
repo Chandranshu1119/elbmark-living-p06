@@ -1,0 +1,5 @@
+planning_version_id,issued_on,data_cutoff,horizon_start,horizon_end,method
+BUDGET_2023,2023-09-30,2023-09-30,2023-10-01,2023-12-31,"Trailing three completed category months, or bootstrap, with a declared 2% monthly growth assumption; no future actual fit"
+BUDGET_2024,2023-12-31,2023-12-31,2024-01-01,2024-12-31,"Trailing three completed category months, or bootstrap, with a declared 2% monthly growth assumption; no future actual fit"
+BUDGET_2025,2024-12-31,2024-12-31,2025-01-01,2025-12-31,"Trailing three completed category months, or bootstrap, with a declared 2% monthly growth assumption; no future actual fit"
+BUDGET_2026,2025-12-31,2025-12-31,2026-01-01,2026-12-31,"Trailing three completed category months, or bootstrap, with a declared 2% monthly growth assumption; no future actual fit"

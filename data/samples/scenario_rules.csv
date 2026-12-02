@@ -1,0 +1,13 @@
+string_field_0,string_field_1,string_field_2,string_field_3,string_field_4
+ALLOC,economics,Order-wide economic amounts allocated exactly by ordered net-merchandise weights. Marketing by checkout-source campaign.,allocation assumption,scenario_assumption
+ATTRIBUTION,marketing,"First/last/linear known-session credits use prior 30 days at paid checkout, not causal lift.",30-day descriptive lookback,scenario_assumption
+CANCEL,economics,Cancellation before shipment refunds cash; no merchandise revenue was recognized. Processing fee remains a cost.,pre-shipment only,scenario_assumption
+COST,economics,Standard landed cost fixed per order line at checkout; no FIFO statutory inventory valuation.,quarterly standard costs,scenario_assumption
+EXPERIMENT,crm,Random assignment; offer group gains modeled July conversion probability and an extra possible email visit.,engineered scenario effect,scenario_assumption
+INVENTORY,inventory,Reorder when closing stock<50; emergency same-day receipts can prevent a negative stock position.,explicit expedited exceptions,scenario_assumption
+LABELS,evaluation,Repeat-delivery labels require full 90-day observation; immature outcomes remain NULL.,no unknown=zero,scenario_assumption
+LIMITS,all,"Contribution economics excludes payroll, rent, tax and full-company P&L/BS/CF.",bounded commerce case,scenario_assumption
+MONEY,economics,"Integer EUR cents; prices, receipts and refunds all exclude modeled taxes.",no VAT/FX/tax model,scenario_assumption
+ORIGIN,all,Every record is generated; no real retailer/customer records were imported.,wholly synthetic,scenario_assumption
+RETURNS,economics,"Refund returned net selling value, recover only restockable product cost, reverse proportional vendor funding.",one RMA per order,scenario_assumption
+REVENUE,economics,Recognize merchandise on parcel delivery; shipping charge once on final parcel delivery.,delivery basis,scenario_assumption

@@ -1,0 +1,7 @@
+channel_id,channel_name,channel_class,assumed_conversion
+AFFILIATE,Affiliate partners,partner,0.25
+DIRECT,Direct,direct,0.27
+EMAIL,Email CRM,crm,0.29
+SEARCH,Paid search,paid,0.24
+SEO,Organic search,content,0.21
+SOCIAL,Paid social,paid,0.14

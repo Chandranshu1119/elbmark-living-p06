@@ -1,0 +1,81 @@
+account_id,account_name,status,sector,region,created_on,provenance
+BACC-00001,Teamgeist Hamburg & Partner,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00002,Weserhof Berlin Hotels GmbH,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00003,Mensana Bremen Akademie GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00004,Liebeswerk Hannover Onlinehandel GmbH,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00005,Signum Hamburg Consulting GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00006,Stadtvilla Berlin Gastronomie GmbH,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00007,Fitgruppe Bremen Zentrum GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00008,Handverlesen Hannover Einzelhandel KG,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00009,Konzept Hamburg Consulting GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00010,Kontorhaus Berlin Hotelbetriebe KG,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00011,Vitalis Bremen Akademie GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00012,Präsent Hannover Handels GmbH,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00013,Nordkontor Hamburg Marketing GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00014,Seehotel Berlin Boutique Hotel GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00015,Wohlklang Bremen Zentrum GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00016,Mitbringsel Hannover Onlinehandel GmbH,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00017,Kontor Hamburg Media GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00018,Leinehof Berlin Hotel & Restaurant GmbH,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00019,Fitgruppe Bremen GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00020,Mitbringsel Hannover Geschenke GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00021,Werkbund Hamburg & Partner,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00022,Seehotel Berlin Hotels GmbH,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00023,Ausgleich Bremen Gesundheitsdienste GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00024,Wunschkiste Hannover Onlinehandel GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00025,Brandwerk Hamburg Consulting GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00026,Kontorhaus Berlin Hotel & Restaurant GmbH,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00027,Vitalis Bremen Zentrum GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00028,Schmuckkasten Hannover Einzelhandel KG,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00029,Konzept Hamburg GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00030,Leinehof Berlin Betriebs GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00031,Lebensfluss Bremen Akademie GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00032,Präsent Hannover Geschenke GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00033,Brandwerk Hamburg & Partner,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00034,Seehotel Berlin Gastronomie GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00035,Gesundwerk Bremen Zentrum GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00036,Handverlesen Hannover Fachhandel GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00037,Teamgeist Hamburg Media GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00038,Marktplatz Berlin Gastronomie GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00039,Aktivwerk Bremen Services GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00040,Manufaktur Hannover Geschenke GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00041,Werkbund Hamburg Marketing GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00042,Gasthof Berlin Hotels GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00043,Gesundwerk Bremen Gesundheitsdienste GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00044,Geschenkwerk Hannover Onlinehandel GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00045,Vertikal Hamburg GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00046,Kontorhaus Berlin Gastronomie GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00047,Mensana Bremen Services GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00048,Mitbringsel Hannover Einzelhandel KG,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00049,Kontor Hamburg Consulting GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00050,Kontorhaus Berlin Betriebs GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00051,Aktivwerk Bremen Gesundheitsdienste GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00052,Geschenkwerk Hannover Concept Store GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00053,Pioneer Hamburg Werbeagentur,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00054,Kontorhaus Berlin Boutique Hotel GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00055,Balance Bremen GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00056,Schenkerei Hannover Onlinehandel GmbH,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00057,Kontor Hamburg GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00058,Hafenblick Berlin Hotel & Restaurant GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00059,Aktivwerk Bremen GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00060,Geschenkwerk Hannover Geschenke GmbH,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00061,Konzept Hamburg Marketing GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00062,Seehotel Berlin Hotelbetriebe KG,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00063,Balance Bremen Gesundheitsdienste GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00064,Präsent Hannover Einzelhandel KG,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00065,Pioneer Hamburg Consulting GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00066,Marktplatz Berlin Boutique Hotel GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00067,Impuls Bremen Services GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00068,Fundstück Hannover Einzelhandel KG,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00069,Brandwerk Hamburg GmbH,Customer,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00070,Kontorhaus Berlin Hotels GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00071,Impuls Bremen Gesundheitsdienste GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00072,Schmuckkasten Hannover Geschenke GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00073,Vertikal Hamburg Werbeagentur,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00074,Backstein Berlin Hotel & Restaurant GmbH,Customer,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00075,Lebensfluss Bremen Zentrum GmbH,Customer,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00076,Präsent Hannover Onlinehandel GmbH,Prospect,Retail gifting,Hannover,2026-10-01,synthetic_demo
+BACC-00077,Teamgeist Hamburg GmbH,Prospect,Corporate welcome kits,Hamburg,2026-10-01,synthetic_demo
+BACC-00078,Alsterblick Berlin Gastronomie GmbH,Prospect,Hospitality,Berlin,2026-10-01,synthetic_demo
+BACC-00079,Vitalis Bremen Services GmbH,Prospect,Employee wellbeing,Bremen,2026-10-01,synthetic_demo
+BACC-00080,Handverlesen Hannover Concept Store GmbH,Customer,Retail gifting,Hannover,2026-10-01,synthetic_demo

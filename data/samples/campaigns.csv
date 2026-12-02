@@ -1,0 +1,101 @@
+campaign_id,channel_id,campaign_name,starts_on,ends_on,budget_cents,objective,utm_campaign
+CAM-000000001,SEARCH,Search | Autumn 2023-10,2023-10-01,2023-10-31,1620000,Acquire or reactivate shoppers,elb_search_202310
+CAM-000000002,SOCIAL,Social | Autumn 2023-10,2023-10-01,2023-10-31,1080000,Acquire or reactivate shoppers,elb_social_202310
+CAM-000000003,SEO,Organic Search | Autumn 2023-10,2023-10-01,2023-10-31,540000,Acquire or reactivate shoppers,elb_seo_202310
+CAM-000000004,AFFILIATE,Affiliate | Autumn 2023-10,2023-10-01,2023-10-31,324000,Acquire or reactivate shoppers,elb_affiliate_202310
+CAM-000000005,EMAIL,Email | Autumn 2023-10,2023-10-01,2023-10-31,97200,Acquire or reactivate shoppers,elb_email_202310
+CAM-000000006,DIRECT,Direct | Autumn 2023-10,2023-10-01,2023-10-31,54000,Acquire or reactivate shoppers,elb_direct_202310
+CAM-000000007,SEARCH,Search | Black Week 2023-11,2023-11-01,2023-11-30,2391282,Acquire or reactivate shoppers,elb_search_202311
+CAM-000000008,SOCIAL,Social | Black Week 2023-11,2023-11-01,2023-11-30,1594188,Acquire or reactivate shoppers,elb_social_202311
+CAM-000000009,SEO,Organic Search | Black Week 2023-11,2023-11-01,2023-11-30,797094,Acquire or reactivate shoppers,elb_seo_202311
+CAM-000000010,AFFILIATE,Affiliate | Black Week 2023-11,2023-11-01,2023-11-30,478256,Acquire or reactivate shoppers,elb_affiliate_202311
+CAM-000000011,EMAIL,Email | Black Week 2023-11,2023-11-01,2023-11-30,143477,Acquire or reactivate shoppers,elb_email_202311
+CAM-000000012,DIRECT,Direct | Black Week 2023-11,2023-11-01,2023-11-30,79709,Acquire or reactivate shoppers,elb_direct_202311
+CAM-000000013,SEARCH,Search | Holiday 2023-12,2023-12-01,2023-12-31,1678320,Acquire or reactivate shoppers,elb_search_202312
+CAM-000000014,SOCIAL,Social | Holiday 2023-12,2023-12-01,2023-12-31,1118880,Acquire or reactivate shoppers,elb_social_202312
+CAM-000000015,SEO,Organic Search | Holiday 2023-12,2023-12-01,2023-12-31,559440,Acquire or reactivate shoppers,elb_seo_202312
+CAM-000000016,AFFILIATE,Affiliate | Holiday 2023-12,2023-12-01,2023-12-31,335664,Acquire or reactivate shoppers,elb_affiliate_202312
+CAM-000000017,EMAIL,Email | Holiday 2023-12,2023-12-01,2023-12-31,100699,Acquire or reactivate shoppers,elb_email_202312
+CAM-000000018,DIRECT,Direct | Holiday 2023-12,2023-12-01,2023-12-31,55944,Acquire or reactivate shoppers,elb_direct_202312
+CAM-000000019,SEARCH,Search | New Year 2024-01,2024-01-01,2024-01-31,1707480,Acquire or reactivate shoppers,elb_search_202401
+CAM-000000020,SOCIAL,Social | New Year 2024-01,2024-01-01,2024-01-31,1138320,Acquire or reactivate shoppers,elb_social_202401
+CAM-000000021,SEO,Organic Search | New Year 2024-01,2024-01-01,2024-01-31,569160,Acquire or reactivate shoppers,elb_seo_202401
+CAM-000000022,AFFILIATE,Affiliate | New Year 2024-01,2024-01-01,2024-01-31,341496,Acquire or reactivate shoppers,elb_affiliate_202401
+CAM-000000023,EMAIL,Email | New Year 2024-01,2024-01-01,2024-01-31,102449,Acquire or reactivate shoppers,elb_email_202401
+CAM-000000024,DIRECT,Direct | New Year 2024-01,2024-01-01,2024-01-31,56916,Acquire or reactivate shoppers,elb_direct_202401
+CAM-000000025,SEARCH,Search | Winter Sale 2024-02,2024-02-01,2024-02-29,1736640,Acquire or reactivate shoppers,elb_search_202402
+CAM-000000026,SOCIAL,Social | Winter Sale 2024-02,2024-02-01,2024-02-29,1157760,Acquire or reactivate shoppers,elb_social_202402
+CAM-000000027,SEO,Organic Search | Winter Sale 2024-02,2024-02-01,2024-02-29,578880,Acquire or reactivate shoppers,elb_seo_202402
+CAM-000000028,AFFILIATE,Affiliate | Winter Sale 2024-02,2024-02-01,2024-02-29,347328,Acquire or reactivate shoppers,elb_affiliate_202402
+CAM-000000029,EMAIL,Email | Winter Sale 2024-02,2024-02-01,2024-02-29,104198,Acquire or reactivate shoppers,elb_email_202402
+CAM-000000030,DIRECT,Direct | Winter Sale 2024-02,2024-02-01,2024-02-29,57888,Acquire or reactivate shoppers,elb_direct_202402
+CAM-000000031,SEARCH,Search | Spring Launch 2024-03,2024-03-01,2024-03-31,1765800,Acquire or reactivate shoppers,elb_search_202403
+CAM-000000032,SOCIAL,Social | Spring Launch 2024-03,2024-03-01,2024-03-31,1177200,Acquire or reactivate shoppers,elb_social_202403
+CAM-000000033,SEO,Organic Search | Spring Launch 2024-03,2024-03-01,2024-03-31,588600,Acquire or reactivate shoppers,elb_seo_202403
+CAM-000000034,AFFILIATE,Affiliate | Spring Launch 2024-03,2024-03-01,2024-03-31,353160,Acquire or reactivate shoppers,elb_affiliate_202403
+CAM-000000035,EMAIL,Email | Spring Launch 2024-03,2024-03-01,2024-03-31,105948,Acquire or reactivate shoppers,elb_email_202403
+CAM-000000036,DIRECT,Direct | Spring Launch 2024-03,2024-03-01,2024-03-31,58860,Acquire or reactivate shoppers,elb_direct_202403
+CAM-000000037,SEARCH,Search | Spring 2024-04,2024-04-01,2024-04-30,1794960,Acquire or reactivate shoppers,elb_search_202404
+CAM-000000038,SOCIAL,Social | Spring 2024-04,2024-04-01,2024-04-30,1196640,Acquire or reactivate shoppers,elb_social_202404
+CAM-000000039,SEO,Organic Search | Spring 2024-04,2024-04-01,2024-04-30,598320,Acquire or reactivate shoppers,elb_seo_202404
+CAM-000000040,AFFILIATE,Affiliate | Spring 2024-04,2024-04-01,2024-04-30,358992,Acquire or reactivate shoppers,elb_affiliate_202404
+CAM-000000041,EMAIL,Email | Spring 2024-04,2024-04-01,2024-04-30,107698,Acquire or reactivate shoppers,elb_email_202404
+CAM-000000042,DIRECT,Direct | Spring 2024-04,2024-04-01,2024-04-30,59832,Acquire or reactivate shoppers,elb_direct_202404
+CAM-000000043,SEARCH,Search | Early Summer 2024-05,2024-05-01,2024-05-31,1824120,Acquire or reactivate shoppers,elb_search_202405
+CAM-000000044,SOCIAL,Social | Early Summer 2024-05,2024-05-01,2024-05-31,1216080,Acquire or reactivate shoppers,elb_social_202405
+CAM-000000045,SEO,Organic Search | Early Summer 2024-05,2024-05-01,2024-05-31,608040,Acquire or reactivate shoppers,elb_seo_202405
+CAM-000000046,AFFILIATE,Affiliate | Early Summer 2024-05,2024-05-01,2024-05-31,364824,Acquire or reactivate shoppers,elb_affiliate_202405
+CAM-000000047,EMAIL,Email | Early Summer 2024-05,2024-05-01,2024-05-31,109447,Acquire or reactivate shoppers,elb_email_202405
+CAM-000000048,DIRECT,Direct | Early Summer 2024-05,2024-05-01,2024-05-31,60804,Acquire or reactivate shoppers,elb_direct_202405
+CAM-000000049,SEARCH,Search | Summer Sale 2024-06,2024-06-01,2024-06-30,1853280,Acquire or reactivate shoppers,elb_search_202406
+CAM-000000050,SOCIAL,Social | Summer Sale 2024-06,2024-06-01,2024-06-30,1235520,Acquire or reactivate shoppers,elb_social_202406
+CAM-000000051,SEO,Organic Search | Summer Sale 2024-06,2024-06-01,2024-06-30,617760,Acquire or reactivate shoppers,elb_seo_202406
+CAM-000000052,AFFILIATE,Affiliate | Summer Sale 2024-06,2024-06-01,2024-06-30,370656,Acquire or reactivate shoppers,elb_affiliate_202406
+CAM-000000053,EMAIL,Email | Summer Sale 2024-06,2024-06-01,2024-06-30,111197,Acquire or reactivate shoppers,elb_email_202406
+CAM-000000054,DIRECT,Direct | Summer Sale 2024-06,2024-06-01,2024-06-30,61776,Acquire or reactivate shoppers,elb_direct_202406
+CAM-000000055,SEARCH,Search | Summer 2024-07,2024-07-01,2024-07-31,1882440,Acquire or reactivate shoppers,elb_search_202407
+CAM-000000056,SOCIAL,Social | Summer 2024-07,2024-07-01,2024-07-31,1254960,Acquire or reactivate shoppers,elb_social_202407
+CAM-000000057,SEO,Organic Search | Summer 2024-07,2024-07-01,2024-07-31,627480,Acquire or reactivate shoppers,elb_seo_202407
+CAM-000000058,AFFILIATE,Affiliate | Summer 2024-07,2024-07-01,2024-07-31,376488,Acquire or reactivate shoppers,elb_affiliate_202407
+CAM-000000059,EMAIL,Email | Summer 2024-07,2024-07-01,2024-07-31,112946,Acquire or reactivate shoppers,elb_email_202407
+CAM-000000060,DIRECT,Direct | Summer 2024-07,2024-07-01,2024-07-31,62748,Acquire or reactivate shoppers,elb_direct_202407
+CAM-000000061,SEARCH,Search | Late Summer 2024-08,2024-08-01,2024-08-31,1624860,Acquire or reactivate shoppers,elb_search_202408
+CAM-000000062,SOCIAL,Social | Late Summer 2024-08,2024-08-01,2024-08-31,1083240,Acquire or reactivate shoppers,elb_social_202408
+CAM-000000063,SEO,Organic Search | Late Summer 2024-08,2024-08-01,2024-08-31,541620,Acquire or reactivate shoppers,elb_seo_202408
+CAM-000000064,AFFILIATE,Affiliate | Late Summer 2024-08,2024-08-01,2024-08-31,324972,Acquire or reactivate shoppers,elb_affiliate_202408
+CAM-000000065,EMAIL,Email | Late Summer 2024-08,2024-08-01,2024-08-31,97492,Acquire or reactivate shoppers,elb_email_202408
+CAM-000000066,DIRECT,Direct | Late Summer 2024-08,2024-08-01,2024-08-31,54162,Acquire or reactivate shoppers,elb_direct_202408
+CAM-000000067,SEARCH,Search | Autumn Launch 2024-09,2024-09-01,2024-09-30,1940760,Acquire or reactivate shoppers,elb_search_202409
+CAM-000000068,SOCIAL,Social | Autumn Launch 2024-09,2024-09-01,2024-09-30,1293840,Acquire or reactivate shoppers,elb_social_202409
+CAM-000000069,SEO,Organic Search | Autumn Launch 2024-09,2024-09-01,2024-09-30,646920,Acquire or reactivate shoppers,elb_seo_202409
+CAM-000000070,AFFILIATE,Affiliate | Autumn Launch 2024-09,2024-09-01,2024-09-30,388152,Acquire or reactivate shoppers,elb_affiliate_202409
+CAM-000000071,EMAIL,Email | Autumn Launch 2024-09,2024-09-01,2024-09-30,116446,Acquire or reactivate shoppers,elb_email_202409
+CAM-000000072,DIRECT,Direct | Autumn Launch 2024-09,2024-09-01,2024-09-30,64692,Acquire or reactivate shoppers,elb_direct_202409
+CAM-000000073,SEARCH,Search | Autumn 2024-10,2024-10-01,2024-10-31,1969920,Acquire or reactivate shoppers,elb_search_202410
+CAM-000000074,SOCIAL,Social | Autumn 2024-10,2024-10-01,2024-10-31,1313280,Acquire or reactivate shoppers,elb_social_202410
+CAM-000000075,SEO,Organic Search | Autumn 2024-10,2024-10-01,2024-10-31,656640,Acquire or reactivate shoppers,elb_seo_202410
+CAM-000000076,AFFILIATE,Affiliate | Autumn 2024-10,2024-10-01,2024-10-31,393984,Acquire or reactivate shoppers,elb_affiliate_202410
+CAM-000000077,EMAIL,Email | Autumn 2024-10,2024-10-01,2024-10-31,118195,Acquire or reactivate shoppers,elb_email_202410
+CAM-000000078,DIRECT,Direct | Autumn 2024-10,2024-10-01,2024-10-31,65664,Acquire or reactivate shoppers,elb_direct_202410
+CAM-000000079,SEARCH,Search | Black Week 2024-11,2024-11-01,2024-11-30,2898666,Acquire or reactivate shoppers,elb_search_202411
+CAM-000000080,SOCIAL,Social | Black Week 2024-11,2024-11-01,2024-11-30,1932444,Acquire or reactivate shoppers,elb_social_202411
+CAM-000000081,SEO,Organic Search | Black Week 2024-11,2024-11-01,2024-11-30,966222,Acquire or reactivate shoppers,elb_seo_202411
+CAM-000000082,AFFILIATE,Affiliate | Black Week 2024-11,2024-11-01,2024-11-30,579733,Acquire or reactivate shoppers,elb_affiliate_202411
+CAM-000000083,EMAIL,Email | Black Week 2024-11,2024-11-01,2024-11-30,173920,Acquire or reactivate shoppers,elb_email_202411
+CAM-000000084,DIRECT,Direct | Black Week 2024-11,2024-11-01,2024-11-30,96622,Acquire or reactivate shoppers,elb_direct_202411
+CAM-000000085,SEARCH,Search | Holiday 2024-12,2024-12-01,2024-12-31,2028240,Acquire or reactivate shoppers,elb_search_202412
+CAM-000000086,SOCIAL,Social | Holiday 2024-12,2024-12-01,2024-12-31,1352160,Acquire or reactivate shoppers,elb_social_202412
+CAM-000000087,SEO,Organic Search | Holiday 2024-12,2024-12-01,2024-12-31,676080,Acquire or reactivate shoppers,elb_seo_202412
+CAM-000000088,AFFILIATE,Affiliate | Holiday 2024-12,2024-12-01,2024-12-31,405648,Acquire or reactivate shoppers,elb_affiliate_202412
+CAM-000000089,EMAIL,Email | Holiday 2024-12,2024-12-01,2024-12-31,121694,Acquire or reactivate shoppers,elb_email_202412
+CAM-000000090,DIRECT,Direct | Holiday 2024-12,2024-12-01,2024-12-31,67608,Acquire or reactivate shoppers,elb_direct_202412
+CAM-000000091,SEARCH,Search | New Year 2025-01,2025-01-01,2025-01-31,2057400,Acquire or reactivate shoppers,elb_search_202501
+CAM-000000092,SOCIAL,Social | New Year 2025-01,2025-01-01,2025-01-31,1371600,Acquire or reactivate shoppers,elb_social_202501
+CAM-000000093,SEO,Organic Search | New Year 2025-01,2025-01-01,2025-01-31,685800,Acquire or reactivate shoppers,elb_seo_202501
+CAM-000000094,AFFILIATE,Affiliate | New Year 2025-01,2025-01-01,2025-01-31,411480,Acquire or reactivate shoppers,elb_affiliate_202501
+CAM-000000095,EMAIL,Email | New Year 2025-01,2025-01-01,2025-01-31,123444,Acquire or reactivate shoppers,elb_email_202501
+CAM-000000096,DIRECT,Direct | New Year 2025-01,2025-01-01,2025-01-31,68580,Acquire or reactivate shoppers,elb_direct_202501
+CAM-000000097,SEARCH,Search | Winter Sale 2025-02,2025-02-01,2025-02-28,2086560,Acquire or reactivate shoppers,elb_search_202502
+CAM-000000098,SOCIAL,Social | Winter Sale 2025-02,2025-02-01,2025-02-28,1391040,Acquire or reactivate shoppers,elb_social_202502
+CAM-000000099,SEO,Organic Search | Winter Sale 2025-02,2025-02-01,2025-02-28,695520,Acquire or reactivate shoppers,elb_seo_202502
+CAM-000000100,AFFILIATE,Affiliate | Winter Sale 2025-02,2025-02-01,2025-02-28,417312,Acquire or reactivate shoppers,elb_affiliate_202502

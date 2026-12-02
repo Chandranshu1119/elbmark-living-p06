@@ -1,0 +1,2 @@
+experiment_id,experiment_name,assigned_on,horizon_end,eligibility_rule,primary_outcome
+CRM-2025-07,CRM offer versus no-offer holdout,2025-07-01,2025-07-31,Registered by 2024-12-31 and email opted in on 2025-07-01,July net merchandise revenue per assigned customer; later returns require a separately stated maturity window

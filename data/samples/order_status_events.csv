@@ -1,0 +1,101 @@
+status_event_id,order_id,occurred_on,status,reason
+OST-000000001,ORD-000000001,2023-10-01,Placed,Checkout created
+OST-000000002,ORD-000000001,2023-10-02,Paid,Successful capture
+OST-000000003,ORD-000000001,2023-10-08,Delivered,All parcels delivered
+OST-000000004,ORD-000000002,2023-10-01,Placed,Checkout created
+OST-000000005,ORD-000000002,2023-10-01,Paid,Successful capture
+OST-000000006,ORD-000000002,2023-10-04,Delivered,All parcels delivered
+OST-000000007,ORD-000000002,2023-10-26,Return_requested,Observed RMA request
+OST-000000008,ORD-000000002,2023-11-02,Partially_returned,Returned quantities physically received
+OST-000000009,ORD-000000003,2023-10-01,Placed,Checkout created
+OST-000000010,ORD-000000003,2023-10-01,Paid,Successful capture
+OST-000000011,ORD-000000003,2023-10-07,Delivered,All parcels delivered
+OST-000000012,ORD-000000004,2023-10-02,Placed,Checkout created
+OST-000000013,ORD-000000004,2023-10-02,Paid,Successful capture
+OST-000000014,ORD-000000004,2023-10-06,Delivered,All parcels delivered
+OST-000000015,ORD-000000005,2023-10-02,Placed,Checkout created
+OST-000000016,ORD-000000005,2023-10-02,Paid,Successful capture
+OST-000000017,ORD-000000005,2023-10-08,Delivered,All parcels delivered
+OST-000000018,ORD-000000006,2023-10-03,Placed,Checkout created
+OST-000000019,ORD-000000006,2023-10-03,Paid,Successful capture
+OST-000000020,ORD-000000006,2023-10-16,Delivered,All parcels delivered
+OST-000000021,ORD-000000007,2023-10-03,Placed,Checkout created
+OST-000000022,ORD-000000007,2023-10-03,Paid,Successful capture
+OST-000000023,ORD-000000007,2023-10-08,Delivered,All parcels delivered
+OST-000000024,ORD-000000007,2023-10-23,Return_requested,Observed RMA request
+OST-000000025,ORD-000000007,2023-10-27,Partially_returned,Returned quantities physically received
+OST-000000026,ORD-000000008,2023-10-04,Placed,Checkout created
+OST-000000027,ORD-000000008,2023-10-04,Paid,Successful capture
+OST-000000028,ORD-000000008,2023-10-10,Delivered,All parcels delivered
+OST-000000029,ORD-000000008,2023-10-30,Return_requested,Observed RMA request
+OST-000000030,ORD-000000008,2023-11-02,Partially_returned,Returned quantities physically received
+OST-000000031,ORD-000000009,2023-10-04,Placed,Checkout created
+OST-000000032,ORD-000000009,2023-10-04,Paid,Successful capture
+OST-000000033,ORD-000000009,2023-10-14,Delivered,All parcels delivered
+OST-000000034,ORD-000000010,2023-10-04,Placed,Checkout created
+OST-000000035,ORD-000000010,2023-10-04,Paid,Successful capture
+OST-000000036,ORD-000000010,2023-10-13,Delivered,All parcels delivered
+OST-000000037,ORD-000000010,2023-10-16,Return_requested,Observed RMA request
+OST-000000038,ORD-000000010,2023-10-20,Returned,Returned quantities physically received
+OST-000000039,ORD-000000011,2023-10-04,Placed,Checkout created
+OST-000000040,ORD-000000011,2023-10-04,Paid,Successful capture
+OST-000000041,ORD-000000011,2023-10-14,Delivered,All parcels delivered
+OST-000000042,ORD-000000012,2023-10-04,Placed,Checkout created
+OST-000000043,ORD-000000012,2023-10-04,Paid,Successful capture
+OST-000000044,ORD-000000012,2023-10-09,Delivered,All parcels delivered
+OST-000000045,ORD-000000013,2023-10-05,Placed,Checkout created
+OST-000000046,ORD-000000013,2023-10-05,Pending_payment,No successful capture observed; payment remains unresolved
+OST-000000047,ORD-000000014,2023-10-05,Placed,Checkout created
+OST-000000048,ORD-000000014,2023-10-05,Paid,Successful capture
+OST-000000049,ORD-000000014,2023-10-09,Delivered,All parcels delivered
+OST-000000050,ORD-000000015,2023-10-05,Placed,Checkout created
+OST-000000051,ORD-000000015,2023-10-05,Paid,Successful capture
+OST-000000052,ORD-000000015,2023-10-08,Delivered,All parcels delivered
+OST-000000053,ORD-000000015,2023-10-17,Return_requested,Observed RMA request
+OST-000000054,ORD-000000015,2023-10-26,Partially_returned,Returned quantities physically received
+OST-000000055,ORD-000000016,2023-10-05,Placed,Checkout created
+OST-000000056,ORD-000000016,2023-10-05,Paid,Successful capture
+OST-000000057,ORD-000000016,2023-10-11,Delivered,All parcels delivered
+OST-000000058,ORD-000000016,2023-10-18,Return_requested,Observed RMA request
+OST-000000059,ORD-000000016,2023-10-22,Returned,Returned quantities physically received
+OST-000000060,ORD-000000017,2023-10-06,Placed,Checkout created
+OST-000000061,ORD-000000017,2023-10-06,Paid,Successful capture
+OST-000000062,ORD-000000017,2023-10-12,Delivered,All parcels delivered
+OST-000000063,ORD-000000018,2023-10-06,Placed,Checkout created
+OST-000000064,ORD-000000018,2023-10-06,Paid,Successful capture
+OST-000000065,ORD-000000018,2023-10-14,Delivered,All parcels delivered
+OST-000000066,ORD-000000018,2023-10-31,Return_requested,Observed RMA request
+OST-000000067,ORD-000000018,2023-11-05,Partially_returned,Returned quantities physically received
+OST-000000068,ORD-000000019,2023-10-06,Placed,Checkout created
+OST-000000069,ORD-000000019,2023-10-06,Paid,Successful capture
+OST-000000070,ORD-000000019,2023-10-07,Cancelled,Pre-shipment cancellation; no revenue recognition
+OST-000000071,ORD-000000020,2023-10-06,Placed,Checkout created
+OST-000000072,ORD-000000020,2023-10-06,Paid,Successful capture
+OST-000000073,ORD-000000020,2023-10-11,Delivered,All parcels delivered
+OST-000000074,ORD-000000021,2023-10-06,Placed,Checkout created
+OST-000000075,ORD-000000021,2023-10-06,Pending_payment,No successful capture observed; payment remains unresolved
+OST-000000076,ORD-000000022,2023-10-07,Placed,Checkout created
+OST-000000077,ORD-000000022,2023-10-07,Paid,Successful capture
+OST-000000078,ORD-000000022,2023-10-11,Delivered,All parcels delivered
+OST-000000079,ORD-000000023,2023-10-07,Placed,Checkout created
+OST-000000080,ORD-000000023,2023-10-07,Paid,Successful capture
+OST-000000081,ORD-000000023,2023-10-12,Delivered,All parcels delivered
+OST-000000082,ORD-000000024,2023-10-07,Placed,Checkout created
+OST-000000083,ORD-000000024,2023-10-07,Paid,Successful capture
+OST-000000084,ORD-000000024,2023-10-13,Delivered,All parcels delivered
+OST-000000085,ORD-000000024,2023-11-03,Return_requested,Observed RMA request
+OST-000000086,ORD-000000024,2023-11-08,Partially_returned,Returned quantities physically received
+OST-000000087,ORD-000000025,2023-10-08,Placed,Checkout created
+OST-000000088,ORD-000000025,2023-10-09,Paid,Successful capture
+OST-000000089,ORD-000000025,2023-10-18,Delivered,All parcels delivered
+OST-000000090,ORD-000000025,2023-10-24,Return_requested,Observed RMA request
+OST-000000091,ORD-000000025,2023-10-27,Returned,Returned quantities physically received
+OST-000000092,ORD-000000026,2023-10-08,Placed,Checkout created
+OST-000000093,ORD-000000026,2023-10-08,Paid,Successful capture
+OST-000000094,ORD-000000026,2023-10-13,Delivered,All parcels delivered
+OST-000000095,ORD-000000026,2023-10-24,Return_requested,Observed RMA request
+OST-000000096,ORD-000000026,2023-10-27,Returned,Returned quantities physically received
+OST-000000097,ORD-000000027,2023-10-08,Placed,Checkout created
+OST-000000098,ORD-000000027,2023-10-08,Paid,Successful capture
+OST-000000099,ORD-000000027,2023-10-12,Delivered,All parcels delivered
+OST-000000100,ORD-000000028,2023-10-08,Placed,Checkout created

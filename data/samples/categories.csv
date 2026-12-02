@@ -1,0 +1,7 @@
+category_id,category_name,assumed_return_rate
+CAT-1,Apparel,0.23
+CAT-2,Footwear,0.27
+CAT-3,Home,0.08
+CAT-4,Outdoor,0.12
+CAT-5,Accessories,0.1
+CAT-6,Fitness,0.09

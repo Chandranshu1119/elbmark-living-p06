@@ -1,0 +1,101 @@
+budget_row_id,planning_version_id,category_id,month,net_merchandise_revenue_cents,contribution_before_marketing_cents,assumed_monthly_growth,basis
+BUD-000000001,BUDGET_2023,CAT-1,2023-10-01,1530000,459000,0.02,Explicit bootstrap assumption
+BUD-000000002,BUDGET_2023,CAT-1,2023-11-01,1560600,468180,0.02,Explicit bootstrap assumption
+BUD-000000003,BUDGET_2023,CAT-1,2023-12-01,1591812,477544,0.02,Explicit bootstrap assumption
+BUD-000000004,BUDGET_2023,CAT-2,2023-10-01,1530000,459000,0.02,Explicit bootstrap assumption
+BUD-000000005,BUDGET_2023,CAT-2,2023-11-01,1560600,468180,0.02,Explicit bootstrap assumption
+BUD-000000006,BUDGET_2023,CAT-2,2023-12-01,1591812,477544,0.02,Explicit bootstrap assumption
+BUD-000000007,BUDGET_2023,CAT-3,2023-10-01,1530000,459000,0.02,Explicit bootstrap assumption
+BUD-000000008,BUDGET_2023,CAT-3,2023-11-01,1560600,468180,0.02,Explicit bootstrap assumption
+BUD-000000009,BUDGET_2023,CAT-3,2023-12-01,1591812,477544,0.02,Explicit bootstrap assumption
+BUD-000000010,BUDGET_2023,CAT-4,2023-10-01,1530000,459000,0.02,Explicit bootstrap assumption
+BUD-000000011,BUDGET_2023,CAT-4,2023-11-01,1560600,468180,0.02,Explicit bootstrap assumption
+BUD-000000012,BUDGET_2023,CAT-4,2023-12-01,1591812,477544,0.02,Explicit bootstrap assumption
+BUD-000000013,BUDGET_2023,CAT-5,2023-10-01,1530000,459000,0.02,Explicit bootstrap assumption
+BUD-000000014,BUDGET_2023,CAT-5,2023-11-01,1560600,468180,0.02,Explicit bootstrap assumption
+BUD-000000015,BUDGET_2023,CAT-5,2023-12-01,1591812,477544,0.02,Explicit bootstrap assumption
+BUD-000000016,BUDGET_2023,CAT-6,2023-10-01,1530000,459000,0.02,Explicit bootstrap assumption
+BUD-000000017,BUDGET_2023,CAT-6,2023-11-01,1560600,468180,0.02,Explicit bootstrap assumption
+BUD-000000018,BUDGET_2023,CAT-6,2023-12-01,1591812,477544,0.02,Explicit bootstrap assumption
+BUD-000000019,BUDGET_2024,CAT-1,2024-01-01,299954,123584,0.02,Trailing three completed category months at issue cutoff
+BUD-000000020,BUDGET_2024,CAT-1,2024-02-01,305954,126056,0.02,Trailing three completed category months at issue cutoff
+BUD-000000021,BUDGET_2024,CAT-1,2024-03-01,312073,128577,0.02,Trailing three completed category months at issue cutoff
+BUD-000000022,BUDGET_2024,CAT-1,2024-04-01,318314,131149,0.02,Trailing three completed category months at issue cutoff
+BUD-000000023,BUDGET_2024,CAT-1,2024-05-01,324680,133772,0.02,Trailing three completed category months at issue cutoff
+BUD-000000024,BUDGET_2024,CAT-1,2024-06-01,331174,136447,0.02,Trailing three completed category months at issue cutoff
+BUD-000000025,BUDGET_2024,CAT-1,2024-07-01,337797,139176,0.02,Trailing three completed category months at issue cutoff
+BUD-000000026,BUDGET_2024,CAT-1,2024-08-01,344553,141959,0.02,Trailing three completed category months at issue cutoff
+BUD-000000027,BUDGET_2024,CAT-1,2024-09-01,351444,144799,0.02,Trailing three completed category months at issue cutoff
+BUD-000000028,BUDGET_2024,CAT-1,2024-10-01,358473,147695,0.02,Trailing three completed category months at issue cutoff
+BUD-000000029,BUDGET_2024,CAT-1,2024-11-01,365643,150649,0.02,Trailing three completed category months at issue cutoff
+BUD-000000030,BUDGET_2024,CAT-1,2024-12-01,372956,153662,0.02,Trailing three completed category months at issue cutoff
+BUD-000000031,BUDGET_2024,CAT-2,2024-01-01,438131,171117,0.02,Trailing three completed category months at issue cutoff
+BUD-000000032,BUDGET_2024,CAT-2,2024-02-01,446893,174539,0.02,Trailing three completed category months at issue cutoff
+BUD-000000033,BUDGET_2024,CAT-2,2024-03-01,455831,178030,0.02,Trailing three completed category months at issue cutoff
+BUD-000000034,BUDGET_2024,CAT-2,2024-04-01,464948,181590,0.02,Trailing three completed category months at issue cutoff
+BUD-000000035,BUDGET_2024,CAT-2,2024-05-01,474247,185222,0.02,Trailing three completed category months at issue cutoff
+BUD-000000036,BUDGET_2024,CAT-2,2024-06-01,483732,188927,0.02,Trailing three completed category months at issue cutoff
+BUD-000000037,BUDGET_2024,CAT-2,2024-07-01,493406,192705,0.02,Trailing three completed category months at issue cutoff
+BUD-000000038,BUDGET_2024,CAT-2,2024-08-01,503275,196559,0.02,Trailing three completed category months at issue cutoff
+BUD-000000039,BUDGET_2024,CAT-2,2024-09-01,513340,200490,0.02,Trailing three completed category months at issue cutoff
+BUD-000000040,BUDGET_2024,CAT-2,2024-10-01,523607,204500,0.02,Trailing three completed category months at issue cutoff
+BUD-000000041,BUDGET_2024,CAT-2,2024-11-01,534079,208590,0.02,Trailing three completed category months at issue cutoff
+BUD-000000042,BUDGET_2024,CAT-2,2024-12-01,544761,212762,0.02,Trailing three completed category months at issue cutoff
+BUD-000000043,BUDGET_2024,CAT-3,2024-01-01,392836,160211,0.02,Trailing three completed category months at issue cutoff
+BUD-000000044,BUDGET_2024,CAT-3,2024-02-01,400692,163415,0.02,Trailing three completed category months at issue cutoff
+BUD-000000045,BUDGET_2024,CAT-3,2024-03-01,408706,166684,0.02,Trailing three completed category months at issue cutoff
+BUD-000000046,BUDGET_2024,CAT-3,2024-04-01,416880,170017,0.02,Trailing three completed category months at issue cutoff
+BUD-000000047,BUDGET_2024,CAT-3,2024-05-01,425218,173418,0.02,Trailing three completed category months at issue cutoff
+BUD-000000048,BUDGET_2024,CAT-3,2024-06-01,433722,176886,0.02,Trailing three completed category months at issue cutoff
+BUD-000000049,BUDGET_2024,CAT-3,2024-07-01,442397,180424,0.02,Trailing three completed category months at issue cutoff
+BUD-000000050,BUDGET_2024,CAT-3,2024-08-01,451245,184033,0.02,Trailing three completed category months at issue cutoff
+BUD-000000051,BUDGET_2024,CAT-3,2024-09-01,460270,187713,0.02,Trailing three completed category months at issue cutoff
+BUD-000000052,BUDGET_2024,CAT-3,2024-10-01,469475,191467,0.02,Trailing three completed category months at issue cutoff
+BUD-000000053,BUDGET_2024,CAT-3,2024-11-01,478864,195296,0.02,Trailing three completed category months at issue cutoff
+BUD-000000054,BUDGET_2024,CAT-3,2024-12-01,488442,199203,0.02,Trailing three completed category months at issue cutoff
+BUD-000000055,BUDGET_2024,CAT-4,2024-01-01,317098,133898,0.02,Trailing three completed category months at issue cutoff
+BUD-000000056,BUDGET_2024,CAT-4,2024-02-01,323440,136576,0.02,Trailing three completed category months at issue cutoff
+BUD-000000057,BUDGET_2024,CAT-4,2024-03-01,329908,139307,0.02,Trailing three completed category months at issue cutoff
+BUD-000000058,BUDGET_2024,CAT-4,2024-04-01,336507,142093,0.02,Trailing three completed category months at issue cutoff
+BUD-000000059,BUDGET_2024,CAT-4,2024-05-01,343237,144935,0.02,Trailing three completed category months at issue cutoff
+BUD-000000060,BUDGET_2024,CAT-4,2024-06-01,350101,147833,0.02,Trailing three completed category months at issue cutoff
+BUD-000000061,BUDGET_2024,CAT-4,2024-07-01,357103,150790,0.02,Trailing three completed category months at issue cutoff
+BUD-000000062,BUDGET_2024,CAT-4,2024-08-01,364245,153806,0.02,Trailing three completed category months at issue cutoff
+BUD-000000063,BUDGET_2024,CAT-4,2024-09-01,371530,156882,0.02,Trailing three completed category months at issue cutoff
+BUD-000000064,BUDGET_2024,CAT-4,2024-10-01,378961,160020,0.02,Trailing three completed category months at issue cutoff
+BUD-000000065,BUDGET_2024,CAT-4,2024-11-01,386540,163220,0.02,Trailing three completed category months at issue cutoff
+BUD-000000066,BUDGET_2024,CAT-4,2024-12-01,394271,166485,0.02,Trailing three completed category months at issue cutoff
+BUD-000000067,BUDGET_2024,CAT-5,2024-01-01,494754,218905,0.02,Trailing three completed category months at issue cutoff
+BUD-000000068,BUDGET_2024,CAT-5,2024-02-01,504649,223283,0.02,Trailing three completed category months at issue cutoff
+BUD-000000069,BUDGET_2024,CAT-5,2024-03-01,514742,227749,0.02,Trailing three completed category months at issue cutoff
+BUD-000000070,BUDGET_2024,CAT-5,2024-04-01,525037,232304,0.02,Trailing three completed category months at issue cutoff
+BUD-000000071,BUDGET_2024,CAT-5,2024-05-01,535538,236950,0.02,Trailing three completed category months at issue cutoff
+BUD-000000072,BUDGET_2024,CAT-5,2024-06-01,546248,241689,0.02,Trailing three completed category months at issue cutoff
+BUD-000000073,BUDGET_2024,CAT-5,2024-07-01,557173,246523,0.02,Trailing three completed category months at issue cutoff
+BUD-000000074,BUDGET_2024,CAT-5,2024-08-01,568317,251453,0.02,Trailing three completed category months at issue cutoff
+BUD-000000075,BUDGET_2024,CAT-5,2024-09-01,579683,256482,0.02,Trailing three completed category months at issue cutoff
+BUD-000000076,BUDGET_2024,CAT-5,2024-10-01,591277,261612,0.02,Trailing three completed category months at issue cutoff
+BUD-000000077,BUDGET_2024,CAT-5,2024-11-01,603102,266844,0.02,Trailing three completed category months at issue cutoff
+BUD-000000078,BUDGET_2024,CAT-5,2024-12-01,615164,272181,0.02,Trailing three completed category months at issue cutoff
+BUD-000000079,BUDGET_2024,CAT-6,2024-01-01,314820,127982,0.02,Trailing three completed category months at issue cutoff
+BUD-000000080,BUDGET_2024,CAT-6,2024-02-01,321116,130542,0.02,Trailing three completed category months at issue cutoff
+BUD-000000081,BUDGET_2024,CAT-6,2024-03-01,327539,133153,0.02,Trailing three completed category months at issue cutoff
+BUD-000000082,BUDGET_2024,CAT-6,2024-04-01,334089,135816,0.02,Trailing three completed category months at issue cutoff
+BUD-000000083,BUDGET_2024,CAT-6,2024-05-01,340771,138532,0.02,Trailing three completed category months at issue cutoff
+BUD-000000084,BUDGET_2024,CAT-6,2024-06-01,347587,141303,0.02,Trailing three completed category months at issue cutoff
+BUD-000000085,BUDGET_2024,CAT-6,2024-07-01,354538,144129,0.02,Trailing three completed category months at issue cutoff
+BUD-000000086,BUDGET_2024,CAT-6,2024-08-01,361629,147011,0.02,Trailing three completed category months at issue cutoff
+BUD-000000087,BUDGET_2024,CAT-6,2024-09-01,368862,149952,0.02,Trailing three completed category months at issue cutoff
+BUD-000000088,BUDGET_2024,CAT-6,2024-10-01,376239,152951,0.02,Trailing three completed category months at issue cutoff
+BUD-000000089,BUDGET_2024,CAT-6,2024-11-01,383764,156010,0.02,Trailing three completed category months at issue cutoff
+BUD-000000090,BUDGET_2024,CAT-6,2024-12-01,391439,159130,0.02,Trailing three completed category months at issue cutoff
+BUD-000000091,BUDGET_2025,CAT-1,2025-01-01,1614180,618272,0.02,Trailing three completed category months at issue cutoff
+BUD-000000092,BUDGET_2025,CAT-1,2025-02-01,1646463,630638,0.02,Trailing three completed category months at issue cutoff
+BUD-000000093,BUDGET_2025,CAT-1,2025-03-01,1679392,643250,0.02,Trailing three completed category months at issue cutoff
+BUD-000000094,BUDGET_2025,CAT-1,2025-04-01,1712980,656115,0.02,Trailing three completed category months at issue cutoff
+BUD-000000095,BUDGET_2025,CAT-1,2025-05-01,1747240,669238,0.02,Trailing three completed category months at issue cutoff
+BUD-000000096,BUDGET_2025,CAT-1,2025-06-01,1782185,682623,0.02,Trailing three completed category months at issue cutoff
+BUD-000000097,BUDGET_2025,CAT-1,2025-07-01,1817828,696275,0.02,Trailing three completed category months at issue cutoff
+BUD-000000098,BUDGET_2025,CAT-1,2025-08-01,1854185,710200,0.02,Trailing three completed category months at issue cutoff
+BUD-000000099,BUDGET_2025,CAT-1,2025-09-01,1891269,724405,0.02,Trailing three completed category months at issue cutoff
+BUD-000000100,BUDGET_2025,CAT-1,2025-10-01,1929094,738892,0.02,Trailing three completed category months at issue cutoff
