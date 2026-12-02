@@ -1,4 +1,4 @@
-name: dbt metadata
+name: dbt checks
 
 # Fails when generated dbt files drift from their metadata. Needs no warehouse access.
 on:
@@ -23,3 +23,23 @@ jobs:
         run: python scripts/gen_staging.py check
       - name: Semantic layer YAML matches its generator
         run: python scripts/gen_semantic.py check
+
+  dbt-parse:
+    # Parses the whole project (models, tests, contracts, semantic layer) with pinned versions.
+    # Uses a placeholder profile: parsing does not connect to BigQuery.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Placeholder profile
+        run: |
+          mkdir -p ~/.dbt
+          printf 'elbmark_p06:\n  target: ci\n  outputs:\n    ci:\n      type: bigquery\n      method: oauth\n      project: ci-placeholder\n      dataset: ci\n      location: EU\n      threads: 1\n' > ~/.dbt/profiles.yml
+      - name: dbt parse
+        run: dbt parse --no-partial-parse

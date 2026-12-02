@@ -1,4 +1,5 @@
-"""Adds a description to every mart column in models/marts/_marts.yml, keeping existing tests and descriptions.
+"""Adds a description and data_type (for the enforced model contract) to every mart column in
+models/marts/_marts.yml, keeping existing tests and descriptions.
 
 Run from dbt/ after `dbt build` (reads column lists from BigQuery INFORMATION_SCHEMA):
     python scripts/gen_mart_docs.py
@@ -68,8 +69,8 @@ EXPLICIT = {
     "weighted_value_eur": "Expected value x win probability; NULL where the source has no probability (EUR).",
     "cart_value_eur": "Cart value at the list price valid on the day each item was added (EUR estimate).",
     "closing_stock_value_eur": "Closing stock x standard landed cost (EUR). Snapshot: do not sum across days.",
-    "avg_daily_shipped_28d": "Average units shipped per day over the trailing 28 days.",
-    "days_of_cover": "Closing units / avg_daily_shipped_28d; NULL when nothing shipped.",
+    "avg_daily_shipped_units": "Average units shipped per day over the trailing 28 days.",
+    "days_of_cover": "Closing units / avg_daily_shipped_units; NULL when nothing shipped.",
     "spend_eur": "Campaign spend on the spend day (EUR).",
     "change_type": "Initial, Opt_in, Opt_out or Unchanged versus the previous consent state.",
     "period_role": "historical_scenario for months with actuals, future_budget for budget-only months.",
@@ -137,11 +138,14 @@ for model in doc["models"]:
     new_cols = []
     for name, dtype in cols:
         c = existing.pop(name, {"name": name})
+        # enforced model contract; money is exact to the cent: NUMERIC(31,2) is BigQuery's widest 2-decimal NUMERIC
+        c["data_type"] = "numeric(31,2)" if dtype.startswith("NUMERIC") and name.endswith("_eur") else dtype.lower()
         if not c.get("description"):
             c["description"] = describe(name, dtype); described += 1
         if name not in [x["name"] for x in model.get("columns", [])]: added += 1
         new_cols.append(c)
-    new_cols += existing.values()  # keep anything documented but not in the table (should be none)
+    stale = list(existing)  # documented columns that no longer exist in the table are dropped
+    if stale: print(f"{model['name']}: removed stale columns {stale}")
     model["columns"] = new_cols
 
 

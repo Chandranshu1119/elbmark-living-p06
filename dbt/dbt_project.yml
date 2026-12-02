@@ -2,23 +2,40 @@ name: elbmark_p06
 version: "1.0.0"
 config-version: 2
 profile: elbmark_p06
+require-dbt-version: [">=1.10.0", "<2.0.0"]
 vars:
-  local_timezone: "Europe/Berlin"
+  local_timezone: "Europe/Berlin"          # raw timestamps are wall-clock time in this zone
+  reorder_point_units: 50                  # scenario_rules INVENTORY: reorder when closing stock < 50
+  days_of_cover_window_days: 28            # trailing window for average daily shipments
+  return_maturity_days: 90                 # scenario_rules LABELS: outcomes final 90 days after the window
 model-paths: ["models"]
 macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 models:
   elbmark_p06:
+    +group: analytics_engineering
     staging:
       +materialized: view
       +schema: staging
       +tags: [staging]
+      +access: private
     intermediate:
       +materialized: view
       +schema: intermediate
       +tags: [intermediate]
+      +access: private
     marts:
       +materialized: table
       +schema: marts
       +tags: [marts]
+      +access: public                 # the only layer BI tools and other projects should read
+      +contract:
+        enforced: true                # column names and types are a published interface
+      +persist_docs:
+        relation: true                # descriptions are written to BigQuery for Looker / console users
+        columns: true
+
+data_tests:
+  elbmark_p06:
+    +group: analytics_engineering     # tests may reference the group's private staging/intermediate models

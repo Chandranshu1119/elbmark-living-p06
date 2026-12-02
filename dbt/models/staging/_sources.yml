@@ -65,6 +65,7 @@ sources:
             account_id: b2b_accounts
           booleans: [consent, suppressed, verified]
           model_description: 1:1 staging of p06_raw.b2b_contacts.
+          pii_columns: [contact_name, email]
   - name: b2b_opportunities
     description: Raw b2b_opportunities as loaded from the synthetic source extract.
     config:
@@ -259,6 +260,7 @@ sources:
           accepted_values:
             country: [AT, DE]
           model_description: 1:1 staging of p06_raw.customers.
+          pii_columns: [customer_name]
   - name: email_events
     description: Raw email_events as loaded from the synthetic source extract.
     config:

@@ -2,7 +2,7 @@
   One row per experiment assignment with the primary outcome and a matured, return-adjusted outcome.
   Primary outcome (experiments.primary_outcome): net merchandise booked by the customer on demand orders
   placed in the experiment window [assigned_on, horizon_end]. Return-adjusted outcome uses ledger net
-  merchandise revenue for the same orders and is NULL until horizon_end + 90 days <= data cutoff
+  merchandise revenue for the same orders and is NULL until horizon_end + var return_maturity_days <= data cutoff
   (scenario_rules LABELS: immature outcomes stay NULL, never zero).
 */
 with a as (
@@ -34,8 +34,8 @@ select
   a.allocation_probability, a.assigned_on, a.horizon_end,
   w.window_orders, w.window_orders > 0 as converted_in_window,
   w.window_merchandise_net_cents as primary_outcome_cents,
-  date_add(a.horizon_end, interval 90 day) <= c.cutoff_on as is_return_matured,
-  if(date_add(a.horizon_end, interval 90 day) <= c.cutoff_on, w.window_net_merch_revenue_cents, null)
+  date_add(a.horizon_end, interval {{ var('return_maturity_days') }} day) <= c.cutoff_on as is_return_matured,
+  if(date_add(a.horizon_end, interval {{ var('return_maturity_days') }} day) <= c.cutoff_on, w.window_net_merch_revenue_cents, null)
     as return_adjusted_outcome_cents,
   coalesce(em.experiment_emails_sent, 0) as experiment_emails_sent,
   coalesce(em.experiment_emails_opened, 0) as experiment_emails_opened

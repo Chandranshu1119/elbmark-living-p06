@@ -11,6 +11,7 @@ config.meta.staging:
     booleans:         [raw 0/1 columns]           -> cast to BOOL by the stg macro
     json_columns:     [raw JSON text columns]     -> parsed to JSON by the stg macro
     null_if:          {raw_column: sentinel}      -> sentinel text to NULL by the stg macro
+    pii_columns:      [columns]                   -> column meta pii: true (personal data; mask/restrict downstream)
     custom_model:     true                        -> stg_<table>.sql is hand-written (not generated)
     model_description: text                       -> description of the stg_<table> model
 
@@ -75,21 +76,34 @@ def expected_files():
         model = f"stg_{name}"
         if not m.get("custom_model"):
             files[os.path.join(STG, f"{model}.sql")] = f"{{{{ stg('{name}') }}}}\n"
-        cols = {}
+        cols, docs = {}, {}
 
         def add(col, test): cols.setdefault(col, []).append(test)
 
         if m.get("primary_key"):
             add(m["primary_key"], "unique"); add(m["primary_key"], "not_null")
+            docs[m["primary_key"]] = f"Primary key of {name} (one row per value)."
         for col, parent in (m.get("foreign_keys") or {}).items():
             if parent not in pk: sys.exit(f"{name}.{col}: foreign key to unknown table '{parent}'")
             add(col, {"relationships": {"arguments": {"to": f"ref('stg_{parent}')", "field": pk[parent]}}})
+            docs[col] = f"Foreign key to stg_{parent}.{pk[parent]}."
         for col, values in (m.get("accepted_values") or {}).items():
             add(col, {"accepted_values": {"arguments": {"values": values}}})
+            docs.setdefault(col, "One of: " + ", ".join(str(v) for v in values) + ".")
         for col in m.get("non_negative") or []:
             add(col, "non_negative")
         entry = {"name": model, "description": m.get("model_description") or f"1:1 staging of {SOURCE_NAME}.{name}."}
-        if cols: entry["columns"] = [{"name": c, "tests": ts} for c, ts in cols.items()]
+        for col in m.get("pii_columns") or []:
+            cols.setdefault(col, [])
+            docs.setdefault(col, "Personal data (synthetic here); restrict or mask in downstream use.")
+        if cols:
+            entry["columns"] = []
+            for c, ts in cols.items():
+                col = {"name": c}
+                if c in docs: col["description"] = docs[c]
+                if c in (m.get("pii_columns") or []): col["config"] = {"meta": {"pii": True}}
+                if ts: col["tests"] = ts
+                entry["columns"].append(col)
         models.append(entry)
     files[TESTS_YML] = HEADER + dump({"version": 2, "models": models})
     return files

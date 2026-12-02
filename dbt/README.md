@@ -38,6 +38,23 @@ Hand-written exceptions: `stg_sessions` (`custom_model: true`, adds duration and
   (order totals, payments, attribution weights, inventory roll-forward, ledger sign convention, supplier-funding reversals).
 - Schemas resolve to `p06_staging` / `p06_marts` via `generate_schema_name`.
 
+## Standards and conventions
+
+| Area | Practice |
+|---|---|
+| Layers | raw (source) -> staging (1:1 views) -> intermediate (business logic, views) -> marts (tables) -> semantic layer. Only staging reads `source()`. |
+| Naming | `stg_<table>`, `int_<entity>_<verb/noun>`, `fct_<process>`, `dim_<entity>`. One raw source, so staging omits the `stg_<source>__` prefix (deliberate). |
+| Metadata | `_sources.yml` drives staging models and tests; generated files are checked in CI. Every generator has a `check` mode. |
+| SQL style | lowercase, CTEs, `select *` only in import CTEs, explicit final column lists in marts, no hard-coded project IDs. Business thresholds are `vars` in `dbt_project.yml`. |
+| Money | Exact integer cents upstream; marts use `NUMERIC(31,2)` EUR with costs positive. |
+| Time | Raw is Berlin wall-clock; staging emits true UTC plus `_local` and `_date`. |
+| Access | Group `analytics_engineering`; staging and intermediate are `private`, marts `public`. |
+| Contracts | Every mart has an enforced contract (names + types); BI depends only on marts. |
+| Docs | Every model described; every mart column described and persisted to BigQuery (`persist_docs`); keys documented upstream. PII columns tagged `meta.pii`. |
+| Tests | Keys (unique/not_null) on every model, relationships on every foreign key, accepted values, non-negative, business-rule and reconciliation tests, plus dbt unit tests for the trickiest rules. |
+| Versions | `requirements.txt` pins stable dbt-core/dbt-bigquery; `require-dbt-version` in `dbt_project.yml`. |
+| CI | `.github/workflows/dbt-metadata.yml`: generated-file drift checks and `dbt parse`. A warehouse-backed `dbt build` in CI needs a BigQuery service account secret (not set up). |
+
 ## Intermediate (`p06_intermediate`, views)
 
 Business logic, one grain per model. Cents with ledger signs (revenue > 0, costs < 0) unless stated.

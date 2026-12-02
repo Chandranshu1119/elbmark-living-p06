@@ -1,0 +1,6 @@
+# Pinned, stable versions for this project (verified with a full dbt build). Install in a virtualenv:
+#   python -m venv .venv && .venv/bin/pip install -r requirements.txt
+dbt-core==1.12.8
+dbt-bigquery==1.12.4
+pyyaml>=6.0
+# Semantic Layer queries (optional): dbt-metricflow==0.16.0

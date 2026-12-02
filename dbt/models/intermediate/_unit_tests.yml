@@ -1,0 +1,101 @@
+version: 2
+
+# dbt unit tests: fixed inputs -> exact expected outputs for the trickiest business rules.
+unit_tests:
+  - name: marketing_split_uses_largest_remainder
+    description: >
+      Order marketing is split to items by net-merchandise weight; leftover cents go to the largest fractional
+      remainders (not to the largest item). Order O1: 100 cents over three equal items -> 34/33/33.
+      Order O2: 5 cents over items of 100 and 200 -> exact 1.67 / 3.33 -> 2 / 3 (largest-item rule would give 1 / 4).
+    model: int_item_ledger_entries
+    given:
+      - input: ref('stg_commerce_ledger')
+        rows: []
+      - input: ref('stg_order_cost_allocations')
+        rows: []
+      - input: ref('stg_order_items')
+        rows:
+          - {order_item_id: I1, order_id: O1, net_amount_cents: 100}
+          - {order_item_id: I2, order_id: O1, net_amount_cents: 100}
+          - {order_item_id: I3, order_id: O1, net_amount_cents: 100}
+          - {order_item_id: I4, order_id: O2, net_amount_cents: 100}
+          - {order_item_id: I5, order_id: O2, net_amount_cents: 200}
+      - input: ref('int_order_marketing')
+        rows:
+          - {order_id: O1, marketing_cost_cents: -100}
+          - {order_id: O2, marketing_cost_cents: -5}
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: O1, placed_date: 2025-01-01}
+          - {order_id: O2, placed_date: 2025-01-02}
+    expect:
+      rows:
+        - {order_item_id: I1, component: MARKETING, amount_cents: -34}
+        - {order_item_id: I2, component: MARKETING, amount_cents: -33}
+        - {order_item_id: I3, component: MARKETING, amount_cents: -33}
+        - {order_item_id: I4, component: MARKETING, amount_cents: -2}
+        - {order_item_id: I5, component: MARKETING, amount_cents: -3}
+
+  - name: consent_changes_are_classified
+    description: First event is Initial; a flip to false is Opt_out, to true is Opt_in; no change is Unchanged.
+    model: int_consent_events
+    given:
+      - input: ref('stg_customer_consent_events')
+        rows:
+          - {consent_event_id: E1, customer_id: C1, occurred_on: 2025-01-01, email_opt_in: true}
+          - {consent_event_id: E2, customer_id: C1, occurred_on: 2025-02-01, email_opt_in: false}
+          - {consent_event_id: E3, customer_id: C1, occurred_on: 2025-03-01, email_opt_in: false}
+          - {consent_event_id: E4, customer_id: C1, occurred_on: 2025-04-01, email_opt_in: true}
+          - {consent_event_id: E5, customer_id: C2, occurred_on: 2025-01-15, email_opt_in: false}
+    expect:
+      rows:
+        - {consent_event_id: E1, change_type: Initial, event_number: 1}
+        - {consent_event_id: E2, change_type: Opt_out, event_number: 2}
+        - {consent_event_id: E3, change_type: Unchanged, event_number: 3}
+        - {consent_event_id: E4, change_type: Opt_in, event_number: 4}
+        - {consent_event_id: E5, change_type: Initial, event_number: 1}
+
+  - name: failed_payment_is_recovered_only_when_order_is_paid_later
+    description: A failed attempt counts as recovered only if a later attempt on the same order succeeds.
+    model: int_payment_attempts
+    given:
+      - input: ref('stg_payment_attempts')
+        rows:
+          - {attempt_id: A1, order_id: O1, attempt_number: 1, outcome: Failed}
+          - {attempt_id: A2, order_id: O1, attempt_number: 2, outcome: Successful}
+          - {attempt_id: A3, order_id: O2, attempt_number: 1, outcome: Failed}
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: O1, customer_id: C1, status: Delivered}
+          - {order_id: O2, customer_id: C2, status: Pending_payment}
+      - input: ref('stg_payments')
+        rows:
+          - {payment_id: P1, order_id: O1, attempt_id: A2, method: Card}
+    expect:
+      rows:
+        - {attempt_id: A1, is_recovered_failure: true, is_first_attempt: true, is_last_attempt: false, order_paid: true, payment_method: null}
+        - {attempt_id: A2, is_recovered_failure: false, is_first_attempt: false, is_last_attempt: true, order_paid: true, payment_method: Card}
+        - {attempt_id: A3, is_recovered_failure: false, is_first_attempt: true, is_last_attempt: true, order_paid: false, payment_method: null}
+
+  - name: parcel_on_time_late_and_undelivered
+    description: On time = delivered on or before the promised date; undelivered parcels are neither on time nor late.
+    model: int_shipments
+    given:
+      - input: ref('stg_shipments')
+        rows:
+          - {shipment_id: S1, order_id: O1, shipped_on: 2025-01-02, promised_delivery_on: 2025-01-05, delivered_on: 2025-01-05}
+          - {shipment_id: S2, order_id: O1, shipped_on: 2025-01-03, promised_delivery_on: 2025-01-05, delivered_on: 2025-01-07}
+          - {shipment_id: S3, order_id: O2, shipped_on: 2025-01-04, promised_delivery_on: 2025-01-08}
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: O1, customer_id: C1, placed_date: 2025-01-01}
+          - {order_id: O2, customer_id: C2, placed_date: 2025-01-03}
+      - input: ref('stg_shipment_items')
+        rows: []
+      - input: ref('stg_fulfillment_costs')
+        rows: []
+    expect:
+      rows:
+        - {shipment_id: S1, is_on_time: true, is_late: false, days_late: 0, parcel_number: 1, parcels_in_order: 2, days_order_to_ship: 1}
+        - {shipment_id: S2, is_on_time: false, is_late: true, days_late: 2, parcel_number: 2, parcels_in_order: 2, days_order_to_ship: 2}
+        - {shipment_id: S3, is_on_time: false, is_late: null, days_late: null, parcel_number: 1, parcels_in_order: 1, days_order_to_ship: 1}

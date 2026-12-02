@@ -5,8 +5,10 @@ models:
   description: 1:1 staging of p06_raw.b2b_accounts.
   columns:
   - name: account_id
+    description: Primary key of b2b_accounts (one row per value).
     tests: [unique, not_null]
   - name: status
+    description: 'One of: Customer, Prospect.'
     tests:
     - accepted_values:
         arguments:
@@ -16,20 +18,24 @@ models:
     _date columns.
   columns:
   - name: activity_id
+    description: Primary key of b2b_activities (one row per value).
     tests: [unique, not_null]
   - name: account_id
+    description: Foreign key to stg_b2b_accounts.account_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: contact_id
+    description: Foreign key to stg_b2b_contacts.contact_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_contacts')
           field: contact_id
   - name: opportunity_id
+    description: Foreign key to stg_b2b_opportunities.opportunity_id.
     tests:
     - relationships:
         arguments:
@@ -40,44 +46,52 @@ models:
     emitted as true UTC plus _local and _date columns.
   columns:
   - name: event_id
+    description: Primary key of b2b_commercial_events (one row per value).
     tests: [unique, not_null]
   - name: account_id
+    description: Foreign key to stg_b2b_accounts.account_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: opportunity_id
+    description: Foreign key to stg_b2b_opportunities.opportunity_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_opportunities')
           field: opportunity_id
   - name: quote_id
+    description: Foreign key to stg_b2b_quotes.quote_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quotes')
           field: quote_id
   - name: order_id
+    description: Foreign key to stg_b2b_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_orders')
           field: order_id
   - name: order_line_id
+    description: Foreign key to stg_b2b_order_lines.order_line_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_order_lines')
           field: order_line_id
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
@@ -87,25 +101,40 @@ models:
   description: 1:1 staging of p06_raw.b2b_contacts.
   columns:
   - name: contact_id
+    description: Primary key of b2b_contacts (one row per value).
     tests: [unique, not_null]
   - name: account_id
+    description: Foreign key to stg_b2b_accounts.account_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
+  - name: contact_name
+    description: Personal data (synthetic here); restrict or mask in downstream use.
+    config:
+      meta:
+        pii: true
+  - name: email
+    description: Personal data (synthetic here); restrict or mask in downstream use.
+    config:
+      meta:
+        pii: true
 - name: stg_b2b_opportunities
   description: 1:1 staging of p06_raw.b2b_opportunities. Money in integer EUR cents.
   columns:
   - name: opportunity_id
+    description: Primary key of b2b_opportunities (one row per value).
     tests: [unique, not_null]
   - name: account_id
+    description: Foreign key to stg_b2b_accounts.account_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: stage
+    description: 'One of: Lost, Proposal, Prospect, Qualified, Won.'
     tests:
     - accepted_values:
         arguments:
@@ -114,26 +143,31 @@ models:
   description: 1:1 staging of p06_raw.b2b_order_lines. Money in integer EUR cents.
   columns:
   - name: order_line_id
+    description: Primary key of b2b_order_lines (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_b2b_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_orders')
           field: order_id
   - name: quote_line_id
+    description: Foreign key to stg_b2b_quote_lines.quote_line_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quote_lines')
           field: quote_line_id
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
@@ -143,30 +177,36 @@ models:
   description: 1:1 staging of p06_raw.b2b_orders. Money in integer EUR cents.
   columns:
   - name: order_id
+    description: Primary key of b2b_orders (one row per value).
     tests: [unique, not_null]
   - name: quote_id
+    description: Foreign key to stg_b2b_quotes.quote_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quotes')
           field: quote_id
   - name: account_id
+    description: Foreign key to stg_b2b_accounts.account_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: return_status
+    description: 'One of: Full_return_received, Partial_return_received, Requested.'
     tests:
     - accepted_values:
         arguments:
           values: [Full_return_received, Partial_return_received, Requested]
   - name: fulfillment_status
+    description: 'One of: Awaiting_dispatch, Awaiting_payment, Cancelled, Delivered, In_transit, Partially_delivered.'
     tests:
     - accepted_values:
         arguments:
           values: [Awaiting_dispatch, Awaiting_payment, Cancelled, Delivered, In_transit, Partially_delivered]
   - name: payment_status
+    description: 'One of: Captured, Partially_refunded, Pending, Refunded.'
     tests:
     - accepted_values:
         arguments:
@@ -175,32 +215,38 @@ models:
   description: 1:1 staging of p06_raw.b2b_quote_lines. Money in integer EUR cents.
   columns:
   - name: quote_line_id
+    description: Primary key of b2b_quote_lines (one row per value).
     tests: [unique, not_null]
   - name: quote_id
+    description: Foreign key to stg_b2b_quotes.quote_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quotes')
           field: quote_id
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: price_id
+    description: Foreign key to stg_price_history.price_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_price_history')
           field: price_id
   - name: cost_id
+    description: Foreign key to stg_cost_history.cost_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_cost_history')
           field: cost_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
@@ -211,19 +257,23 @@ models:
     raw; emitted as true UTC plus _local and _date columns.
   columns:
   - name: quote_id
+    description: Primary key of b2b_quotes (one row per value).
     tests: [unique, not_null]
   - name: opportunity_id
+    description: Foreign key to stg_b2b_opportunities.opportunity_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_opportunities')
           field: opportunity_id
   - name: currency
+    description: 'One of: EUR.'
     tests:
     - accepted_values:
         arguments:
           values: [EUR]
   - name: status
+    description: 'One of: Accepted, Approved, Draft, Expired, Held_stock, Rejected, Superseded.'
     tests:
     - accepted_values:
         arguments:
@@ -232,13 +282,16 @@ models:
   description: 1:1 staging of p06_raw.calendar_months.
   columns:
   - name: month
+    description: Primary key of calendar_months (one row per value).
     tests: [unique, not_null]
 - name: stg_campaign_daily_spend
   description: 1:1 staging of p06_raw.campaign_daily_spend. Money in integer EUR cents.
   columns:
   - name: spend_id
+    description: Primary key of campaign_daily_spend (one row per value).
     tests: [unique, not_null]
   - name: campaign_id
+    description: Foreign key to stg_campaigns.campaign_id.
     tests:
     - relationships:
         arguments:
@@ -254,8 +307,10 @@ models:
   description: 1:1 staging of p06_raw.campaigns. Money in integer EUR cents.
   columns:
   - name: campaign_id
+    description: Primary key of campaigns (one row per value).
     tests: [unique, not_null]
   - name: channel_id
+    description: Foreign key to stg_channels.channel_id.
     tests:
     - relationships:
         arguments:
@@ -266,14 +321,17 @@ models:
     columns.
   columns:
   - name: cart_item_id
+    description: Primary key of cart_items (one row per value).
     tests: [unique, not_null]
   - name: cart_id
+    description: Foreign key to stg_carts.cart_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_carts')
           field: cart_id
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
@@ -285,14 +343,17 @@ models:
   description: 1:1 staging of p06_raw.carts. Timestamps (created_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and _date columns.
   columns:
   - name: cart_id
+    description: Primary key of carts (one row per value).
     tests: [unique, not_null]
   - name: session_id
+    description: Foreign key to stg_sessions.session_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
@@ -302,25 +363,30 @@ models:
   description: 1:1 staging of p06_raw.categories.
   columns:
   - name: category_id
+    description: Primary key of categories (one row per value).
     tests: [unique, not_null]
 - name: stg_category_budget
   description: 1:1 staging of p06_raw.category_budget. Money in integer EUR cents.
   columns:
   - name: budget_row_id
+    description: Primary key of category_budget (one row per value).
     tests: [unique, not_null]
   - name: planning_version_id
+    description: Foreign key to stg_planning_versions.planning_version_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_planning_versions')
           field: planning_version_id
   - name: category_id
+    description: Foreign key to stg_categories.category_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_categories')
           field: category_id
   - name: month
+    description: Foreign key to stg_calendar_months.month.
     tests:
     - relationships:
         arguments:
@@ -330,37 +396,45 @@ models:
   description: 1:1 staging of p06_raw.channels.
   columns:
   - name: channel_id
+    description: Primary key of channels (one row per value).
     tests: [unique, not_null]
 - name: stg_commerce_ledger
   description: 1:1 staging of p06_raw.commerce_ledger. Money in integer EUR cents.
   columns:
   - name: ledger_id
+    description: Primary key of commerce_ledger (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: order_item_id
+    description: Foreign key to stg_order_items.order_item_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
   - name: campaign_id
+    description: Foreign key to stg_campaigns.campaign_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: component
+    description: 'One of: COGS_RECOVERY, FULFILLMENT, MARKETING, MERCH_REVENUE, PAYMENT_FEES, PRODUCT_COGS, RETURN_CREDIT_MERCH, RETURN_CREDIT_SHIPPING,
+      RETURN_PROCESSING, SHIPPING_REVENUE, SUPPLIER_FUNDING.'
     tests:
     - accepted_values:
         arguments:
           values: [COGS_RECOVERY, FULFILLMENT, MARKETING, MERCH_REVENUE, PAYMENT_FEES, PRODUCT_COGS, RETURN_CREDIT_MERCH, RETURN_CREDIT_SHIPPING,
             RETURN_PROCESSING, SHIPPING_REVENUE, SUPPLIER_FUNDING]
   - name: source_type
+    description: 'One of: campaign_spend, delivery, fulfillment, order_delivery, payment, return, return_credit, return_item, supplier_funding.'
     tests:
     - accepted_values:
         arguments:
@@ -369,13 +443,16 @@ models:
   description: 1:1 staging of p06_raw.company.
   columns:
   - name: company_id
+    description: Primary key of company (one row per value).
     tests: [unique, not_null]
 - name: stg_cost_history
   description: 1:1 staging of p06_raw.cost_history. Money in integer EUR cents.
   columns:
   - name: cost_id
+    description: Primary key of cost_history (one row per value).
     tests: [unique, not_null]
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
@@ -385,8 +462,10 @@ models:
   description: 1:1 staging of p06_raw.customer_consent_events.
   columns:
   - name: consent_event_id
+    description: Primary key of customer_consent_events (one row per value).
     tests: [unique, not_null]
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
@@ -396,43 +475,56 @@ models:
   description: 1:1 staging of p06_raw.customers.
   columns:
   - name: customer_id
+    description: Primary key of customers (one row per value).
     tests: [unique, not_null]
   - name: preferred_category_id
+    description: Foreign key to stg_categories.category_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_categories')
           field: category_id
   - name: initial_channel_id
+    description: Foreign key to stg_channels.channel_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_channels')
           field: channel_id
   - name: country
+    description: 'One of: AT, DE.'
     tests:
     - accepted_values:
         arguments:
           values: [AT, DE]
+  - name: customer_name
+    description: Personal data (synthetic here); restrict or mask in downstream use.
+    config:
+      meta:
+        pii: true
 - name: stg_email_events
   description: 1:1 staging of p06_raw.email_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and
     _date columns.
   columns:
   - name: email_event_id
+    description: Primary key of email_events (one row per value).
     tests: [unique, not_null]
   - name: message_id
+    description: Foreign key to stg_email_messages.message_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_email_messages')
           field: message_id
   - name: session_id
+    description: Foreign key to stg_sessions.session_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: event_type
+    description: 'One of: Clicked, Delivered, Opened.'
     tests:
     - accepted_values:
         arguments:
@@ -441,32 +533,38 @@ models:
   description: 1:1 staging of p06_raw.email_messages.
   columns:
   - name: message_id
+    description: Primary key of email_messages (one row per value).
     tests: [unique, not_null]
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: campaign_id
+    description: Foreign key to stg_campaigns.campaign_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: assignment_id
+    description: Foreign key to stg_experiment_assignments.assignment_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_experiment_assignments')
           field: assignment_id
   - name: promotion_id
+    description: Foreign key to stg_promotions.promotion_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_promotions')
           field: promotion_id
   - name: delivery_status
+    description: 'One of: Bounced, Delivered.'
     tests:
     - accepted_values:
         arguments:
@@ -475,20 +573,24 @@ models:
   description: 1:1 staging of p06_raw.experiment_assignments.
   columns:
   - name: assignment_id
+    description: Primary key of experiment_assignments (one row per value).
     tests: [unique, not_null]
   - name: experiment_id
+    description: Foreign key to stg_experiments.experiment_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_experiments')
           field: experiment_id
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: variant
+    description: 'One of: EmailOffer, Holdout.'
     tests:
     - accepted_values:
         arguments:
@@ -497,13 +599,16 @@ models:
   description: 1:1 staging of p06_raw.experiments.
   columns:
   - name: experiment_id
+    description: Primary key of experiments (one row per value).
     tests: [unique, not_null]
 - name: stg_fulfillment_costs
   description: 1:1 staging of p06_raw.fulfillment_costs. Money in integer EUR cents.
   columns:
   - name: fulfillment_cost_id
+    description: Primary key of fulfillment_costs (one row per value).
     tests: [unique, not_null]
   - name: shipment_id
+    description: Foreign key to stg_shipments.shipment_id.
     tests:
     - relationships:
         arguments:
@@ -515,14 +620,17 @@ models:
   description: 1:1 staging of p06_raw.inventory_daily.
   columns:
   - name: inventory_day_id
+    description: Primary key of inventory_daily (one row per value).
     tests: [unique, not_null]
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
@@ -536,20 +644,24 @@ models:
   description: 1:1 staging of p06_raw.inventory_movements.
   columns:
   - name: movement_id
+    description: Primary key of inventory_movements (one row per value).
     tests: [unique, not_null]
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
   - name: movement_type
+    description: 'One of: Receipt, Return_restock, Shipment.'
     tests:
     - accepted_values:
         arguments:
@@ -558,20 +670,24 @@ models:
   description: 1:1 staging of p06_raw.inventory_receipts. Money in integer EUR cents.
   columns:
   - name: receipt_id
+    description: Primary key of inventory_receipts (one row per value).
     tests: [unique, not_null]
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
   - name: receipt_type
+    description: 'One of: Initial_stock, Scheduled_replenishment.'
     tests:
     - accepted_values:
         arguments:
@@ -580,26 +696,31 @@ models:
   description: 1:1 staging of p06_raw.marketing_attribution. Money in integer EUR cents.
   columns:
   - name: attribution_id
+    description: Primary key of marketing_attribution (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: session_id
+    description: Foreign key to stg_sessions.session_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: campaign_id
+    description: Foreign key to stg_campaigns.campaign_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: model
+    description: 'One of: First_touch, Last_touch, Linear.'
     tests:
     - accepted_values:
         arguments:
@@ -608,26 +729,31 @@ models:
   description: 1:1 staging of p06_raw.marketing_cost_allocations. Money in integer EUR cents.
   columns:
   - name: allocation_id
+    description: Primary key of marketing_cost_allocations (one row per value).
     tests: [unique, not_null]
   - name: campaign_id
+    description: Foreign key to stg_campaigns.campaign_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: month
+    description: Foreign key to stg_calendar_months.month.
     tests:
     - relationships:
         arguments:
@@ -637,14 +763,17 @@ models:
   description: 1:1 staging of p06_raw.order_cost_allocations. Money in integer EUR cents.
   columns:
   - name: cost_allocation_id
+    description: Primary key of order_cost_allocations (one row per value).
     tests: [unique, not_null]
   - name: ledger_id
+    description: Foreign key to stg_commerce_ledger.ledger_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_commerce_ledger')
           field: ledger_id
   - name: order_item_id
+    description: Foreign key to stg_order_items.order_item_id.
     tests:
     - relationships:
         arguments:
@@ -654,32 +783,38 @@ models:
   description: 1:1 staging of p06_raw.order_items. Money in integer EUR cents.
   columns:
   - name: order_item_id
+    description: Primary key of order_items (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: price_id
+    description: Foreign key to stg_price_history.price_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_price_history')
           field: price_id
   - name: cost_id
+    description: Foreign key to stg_cost_history.cost_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_cost_history')
           field: cost_id
   - name: promotion_id
+    description: Foreign key to stg_promotions.promotion_id.
     tests:
     - relationships:
         arguments:
@@ -699,14 +834,17 @@ models:
   description: 1:1 staging of p06_raw.order_status_events.
   columns:
   - name: status_event_id
+    description: Primary key of order_status_events (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: status
+    description: 'One of: Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Placed, Return_requested, Returned.'
     tests:
     - accepted_values:
         arguments:
@@ -716,31 +854,37 @@ models:
     UTC plus _local and _date columns.
   columns:
   - name: order_id
+    description: Primary key of orders (one row per value).
     tests: [unique, not_null]
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: session_id
+    description: Foreign key to stg_sessions.session_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: cart_id
+    description: Foreign key to stg_carts.cart_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_carts')
           field: cart_id
   - name: status
+    description: 'One of: Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Return_requested, Returned.'
     tests:
     - accepted_values:
         arguments:
           values: [Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Return_requested, Returned]
   - name: currency
+    description: 'One of: EUR.'
     tests:
     - accepted_values:
         arguments:
@@ -757,14 +901,17 @@ models:
   description: 1:1 staging of p06_raw.payment_attempts. Money in integer EUR cents.
   columns:
   - name: attempt_id
+    description: Primary key of payment_attempts (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: outcome
+    description: 'One of: Failed, Successful.'
     tests:
     - accepted_values:
         arguments:
@@ -773,20 +920,24 @@ models:
   description: 1:1 staging of p06_raw.payments. Money in integer EUR cents.
   columns:
   - name: payment_id
+    description: Primary key of payments (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: attempt_id
+    description: Foreign key to stg_payment_attempts.attempt_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_payment_attempts')
           field: attempt_id
   - name: method
+    description: 'One of: Bank debit, Card, Wallet.'
     tests:
     - accepted_values:
         arguments:
@@ -799,13 +950,16 @@ models:
   description: 1:1 staging of p06_raw.planning_versions.
   columns:
   - name: planning_version_id
+    description: Primary key of planning_versions (one row per value).
     tests: [unique, not_null]
 - name: stg_price_history
   description: 1:1 staging of p06_raw.price_history. Money in integer EUR cents.
   columns:
   - name: price_id
+    description: Primary key of price_history (one row per value).
     tests: [unique, not_null]
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
@@ -815,20 +969,24 @@ models:
   description: 1:1 staging of p06_raw.products. Money in integer EUR cents.
   columns:
   - name: product_id
+    description: Primary key of products (one row per value).
     tests: [unique, not_null]
   - name: category_id
+    description: Foreign key to stg_categories.category_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_categories')
           field: category_id
   - name: supplier_id
+    description: Foreign key to stg_suppliers.supplier_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_suppliers')
           field: supplier_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
@@ -842,19 +1000,23 @@ models:
   description: 1:1 staging of p06_raw.promotions.
   columns:
   - name: promotion_id
+    description: Primary key of promotions (one row per value).
     tests: [unique, not_null]
 - name: stg_refund_items
   description: 1:1 staging of p06_raw.refund_items. Money in integer EUR cents.
   columns:
   - name: refund_item_id
+    description: Primary key of refund_items (one row per value).
     tests: [unique, not_null]
   - name: refund_id
+    description: Foreign key to stg_refunds.refund_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_refunds')
           field: refund_id
   - name: order_item_id
+    description: Foreign key to stg_order_items.order_item_id.
     tests:
     - relationships:
         arguments:
@@ -864,26 +1026,31 @@ models:
   description: 1:1 staging of p06_raw.refunds. Money in integer EUR cents.
   columns:
   - name: refund_id
+    description: Primary key of refunds (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: return_id
+    description: Foreign key to stg_returns.return_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_returns')
           field: return_id
   - name: credit_id
+    description: Foreign key to stg_return_credits.credit_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_return_credits')
           field: credit_id
   - name: refund_type
+    description: 'One of: Cancellation, Return.'
     tests:
     - accepted_values:
         arguments:
@@ -894,8 +1061,10 @@ models:
   description: 1:1 staging of p06_raw.return_credits. Money in integer EUR cents.
   columns:
   - name: credit_id
+    description: Primary key of return_credits (one row per value).
     tests: [unique, not_null]
   - name: return_id
+    description: Foreign key to stg_returns.return_id.
     tests:
     - relationships:
         arguments:
@@ -905,20 +1074,24 @@ models:
   description: 1:1 staging of p06_raw.return_items. Money in integer EUR cents.
   columns:
   - name: return_item_id
+    description: Primary key of return_items (one row per value).
     tests: [unique, not_null]
   - name: return_id
+    description: Foreign key to stg_returns.return_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_returns')
           field: return_id
   - name: order_item_id
+    description: Foreign key to stg_order_items.order_item_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
   - name: condition
+    description: 'One of: Nonrecoverable, Resellable.'
     tests:
     - accepted_values:
         arguments:
@@ -927,14 +1100,17 @@ models:
   description: 1:1 staging of p06_raw.returns. Money in integer EUR cents.
   columns:
   - name: return_id
+    description: Primary key of returns (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: status
+    description: 'One of: Received, Refunded, Requested.'
     tests:
     - accepted_values:
         arguments:
@@ -943,31 +1119,37 @@ models:
   description: 1:1 staging of p06_raw.scenario_rules with meaningful column names (raw columns were string_field_N).
   columns:
   - name: rule_id
+    description: Primary key of scenario_rules (one row per value).
     tests: [unique, not_null]
 - name: stg_sessions
   description: 1:1 staging of p06_raw.sessions. Timestamps (started_at, ended_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
     and _date columns.
   columns:
   - name: session_id
+    description: Primary key of sessions (one row per value).
     tests: [unique, not_null]
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: campaign_id
+    description: Foreign key to stg_campaigns.campaign_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: identity_mode
+    description: 'One of: anonymous_unlinked, known_registered.'
     tests:
     - accepted_values:
         arguments:
           values: [anonymous_unlinked, known_registered]
   - name: device
+    description: 'One of: desktop, mobile, tablet.'
     tests:
     - accepted_values:
         arguments:
@@ -978,14 +1160,17 @@ models:
   description: 1:1 staging of p06_raw.shipment_items.
   columns:
   - name: shipment_item_id
+    description: Primary key of shipment_items (one row per value).
     tests: [unique, not_null]
   - name: shipment_id
+    description: Foreign key to stg_shipments.shipment_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_shipments')
           field: shipment_id
   - name: order_item_id
+    description: Foreign key to stg_order_items.order_item_id.
     tests:
     - relationships:
         arguments:
@@ -997,20 +1182,24 @@ models:
   description: 1:1 staging of p06_raw.shipments.
   columns:
   - name: shipment_id
+    description: Primary key of shipments (one row per value).
     tests: [unique, not_null]
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: warehouse_id
+    description: Foreign key to stg_warehouses.warehouse_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
   - name: carrier
+    description: 'One of: Elbe Express Logistik, Hanse Parcel Service.'
     tests:
     - accepted_values:
         arguments:
@@ -1019,25 +1208,30 @@ models:
   description: 1:1 staging of p06_raw.source_systems with meaningful column names (raw columns were string_field_N).
   columns:
   - name: source_system_id
+    description: Primary key of source_systems (one row per value).
     tests: [unique, not_null]
 - name: stg_supplier_funding
   description: 1:1 staging of p06_raw.supplier_funding. Money in integer EUR cents.
   columns:
   - name: funding_id
+    description: Primary key of supplier_funding (one row per value).
     tests: [unique, not_null]
   - name: order_item_id
+    description: Foreign key to stg_order_items.order_item_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
   - name: return_item_id
+    description: Foreign key to stg_return_items.return_item_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_return_items')
           field: return_item_id
   - name: event_type
+    description: 'One of: Earned, Reversed.'
     tests:
     - accepted_values:
         arguments:
@@ -1046,54 +1240,64 @@ models:
   description: 1:1 staging of p06_raw.suppliers.
   columns:
   - name: supplier_id
+    description: Primary key of suppliers (one row per value).
     tests: [unique, not_null]
 - name: stg_warehouses
   description: 1:1 staging of p06_raw.warehouses with meaningful column names (raw columns were string_field_N).
   columns:
   - name: warehouse_id
+    description: Primary key of warehouses (one row per value).
     tests: [unique, not_null]
 - name: stg_web_events
   description: 1:1 staging of p06_raw.web_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and _date
     columns.
   columns:
   - name: event_id
+    description: Primary key of web_events (one row per value).
     tests: [unique, not_null]
   - name: session_id
+    description: Foreign key to stg_sessions.session_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: customer_id
+    description: Foreign key to stg_customers.customer_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: product_id
+    description: Foreign key to stg_products.product_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: cart_id
+    description: Foreign key to stg_carts.cart_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_carts')
           field: cart_id
   - name: order_id
+    description: Foreign key to stg_orders.order_id.
     tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: source
+    description: 'One of: browser, server.'
     tests:
     - accepted_values:
         arguments:
           values: [browser, server]
   - name: event_type
+    description: 'One of: add_to_cart, begin_checkout, order_confirmed, payment_failed, session_start, view_item.'
     tests:
     - accepted_values:
         arguments:

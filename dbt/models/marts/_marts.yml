@@ -1,4 +1,4 @@
-# Column descriptions are maintained by scripts/gen_mart_docs.py (explicit definitions + naming rules).
+# Column descriptions and data types are maintained by scripts/gen_mart_docs.py (explicit definitions + naming rules).
 version: 2
 models:
 - name: metricflow_time_spine
@@ -12,6 +12,7 @@ models:
     - unique
     - not_null
     description: 'Date: date day (Berlin).'
+    data_type: date
 - name: dim_customers
   description: 'One row per customer: attributes, acquisition, latest email consent, lifetime stats over demand orders (EUR).'
   columns:
@@ -20,53 +21,79 @@ models:
     - unique
     - not_null
     description: Identifier of the customer.
+    data_type: string
   - name: customer_name
     description: Customer name.
+    data_type: string
+    config:
+      meta:
+        pii: true
   - name: country
     description: Country.
+    data_type: string
   - name: first_seen_on
     description: 'Date: first seen (Berlin).'
+    data_type: date
   - name: preferred_category_id
     description: Identifier of the preferred category.
+    data_type: string
   - name: preferred_category_name
     description: Preferred category name.
+    data_type: string
   - name: initial_channel_id
     description: Identifier of the initial channel.
+    data_type: string
   - name: initial_channel_name
     description: Initial channel name.
+    data_type: string
   - name: initial_channel_class
     description: Initial channel class.
+    data_type: string
   - name: is_email_opted_in
     description: 'Flag: is email opted in.'
+    data_type: bool
   - name: lifetime_orders
     tests:
     - not_null
     - non_negative
     description: Lifetime orders (count/number).
+    data_type: int64
   - name: is_buyer
     description: 'Flag: is buyer.'
+    data_type: bool
   - name: is_repeat_buyer
     description: 'Flag: is repeat buyer.'
+    data_type: bool
   - name: first_order_date
     description: 'Date: first order (Berlin).'
+    data_type: date
   - name: last_order_date
     description: 'Date: last order (Berlin).'
+    data_type: date
   - name: cohort_month
     description: Month of the customer's first demand order.
+    data_type: date
   - name: first_order_acquisition_class
     description: First order acquisition class.
+    data_type: string
   - name: lifetime_booked_net_merchandise_eur
     description: Lifetime booked net merchandise over demand orders (EUR).
+    data_type: numeric(31,2)
   - name: lifetime_net_revenue_eur
     description: Lifetime net revenue over demand orders (EUR).
+    data_type: numeric(31,2)
   - name: lifetime_gross_profit_eur
     description: Lifetime gross profit over demand orders (EUR).
+    data_type: numeric(31,2)
   - name: lifetime_contribution_before_marketing_eur
     description: Lifetime contribution before marketing over demand orders (EUR).
+    data_type: numeric(31,2)
   - name: lifetime_contribution_after_marketing_eur
     description: Lifetime contribution after marketing over demand orders (EUR).
+    data_type: numeric(31,2)
   - name: lifetime_orders_with_return
     description: Lifetime orders with return (count/number).
+    data_type: int64
 - name: dim_products
   description: One row per product with category, supplier, warehouse and price/cost at the data cutoff (EUR).
   columns:
@@ -75,42 +102,60 @@ models:
     - unique
     - not_null
     description: Identifier of the product.
+    data_type: string
   - name: sku
     description: Sku.
+    data_type: string
   - name: product_name
     description: Product name.
+    data_type: string
   - name: brand
     description: Brand.
+    data_type: string
   - name: launched_on
     description: 'Date: launched (Berlin).'
+    data_type: date
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: category_name
     description: Category name.
+    data_type: string
   - name: category_assumed_return_rate
     description: Category assumed return rate (0-1).
+    data_type: float64
   - name: supplier_id
     description: Identifier of the supplier.
+    data_type: string
   - name: supplier_name
     description: Supplier name.
+    data_type: string
   - name: supplier_lead_time_days
     description: Supplier lead time days (days).
+    data_type: int64
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: warehouse_name
     description: Warehouse name.
+    data_type: string
   - name: base_price_eur
     description: Base price (EUR).
+    data_type: numeric(31,2)
   - name: base_landed_cost_eur
     description: Base landed cost (EUR).
+    data_type: numeric(31,2)
   - name: current_price_eur
     tests:
     - not_null
     description: Current price (EUR).
+    data_type: numeric(31,2)
   - name: current_landed_cost_eur
     description: Current landed cost (EUR).
+    data_type: numeric(31,2)
   - name: current_unit_margin_rate
     description: (Current price - current landed cost) / current price at the data cutoff.
+    data_type: float64
 - name: dim_campaigns
   description: One row per campaign with its channel.
   columns:
@@ -119,26 +164,37 @@ models:
     - unique
     - not_null
     description: Identifier of the campaign.
+    data_type: string
   - name: campaign_name
     description: Campaign name.
+    data_type: string
   - name: utm_campaign
     description: Utm campaign.
+    data_type: string
   - name: objective
     description: Objective.
+    data_type: string
   - name: starts_on
     description: 'Date: starts (Berlin).'
+    data_type: date
   - name: ends_on
     description: 'Date: ends (Berlin).'
+    data_type: date
   - name: budget_eur
     description: Budget (EUR).
+    data_type: numeric(31,2)
   - name: channel_id
     description: Identifier of the channel.
+    data_type: string
   - name: channel_name
     description: Channel name.
+    data_type: string
   - name: channel_class
     description: Channel class.
+    data_type: string
   - name: channel_assumed_conversion
     description: Channel assumed conversion (count/number).
+    data_type: float64
 - name: fct_orders
   description: 'One row per B2C order, all statuses (EUR). booked_* = checkout values; P&L columns are ledger-based (recognized on delivery, net of returns) with costs as positive amounts. is_demand_order
     = paid and not cancelled.
@@ -150,6 +206,7 @@ models:
     - unique
     - not_null
     description: Identifier of the order.
+    data_type: string
   - name: customer_id
     tests:
     - not_null
@@ -158,58 +215,84 @@ models:
           to: ref('dim_customers')
           field: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: session_id
     description: Identifier of the session.
+    data_type: string
   - name: placed_at
     description: Timestamp of placed (true UTC).
+    data_type: timestamp
   - name: placed_at_local
     description: Berlin local time of placed (DATETIME).
+    data_type: datetime
   - name: placed_date
     description: 'Date: placed (Berlin).'
+    data_type: date
   - name: placed_month
     description: 'Date: placed month (Berlin).'
+    data_type: date
   - name: status
     description: Lifecycle status.
+    data_type: string
   - name: currency
     description: Currency.
+    data_type: string
   - name: is_pending_payment
     description: True when no payment was ever captured (status Pending_payment).
+    data_type: bool
   - name: is_cancelled
     description: True when the order was cancelled before shipment.
+    data_type: bool
   - name: is_paid
     description: True when a payment was captured.
+    data_type: bool
   - name: is_demand_order
     tests:
     - not_null
     description: True when the order was paid and not cancelled. Use for order counts and AOV.
+    data_type: bool
   - name: has_recognized_revenue
     description: True when any merchandise revenue has been recognized (at least one parcel delivered).
+    data_type: bool
   - name: has_return
     description: True when the order has a return (RMA).
+    data_type: bool
   - name: payment_method
     description: Payment method.
+    data_type: string
   - name: captured_on
     description: 'Date: captured (Berlin).'
+    data_type: date
   - name: first_revenue_on
     description: 'Date: first revenue (Berlin).'
+    data_type: date
   - name: cancelled_on
     description: 'Date: cancelled (Berlin).'
+    data_type: date
   - name: shipment_count
     description: Shipment count (count/number).
+    data_type: int64
   - name: first_shipped_on
     description: 'Date: first shipped (Berlin).'
+    data_type: date
   - name: fully_delivered_on
     description: 'Date: fully delivered (Berlin).'
+    data_type: date
   - name: late_shipments
     description: Late shipments (count/number).
+    data_type: int64
   - name: return_status
     description: Return status.
+    data_type: string
   - name: return_reason
     description: Return reason.
+    data_type: string
   - name: refund_type
     description: Refund type.
+    data_type: string
   - name: refunded_on
     description: 'Date: refunded (Berlin).'
+    data_type: date
   - name: checkout_campaign_id
     tests:
     - relationships:
@@ -217,66 +300,97 @@ models:
           to: ref('dim_campaigns')
           field: campaign_id
     description: Campaign of the checkout session, used to allocate marketing cost.
+    data_type: string
   - name: acquisition_class
     description: First_paid_checkout or Repeat_paid_checkout, from the marketing allocation.
+    data_type: string
   - name: customer_order_number
     description: Sequence of this demand order within the customer's history (1 = first).
+    data_type: int64
   - name: is_first_order
     description: True for the customer's first demand order.
+    data_type: bool
   - name: days_since_previous_order
     description: Days since previous order (days).
+    data_type: int64
   - name: cohort_month
     description: Month of the customer's first demand order.
+    data_type: date
   - name: units
     description: Units (units).
+    data_type: int64
   - name: merchandise_list_eur
     description: Merchandise value at list price before discounts (EUR).
+    data_type: numeric(31,2)
   - name: discount_eur
     description: Discount granted (EUR).
+    data_type: numeric(31,2)
   - name: booked_net_merchandise_eur
     description: Net merchandise value at checkout after discounts, before returns (demand view, EUR).
+    data_type: numeric(31,2)
   - name: shipping_charge_eur
     description: Shipping charged to the customer at checkout (EUR).
+    data_type: numeric(31,2)
   - name: booked_total_eur
     description: 'Order total at checkout: net merchandise + shipping charge (EUR).'
+    data_type: numeric(31,2)
   - name: captured_eur
     description: Amount captured by the payment provider (EUR).
+    data_type: numeric(31,2)
   - name: refunded_eur
     description: Cash refunded for returns or cancellation (EUR).
+    data_type: numeric(31,2)
   - name: gross_merchandise_revenue_eur
     description: Merchandise revenue recognized on parcel delivery, before returns (EUR).
+    data_type: numeric(31,2)
   - name: merchandise_returns_eur
     description: Merchandise credited back to customers on returns (EUR, positive = deduction).
+    data_type: numeric(31,2)
   - name: shipping_revenue_eur
     description: Shipping charge recognized on final delivery (EUR).
+    data_type: numeric(31,2)
   - name: shipping_returns_eur
     description: Shipping credited back on returns (EUR, positive = deduction).
+    data_type: numeric(31,2)
   - name: net_revenue_eur
     description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+    data_type: numeric(31,2)
   - name: product_cost_eur
     description: Standard landed cost of delivered goods (EUR).
+    data_type: numeric(31,2)
   - name: cost_recovery_eur
     description: Product cost recovered from resellable returns (EUR, reduces cost).
+    data_type: numeric(31,2)
   - name: supplier_funding_eur
     description: Vendor funding of promotions, net of reversals on returns (EUR, reduces cost).
+    data_type: numeric(31,2)
   - name: net_product_cost_eur
     description: Product cost - cost recovery - supplier funding (EUR).
+    data_type: numeric(31,2)
   - name: gross_profit_eur
     description: Net revenue - net product cost (EUR).
+    data_type: numeric(31,2)
   - name: fulfillment_cost_eur
     description: Carrier, pick & pack and packaging cost (EUR).
+    data_type: numeric(31,2)
   - name: payment_fee_eur
     description: Payment processing fee; also charged on cancelled orders (EUR).
+    data_type: numeric(31,2)
   - name: return_processing_cost_eur
     description: Cost of handling returns (EUR).
+    data_type: numeric(31,2)
   - name: variable_cost_eur
     description: Fulfillment + payment fee + return processing (EUR).
+    data_type: numeric(31,2)
   - name: contribution_before_marketing_eur
     description: Gross profit - variable cost (EUR).
+    data_type: numeric(31,2)
   - name: marketing_cost_eur
     description: Campaign spend allocated by booked value, dated on the order (EUR).
+    data_type: numeric(31,2)
   - name: contribution_after_marketing_eur
     description: Contribution before marketing - marketing cost. Excludes payroll, rent, tax (EUR).
+    data_type: numeric(31,2)
 - name: fct_order_items
   description: One row per B2C order item (EUR), same P&L ladder as fct_orders; items sum exactly to their order.
   columns:
@@ -285,6 +399,7 @@ models:
     - unique
     - not_null
     description: Identifier of the order item.
+    data_type: string
   - name: order_id
     tests:
     - relationships:
@@ -292,20 +407,28 @@ models:
           to: ref('fct_orders')
           field: order_id
     description: Identifier of the order.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: placed_date
     description: 'Date: placed (Berlin).'
+    data_type: date
   - name: placed_month
     description: 'Date: placed month (Berlin).'
+    data_type: date
   - name: order_status
     description: Order status.
+    data_type: string
   - name: is_demand_order
     description: True when the order was paid and not cancelled. Use for order counts and AOV.
+    data_type: bool
   - name: is_cancelled
     description: True when the order was cancelled before shipment.
+    data_type: bool
   - name: is_pending_payment
     description: True when no payment was ever captured (status Pending_payment).
+    data_type: bool
   - name: product_id
     tests:
     - relationships:
@@ -313,70 +436,103 @@ models:
           to: ref('dim_products')
           field: product_id
     description: Identifier of the product.
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: supplier_id
     description: Identifier of the supplier.
+    data_type: string
   - name: brand
     description: Brand.
+    data_type: string
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: promotion_id
     description: Identifier of the promotion.
+    data_type: string
   - name: is_promoted
     description: 'Flag: is promoted.'
+    data_type: bool
   - name: quantity
     description: Quantity (units).
+    data_type: int64
   - name: shipped_quantity
     description: Shipped quantity (units).
+    data_type: int64
   - name: return_requested_quantity
     description: Return requested quantity (units).
+    data_type: int64
   - name: returned_quantity
     description: Returned quantity (units).
+    data_type: int64
   - name: restocked_quantity
     description: Restocked quantity (units).
+    data_type: int64
   - name: unit_price_eur
     description: Unit price (EUR).
+    data_type: numeric(31,2)
   - name: unit_landed_cost_eur
     description: Unit landed cost (EUR).
+    data_type: numeric(31,2)
   - name: discount_eur
     description: Discount granted (EUR).
+    data_type: numeric(31,2)
   - name: booked_net_merchandise_eur
     description: Net merchandise value at checkout after discounts, before returns (demand view, EUR).
+    data_type: numeric(31,2)
   - name: gross_merchandise_revenue_eur
     description: Merchandise revenue recognized on parcel delivery, before returns (EUR).
+    data_type: numeric(31,2)
   - name: merchandise_returns_eur
     description: Merchandise credited back to customers on returns (EUR, positive = deduction).
+    data_type: numeric(31,2)
   - name: shipping_revenue_eur
     description: Shipping charge recognized on final delivery (EUR).
+    data_type: numeric(31,2)
   - name: shipping_returns_eur
     description: Shipping credited back on returns (EUR, positive = deduction).
+    data_type: numeric(31,2)
   - name: net_revenue_eur
     description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+    data_type: numeric(31,2)
   - name: product_cost_eur
     description: Standard landed cost of delivered goods (EUR).
+    data_type: numeric(31,2)
   - name: cost_recovery_eur
     description: Product cost recovered from resellable returns (EUR, reduces cost).
+    data_type: numeric(31,2)
   - name: supplier_funding_eur
     description: Vendor funding of promotions, net of reversals on returns (EUR, reduces cost).
+    data_type: numeric(31,2)
   - name: net_product_cost_eur
     description: Product cost - cost recovery - supplier funding (EUR).
+    data_type: numeric(31,2)
   - name: gross_profit_eur
     description: Net revenue - net product cost (EUR).
+    data_type: numeric(31,2)
   - name: fulfillment_cost_eur
     description: Carrier, pick & pack and packaging cost (EUR).
+    data_type: numeric(31,2)
   - name: payment_fee_eur
     description: Payment processing fee; also charged on cancelled orders (EUR).
+    data_type: numeric(31,2)
   - name: return_processing_cost_eur
     description: Cost of handling returns (EUR).
+    data_type: numeric(31,2)
   - name: variable_cost_eur
     description: Fulfillment + payment fee + return processing (EUR).
+    data_type: numeric(31,2)
   - name: contribution_before_marketing_eur
     description: Gross profit - variable cost (EUR).
+    data_type: numeric(31,2)
   - name: marketing_cost_eur
     description: Campaign spend allocated by booked value, dated on the order (EUR).
+    data_type: numeric(31,2)
   - name: contribution_after_marketing_eur
     description: Contribution before marketing - marketing cost. Excludes payroll, rent, tax (EUR).
+    data_type: numeric(31,2)
 - name: fct_returns
   description: One row per returned order item (EUR).
   columns:
@@ -385,10 +541,13 @@ models:
     - unique
     - not_null
     description: Identifier of the return item.
+    data_type: string
   - name: return_id
     description: Identifier of the return.
+    data_type: string
   - name: order_id
     description: Identifier of the order.
+    data_type: string
   - name: order_item_id
     tests:
     - relationships:
@@ -396,50 +555,73 @@ models:
           to: ref('fct_order_items')
           field: order_item_id
     description: Identifier of the order item.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: supplier_id
     description: Identifier of the supplier.
+    data_type: string
   - name: return_status
     description: Return status.
+    data_type: string
   - name: return_reason
     description: Return reason.
+    data_type: string
   - name: is_refunded
     description: 'Flag: is refunded.'
+    data_type: bool
   - name: placed_date
     description: 'Date: placed (Berlin).'
+    data_type: date
   - name: requested_on
     description: 'Date: requested (Berlin).'
+    data_type: date
   - name: received_on
     description: 'Date: received (Berlin).'
+    data_type: date
   - name: days_order_to_request
     description: Days order to request (days).
+    data_type: int64
   - name: condition
     description: Condition.
+    data_type: string
   - name: is_resellable
     description: 'Flag: is resellable.'
+    data_type: bool
   - name: ordered_quantity
     description: Ordered quantity (units).
+    data_type: int64
   - name: requested_quantity
     description: Requested quantity (units).
+    data_type: int64
   - name: received_quantity
     description: Received quantity (units).
+    data_type: int64
   - name: restocked_quantity
     description: Restocked quantity (units).
+    data_type: int64
   - name: refunded_quantity
     description: Refunded quantity (units).
+    data_type: int64
   - name: refund_due_eur
     description: Refund due (EUR).
+    data_type: numeric(31,2)
   - name: refunded_eur
     description: Cash refunded for returns or cancellation (EUR).
+    data_type: numeric(31,2)
   - name: recoverable_cost_eur
     description: Recoverable cost (EUR).
+    data_type: numeric(31,2)
   - name: supplier_funding_reversed_eur
     description: Supplier funding reversed (EUR).
+    data_type: numeric(31,2)
 - name: fct_sessions
   description: 'One row per web session: funnel steps, conversion and order value (EUR).'
   columns:
@@ -448,60 +630,87 @@ models:
     - unique
     - not_null
     description: Identifier of the session.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: anonymous_visitor_id
     description: Identifier of the anonymous visitor.
+    data_type: string
   - name: identity_mode
     description: known_registered (logged-in customer) or anonymous_unlinked.
+    data_type: string
   - name: is_known_customer
     description: 'Flag: is known customer.'
+    data_type: bool
   - name: started_at
     description: Timestamp of started (true UTC).
+    data_type: timestamp
   - name: started_at_local
     description: Berlin local time of started (DATETIME).
+    data_type: datetime
   - name: started_date
     description: 'Date: started (Berlin).'
+    data_type: date
   - name: duration_seconds
     description: Duration seconds (count/number).
+    data_type: int64
   - name: device
     description: Device.
+    data_type: string
   - name: landing_page
     description: Landing page.
+    data_type: string
   - name: campaign_id
     description: Identifier of the campaign.
+    data_type: string
   - name: channel_id
     tests:
     - not_null
     description: Identifier of the channel.
+    data_type: string
   - name: channel_class
     description: Channel class.
+    data_type: string
   - name: is_email_click_session
     description: 'Flag: is email click session.'
+    data_type: bool
   - name: email_message_id
     description: Identifier of the email message.
+    data_type: string
   - name: events
     description: Events (count/number).
+    data_type: int64
   - name: reached_view_item
     description: 'Flag: reached view item.'
+    data_type: bool
   - name: reached_add_to_cart
     description: 'Flag: reached add to cart.'
+    data_type: bool
   - name: reached_begin_checkout
     description: 'Flag: reached begin checkout.'
+    data_type: bool
   - name: had_payment_failure
     description: 'Flag: had payment failure.'
+    data_type: bool
   - name: placed_order
     description: True when the session produced any order (any status).
+    data_type: bool
   - name: converted
     description: True when the session produced a demand order.
+    data_type: bool
   - name: order_id
     description: Identifier of the order.
+    data_type: string
   - name: booked_net_merchandise_eur
     description: Net merchandise value at checkout after discounts, before returns (demand view, EUR).
+    data_type: numeric(31,2)
   - name: net_revenue_eur
     description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+    data_type: numeric(31,2)
   - name: contribution_after_marketing_eur
     description: Contribution before marketing - marketing cost. Excludes payroll, rent, tax (EUR).
+    data_type: numeric(31,2)
 - name: fct_marketing_daily
   description: 'Campaign x day: spend, impressions, clicks, sessions and attributed results per attribution model (EUR). Never add models together.'
   columns:
@@ -510,6 +719,7 @@ models:
     - unique
     - not_null
     description: 'Surrogate key: campaign day.'
+    data_type: string
   - name: campaign_id
     tests:
     - relationships:
@@ -517,48 +727,70 @@ models:
           to: ref('dim_campaigns')
           field: campaign_id
     description: Identifier of the campaign.
+    data_type: string
   - name: campaign_name
     description: Campaign name.
+    data_type: string
   - name: channel_id
     description: Identifier of the channel.
+    data_type: string
   - name: channel_class
     description: Channel class.
+    data_type: string
   - name: objective
     description: Objective.
+    data_type: string
   - name: activity_date
     description: 'Date: activity (Berlin).'
+    data_type: date
   - name: spend_eur
     description: Campaign spend on the spend day (EUR).
+    data_type: numeric(31,2)
   - name: impressions
     description: Impressions (count/number).
+    data_type: int64
   - name: clicks
     description: Clicks (count/number).
+    data_type: int64
   - name: sessions
     description: Sessions (count/number).
+    data_type: int64
   - name: first_touch_orders
     description: Paid orders attributed to the campaign (first touch); fractional for linear.
+    data_type: float64
   - name: first_touch_booked_merchandise_eur
     description: Booked net merchandise at paid checkout attributed (first touch, EUR).
+    data_type: numeric(31,2)
   - name: first_touch_net_revenue_eur
     description: Realised ledger net revenue attributed (first touch, EUR).
+    data_type: numeric(31,2)
   - name: first_touch_contribution_eur
     description: Realised contribution before marketing attributed (first touch, EUR).
+    data_type: numeric(31,2)
   - name: last_touch_orders
     description: Paid orders attributed to the campaign (last touch); fractional for linear.
+    data_type: float64
   - name: last_touch_booked_merchandise_eur
     description: Booked net merchandise at paid checkout attributed (last touch, EUR).
+    data_type: numeric(31,2)
   - name: last_touch_net_revenue_eur
     description: Realised ledger net revenue attributed (last touch, EUR).
+    data_type: numeric(31,2)
   - name: last_touch_contribution_eur
     description: Realised contribution before marketing attributed (last touch, EUR).
+    data_type: numeric(31,2)
   - name: linear_orders
     description: Paid orders attributed to the campaign (linear); fractional for linear.
+    data_type: float64
   - name: linear_booked_merchandise_eur
     description: Booked net merchandise at paid checkout attributed (linear, EUR).
+    data_type: numeric(31,2)
   - name: linear_net_revenue_eur
     description: Realised ledger net revenue attributed (linear, EUR).
+    data_type: numeric(31,2)
   - name: linear_contribution_eur
     description: Realised contribution before marketing attributed (linear, EUR).
+    data_type: numeric(31,2)
 - name: fct_email_messages
   description: 'One row per email message: delivery, engagement, click orders (EUR), opt-in at send time.'
   columns:
@@ -567,42 +799,61 @@ models:
     - unique
     - not_null
     description: Identifier of the message.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: campaign_id
     description: Identifier of the campaign.
+    data_type: string
   - name: assignment_id
     description: Identifier of the assignment.
+    data_type: string
   - name: promotion_id
     description: Identifier of the promotion.
+    data_type: string
   - name: message_purpose
     description: Message purpose.
+    data_type: string
   - name: sent_on
     description: 'Date: sent (Berlin).'
+    data_type: date
   - name: delivery_status
     description: Delivery status.
+    data_type: string
   - name: is_delivered
     description: 'Flag: is delivered.'
+    data_type: bool
   - name: was_opened
     description: 'Flag: was opened.'
+    data_type: bool
   - name: was_clicked
     description: 'Flag: was clicked.'
+    data_type: bool
   - name: first_opened_at
     description: Timestamp of first opened (true UTC).
+    data_type: timestamp
   - name: first_clicked_at
     description: Timestamp of first clicked (true UTC).
+    data_type: timestamp
   - name: click_sessions
     description: Click sessions (count/number).
+    data_type: int64
   - name: click_orders
     description: Click orders (count/number).
+    data_type: int64
   - name: click_booked_net_merchandise_eur
     description: Click booked net merchandise (EUR).
+    data_type: numeric(31,2)
   - name: click_net_revenue_eur
     description: Click net revenue (EUR).
+    data_type: numeric(31,2)
   - name: opted_in_at_send
     description: Opted in at send.
+    data_type: bool
   - name: sent_without_opt_in
     description: True when the customer was not opted in at send time (compliance check).
+    data_type: bool
 - name: fct_experiment_assignments
   description: 'One row per experiment assignment: window outcome and matured return-adjusted outcome (EUR).'
   columns:
@@ -611,36 +862,52 @@ models:
     - unique
     - not_null
     description: Identifier of the assignment.
+    data_type: string
   - name: experiment_id
     description: Identifier of the experiment.
+    data_type: string
   - name: experiment_name
     description: Experiment name.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: variant
     description: Variant.
+    data_type: string
   - name: is_treatment
     description: True for the offer group, false for the holdout.
+    data_type: bool
   - name: allocation_probability
     description: Probability of assignment to the variant (0-1).
+    data_type: float64
   - name: assigned_on
     description: 'Date: assigned (Berlin).'
+    data_type: date
   - name: horizon_end
     description: 'Date: horizon end (Berlin).'
+    data_type: date
   - name: window_orders
     description: Window orders (count/number).
+    data_type: int64
   - name: converted_in_window
     description: Converted in window.
+    data_type: bool
   - name: primary_outcome_eur
     description: Net merchandise booked on demand orders in the experiment window (EUR).
+    data_type: numeric(31,2)
   - name: is_return_matured
     description: True when 90 days have passed since the experiment window (return-adjusted outcome is final).
+    data_type: bool
   - name: return_adjusted_outcome_eur
     description: Ledger net merchandise revenue of window orders after returns; NULL until matured (EUR).
+    data_type: numeric(31,2)
   - name: experiment_emails_sent
     description: Experiment emails sent (count/number).
+    data_type: int64
   - name: experiment_emails_opened
     description: Experiment emails opened (count/number).
+    data_type: int64
 - name: fct_inventory_daily
   description: 'Product x warehouse x day stock snapshot (EUR). Semi-additive: do not sum stock across days.'
   columns:
@@ -649,38 +916,55 @@ models:
     - unique
     - not_null
     description: Identifier of the inventory day.
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: supplier_id
     description: Identifier of the supplier.
+    data_type: string
   - name: day
     description: 'Date: day (Berlin).'
+    data_type: date
   - name: opening_units
     description: Opening units (units).
+    data_type: int64
   - name: receipt_units
     description: Receipt units (units).
+    data_type: int64
   - name: shipped_units
     description: Shipped units (units).
+    data_type: int64
   - name: restocked_units
     description: Restocked units (units).
+    data_type: int64
   - name: closing_units
     description: Closing units (units).
+    data_type: int64
   - name: unit_landed_cost_eur
     description: Unit landed cost (EUR).
+    data_type: numeric(31,2)
   - name: closing_stock_value_eur
     description: 'Closing stock x standard landed cost (EUR). Snapshot: do not sum across days.'
+    data_type: numeric(31,2)
   - name: is_stockout
     description: True when closing stock is zero.
+    data_type: bool
   - name: is_below_reorder_point
     description: True when closing stock is below the reorder point of 50 units.
-  - name: avg_daily_shipped_28d
+    data_type: bool
+  - name: avg_daily_shipped_units
+    data_type: float64
     description: Average units shipped per day over the trailing 28 days.
   - name: days_of_cover
-    description: Closing units / avg_daily_shipped_28d; NULL when nothing shipped.
+    description: Closing units / avg_daily_shipped_units; NULL when nothing shipped.
+    data_type: float64
 - name: fct_plan_vs_actual
   description: 'Category x month: B2C actuals vs budget of the covering planning version (EUR).'
   columns:
@@ -689,30 +973,43 @@ models:
     - unique
     - not_null
     description: 'Surrogate key: category month.'
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: category_name
     description: Category name.
+    data_type: string
   - name: month
     description: 'Date: month (Berlin).'
+    data_type: date
   - name: period_role
     description: historical_scenario for months with actuals, future_budget for budget-only months.
+    data_type: string
   - name: planning_version_id
     description: Budget version whose horizon covers the month (one per year).
+    data_type: string
   - name: plan_basis
     description: Plan basis.
+    data_type: string
   - name: actual_net_merchandise_revenue_eur
     description: Actual net merchandise revenue for the category-month (EUR).
+    data_type: numeric(31,2)
   - name: plan_net_merchandise_revenue_eur
     description: Plan net merchandise revenue for the category-month (EUR).
+    data_type: numeric(31,2)
   - name: net_merchandise_revenue_variance_eur
     description: Net merchandise revenue variance (EUR).
+    data_type: numeric(31,2)
   - name: actual_contribution_before_marketing_eur
     description: Actual contribution before marketing for the category-month (EUR).
+    data_type: numeric(31,2)
   - name: plan_contribution_before_marketing_eur
     description: Plan contribution before marketing for the category-month (EUR).
+    data_type: numeric(31,2)
   - name: contribution_variance_eur
     description: Contribution variance (EUR).
+    data_type: numeric(31,2)
 - name: fct_b2b_orders
   description: One row per B2B order (EUR, costs positive). Separate from B2C.
   columns:
@@ -721,76 +1018,112 @@ models:
     - unique
     - not_null
     description: Identifier of the order.
+    data_type: string
   - name: quote_id
     description: Identifier of the quote.
+    data_type: string
   - name: opportunity_id
     description: Identifier of the opportunity.
+    data_type: string
   - name: account_id
     description: Identifier of the account.
+    data_type: string
   - name: account_name
     description: Account name.
+    data_type: string
   - name: sector
     description: Sector.
+    data_type: string
   - name: region
     description: Region.
+    data_type: string
   - name: ordered_on
     description: 'Date: ordered (Berlin).'
+    data_type: date
   - name: captured_on
     description: 'Date: captured (Berlin).'
+    data_type: date
   - name: shipped_on
     description: 'Date: shipped (Berlin).'
+    data_type: date
   - name: delivered_on
     description: 'Date: delivered (Berlin).'
+    data_type: date
   - name: cancelled_on
     description: 'Date: cancelled (Berlin).'
+    data_type: date
   - name: returned_on
     description: 'Date: returned (Berlin).'
+    data_type: date
   - name: refunded_on
     description: 'Date: refunded (Berlin).'
+    data_type: date
   - name: fulfillment_status
     description: Fulfillment status.
+    data_type: string
   - name: payment_status
     description: Payment status.
+    data_type: string
   - name: return_status
     description: Return status.
+    data_type: string
   - name: scenario_case
     description: Scenario case.
+    data_type: string
   - name: currency
     description: Currency.
+    data_type: string
   - name: is_cancelled
     description: True when the order was cancelled before shipment.
+    data_type: bool
   - name: order_lines
     description: Order lines (count/number).
+    data_type: int64
   - name: ordered_units
     description: Ordered units (units).
+    data_type: int64
   - name: fulfilled_units
     description: Fulfilled units (units).
+    data_type: int64
   - name: cancelled_units
     description: Cancelled units (units).
+    data_type: int64
   - name: returned_units
     description: Returned units (units).
+    data_type: int64
   - name: restocked_units
     description: Restocked units (units).
+    data_type: int64
   - name: ordered_net_merchandise_eur
     description: Ordered net merchandise (EUR).
+    data_type: numeric(31,2)
   - name: delivered_net_merchandise_eur
     description: Delivered net merchandise (EUR).
+    data_type: numeric(31,2)
   - name: net_revenue_eur
     description: 'Recognized revenue net of returns: merchandise + shipping - return credits (EUR).'
+    data_type: numeric(31,2)
   - name: net_product_cost_eur
     description: Product cost - cost recovery - supplier funding (EUR).
+    data_type: numeric(31,2)
   - name: fulfillment_cost_eur
     description: Carrier, pick & pack and packaging cost (EUR).
+    data_type: numeric(31,2)
   - name: payment_fee_eur
     description: Payment processing fee; also charged on cancelled orders (EUR).
+    data_type: numeric(31,2)
   - name: return_processing_cost_eur
     description: Cost of handling returns (EUR).
+    data_type: numeric(31,2)
   - name: contribution_eur
     description: Contribution (EUR).
+    data_type: numeric(31,2)
   - name: cash_refund_eur
     description: Cash refund (EUR).
+    data_type: numeric(31,2)
   - name: cancellation_refund_eur
     description: Cancellation refund (EUR).
+    data_type: numeric(31,2)
 - name: fct_b2b_pipeline
   description: One row per B2B opportunity (EUR).
   columns:
@@ -799,64 +1132,94 @@ models:
     - unique
     - not_null
     description: Identifier of the opportunity.
+    data_type: string
   - name: account_id
     description: Identifier of the account.
+    data_type: string
   - name: account_name
     description: Account name.
+    data_type: string
   - name: sector
     description: Sector.
+    data_type: string
   - name: region
     description: Region.
+    data_type: string
   - name: account_status
     description: Account status.
+    data_type: string
   - name: owner
     description: Owner.
+    data_type: string
   - name: source
     description: Source.
+    data_type: string
   - name: stage
     description: Stage.
+    data_type: string
   - name: is_won
     description: 'Flag: is won.'
+    data_type: bool
   - name: is_lost
     description: 'Flag: is lost.'
+    data_type: bool
   - name: is_open
     description: 'Flag: is open.'
+    data_type: bool
   - name: created_on
     description: 'Date: created (Berlin).'
+    data_type: date
   - name: qualified_on
     description: 'Date: qualified (Berlin).'
+    data_type: date
   - name: closed_on
     description: 'Date: closed (Berlin).'
+    data_type: date
   - name: days_to_close
     description: Days to close (days).
+    data_type: int64
   - name: expected_value_eur
     description: Expected value (EUR).
+    data_type: numeric(31,2)
   - name: win_probability
     description: Probability of winning the opportunity (0-1).
+    data_type: float64
   - name: weighted_value_eur
     description: Expected value x win probability; NULL where the source has no probability (EUR).
+    data_type: numeric(31,2)
   - name: loss_reason
     description: Loss reason.
+    data_type: string
   - name: quote_versions
     description: Quote versions (count/number).
+    data_type: int64
   - name: latest_quote_version
     description: Latest quote version (count/number).
+    data_type: int64
   - name: latest_quote_id
     description: Identifier of the latest quote.
+    data_type: string
   - name: latest_quote_status
     description: Latest quote status.
+    data_type: string
   - name: latest_quote_total_eur
     description: Latest quote total (EUR).
+    data_type: numeric(31,2)
   - name: accepted_quote_id
     description: Identifier of the accepted quote.
+    data_type: string
   - name: accepted_on
     description: 'Date: accepted (Berlin).'
+    data_type: date
   - name: order_id
     description: Identifier of the order.
+    data_type: string
   - name: order_net_revenue_eur
     description: Order net revenue (EUR).
+    data_type: numeric(31,2)
   - name: order_contribution_eur
     description: Order contribution (EUR).
+    data_type: numeric(31,2)
 - name: dim_date
   description: One row per calendar day with calendar attributes and planning period role.
   columns:
@@ -865,30 +1228,43 @@ models:
     - unique
     - not_null
     description: 'Date: date day (Berlin).'
+    data_type: date
   - name: year
     description: Year (count/number).
+    data_type: int64
   - name: quarter
     description: Quarter (count/number).
+    data_type: int64
   - name: month_number
     description: Month number (count/number).
+    data_type: int64
   - name: month_name
     description: Month name.
+    data_type: string
   - name: month_start
     description: 'Date: month start (Berlin).'
+    data_type: date
   - name: iso_week_start
     description: 'Date: iso week start (Berlin).'
+    data_type: date
   - name: iso_week
     description: Iso week (count/number).
+    data_type: int64
   - name: day_of_week
     description: Day of week (count/number).
+    data_type: int64
   - name: day_name
     description: Day name.
+    data_type: string
   - name: is_weekend
     description: 'Flag: is weekend.'
+    data_type: bool
   - name: is_within_data
     description: True for days on or before the data cutoff (2026-09-30).
+    data_type: bool
   - name: period_role
     description: historical_scenario for months with actuals, future_budget for budget-only months.
+    data_type: string
 - name: dim_promotions
   description: 'One row per promotion: window, discount and supplier-funded share.'
   columns:
@@ -897,26 +1273,37 @@ models:
     - unique
     - not_null
     description: Identifier of the promotion.
+    data_type: string
   - name: promotion_name
     description: Promotion name.
+    data_type: string
   - name: starts_on
     description: 'Date: starts (Berlin).'
+    data_type: date
   - name: ends_on
     description: 'Date: ends (Berlin).'
+    data_type: date
   - name: promotion_days
     description: Promotion days (days).
+    data_type: int64
   - name: discount_bps
     description: Discount in basis points (100 bps = 1%).
+    data_type: int64
   - name: discount_rate
     description: Discount rate (0-1).
+    data_type: float64
   - name: supplier_funding_bps
     description: Supplier funding in basis points (100 bps = 1%).
+    data_type: int64
   - name: supplier_funding_rate
     description: Supplier funding rate (0-1).
+    data_type: float64
   - name: eligibility_rule
     description: Eligibility rule.
+    data_type: string
   - name: promotion_type
     description: Promotion type.
+    data_type: string
 - name: dim_suppliers
   description: One row per supplier with standard lead time and catalogue size.
   columns:
@@ -925,12 +1312,16 @@ models:
     - unique
     - not_null
     description: Identifier of the supplier.
+    data_type: string
   - name: supplier_name
     description: Supplier name.
+    data_type: string
   - name: lead_time_days
     description: Lead time days (days).
+    data_type: int64
   - name: products
     description: Products (count/number).
+    data_type: int64
 - name: fct_shipments
   description: 'One row per shipment (parcel): delivery performance and fulfillment cost (EUR).'
   columns:
@@ -939,6 +1330,7 @@ models:
     - unique
     - not_null
     description: Identifier of the shipment.
+    data_type: string
   - name: order_id
     tests:
     - relationships:
@@ -946,50 +1338,73 @@ models:
           to: ref('fct_orders')
           field: order_id
     description: Identifier of the order.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: carrier
     description: Carrier.
+    data_type: string
   - name: parcel_number
     description: Parcel number (count/number).
+    data_type: int64
   - name: parcels_in_order
     description: Parcels in order (count/number).
+    data_type: int64
   - name: placed_date
     description: 'Date: placed (Berlin).'
+    data_type: date
   - name: shipped_on
     description: 'Date: shipped (Berlin).'
+    data_type: date
   - name: promised_delivery_on
     description: 'Date: promised delivery (Berlin).'
+    data_type: date
   - name: delivered_on
     description: 'Date: delivered (Berlin).'
+    data_type: date
   - name: shipment_lines
     description: Shipment lines (count/number).
+    data_type: int64
   - name: units
     description: Units (units).
+    data_type: int64
   - name: days_order_to_ship
     description: Days order to ship (days).
+    data_type: int64
   - name: transit_days
     description: Transit days (days).
+    data_type: int64
   - name: days_order_to_delivery
     description: Days order to delivery (days).
+    data_type: int64
   - name: is_delivered
     description: 'Flag: is delivered.'
+    data_type: bool
   - name: is_on_time
     description: True when the parcel was delivered on or before the promised date.
+    data_type: bool
   - name: is_late
     description: True when the parcel was delivered after the promised date.
+    data_type: bool
   - name: days_late
     description: Days late (days).
+    data_type: int64
   - name: carrier_cost_eur
     description: Carrier cost (EUR).
+    data_type: numeric(31,2)
   - name: pick_pack_cost_eur
     description: Pick pack cost (EUR).
+    data_type: numeric(31,2)
   - name: packaging_cost_eur
     description: Packaging cost (EUR).
+    data_type: numeric(31,2)
   - name: fulfillment_cost_eur
     description: Carrier, pick & pack and packaging cost (EUR).
+    data_type: numeric(31,2)
 - name: fct_payment_attempts
   description: One row per payment attempt with journey flags (EUR).
   columns:
@@ -998,18 +1413,25 @@ models:
     - unique
     - not_null
     description: Identifier of the attempt.
+    data_type: string
   - name: order_id
     description: Identifier of the order.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: attempted_on
     description: 'Date: attempted (Berlin).'
+    data_type: date
   - name: attempt_number
     description: Attempt number (count/number).
+    data_type: int64
   - name: is_first_attempt
     description: 'Flag: is first attempt.'
+    data_type: bool
   - name: is_last_attempt
     description: 'Flag: is last attempt.'
+    data_type: bool
   - name: outcome
     tests:
     - accepted_values:
@@ -1018,22 +1440,31 @@ models:
           - Successful
           - Failed
     description: Outcome.
+    data_type: string
   - name: failure_reason
     description: Failure reason.
+    data_type: string
   - name: is_successful
     description: 'Flag: is successful.'
+    data_type: bool
   - name: is_failed
     description: 'Flag: is failed.'
+    data_type: bool
   - name: is_recovered_failure
     description: True for a failed attempt whose order was paid by a later attempt.
+    data_type: bool
   - name: order_paid
     description: Order paid.
+    data_type: bool
   - name: payment_method
     description: Payment method.
+    data_type: string
   - name: order_status
     description: Order status.
+    data_type: string
   - name: amount_eur
     description: Amount (EUR).
+    data_type: numeric(31,2)
 - name: fct_order_status_events
   description: One row per order status change (order lifecycle).
   columns:
@@ -1042,22 +1473,31 @@ models:
     - unique
     - not_null
     description: Identifier of the status event.
+    data_type: string
   - name: order_id
     description: Identifier of the order.
+    data_type: string
   - name: occurred_on
     description: 'Date: occurred (Berlin).'
+    data_type: date
   - name: status
     description: Lifecycle status.
+    data_type: string
   - name: reason
     description: Reason.
+    data_type: string
   - name: status_sequence
     description: Status sequence (count/number).
+    data_type: int64
   - name: previous_status
     description: Previous status.
+    data_type: string
   - name: days_since_previous_status
     description: Days since previous status (days).
+    data_type: int64
   - name: days_since_placed
     description: Days since placed (days).
+    data_type: int64
 - name: fct_carts
   description: 'One row per cart: list-price value (EUR) and outcome (converted / abandoned).'
   columns:
@@ -1066,38 +1506,55 @@ models:
     - unique
     - not_null
     description: Identifier of the cart.
+    data_type: string
   - name: session_id
     description: Identifier of the session.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: is_known_customer
     description: 'Flag: is known customer.'
+    data_type: bool
   - name: created_at
     description: Timestamp of created (true UTC).
+    data_type: timestamp
   - name: created_at_local
     description: Berlin local time of created (DATETIME).
+    data_type: datetime
   - name: created_date
     description: 'Date: created (Berlin).'
+    data_type: date
   - name: cart_lines
     description: Cart lines (count/number).
+    data_type: int64
   - name: units
     description: Units (units).
+    data_type: int64
   - name: distinct_products
     description: Distinct products (count/number).
+    data_type: int64
   - name: first_added_at
     description: Timestamp of first added (true UTC).
+    data_type: timestamp
   - name: last_added_at
     description: Timestamp of last added (true UTC).
+    data_type: timestamp
   - name: cart_value_eur
     description: Cart value at the list price valid on the day each item was added (EUR estimate).
+    data_type: numeric(31,2)
   - name: order_id
     description: Identifier of the order.
+    data_type: string
   - name: is_converted
     description: True when an order references the cart.
+    data_type: bool
   - name: is_abandoned
     description: True when no order references the cart.
+    data_type: bool
   - name: is_demand_converted
     description: True when the cart's order was paid and not cancelled.
+    data_type: bool
 - name: fct_web_events
   description: One row per web event (synthetic, plus GA4 when enabled).
   columns:
@@ -1106,34 +1563,49 @@ models:
     - unique
     - not_null
     description: Identifier of the event.
+    data_type: string
   - name: session_id
     description: Identifier of the session.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: occurred_at
     description: Timestamp of occurred (true UTC).
+    data_type: timestamp
   - name: occurred_at_local
     description: Berlin local time of occurred (DATETIME).
+    data_type: datetime
   - name: occurred_date
     description: 'Date: occurred (Berlin).'
+    data_type: date
   - name: event_name
     description: Event name.
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: cart_id
     description: Identifier of the cart.
+    data_type: string
   - name: transaction_id
     description: Identifier of the transaction.
+    data_type: string
   - name: quantity
     description: Quantity (units).
+    data_type: int64
   - name: capture_channel
     description: How the event was captured (browser, server or ga4_web).
+    data_type: string
   - name: is_server_side
     description: True for events captured server-side (no browser session).
+    data_type: bool
   - name: has_session
     description: 'Flag: has session.'
+    data_type: bool
   - name: data_source
     description: synthetic or ga4.
+    data_type: string
 - name: fct_consent_events
   description: One row per email consent event classified as Initial / Opt_in / Opt_out / Unchanged.
   columns:
@@ -1142,20 +1614,28 @@ models:
     - unique
     - not_null
     description: Identifier of the consent event.
+    data_type: string
   - name: customer_id
     description: Identifier of the customer.
+    data_type: string
   - name: occurred_on
     description: 'Date: occurred (Berlin).'
+    data_type: date
   - name: email_opt_in
     description: Email opt in.
+    data_type: bool
   - name: previous_opt_in
     description: Previous opt in.
+    data_type: bool
   - name: reason
     description: Reason.
+    data_type: string
   - name: event_number
     description: Event number (count/number).
+    data_type: int64
   - name: change_type
     description: Initial, Opt_in, Opt_out or Unchanged versus the previous consent state.
+    data_type: string
 - name: fct_product_prices
   description: 'Product x day list price and landed cost (EUR). Snapshot: average, never sum.'
   columns:
@@ -1164,30 +1644,42 @@ models:
     - unique
     - not_null
     description: 'Surrogate key: product day.'
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: supplier_id
     description: Identifier of the supplier.
+    data_type: string
   - name: day
     description: 'Date: day (Berlin).'
+    data_type: date
   - name: price_id
     description: Identifier of the price.
+    data_type: string
   - name: price_reason
     description: Price reason.
+    data_type: string
   - name: cost_id
     description: Identifier of the cost.
+    data_type: string
   - name: list_price_eur
     tests:
     - not_null
     description: List price (EUR).
+    data_type: numeric(31,2)
   - name: landed_cost_eur
     description: Landed cost (EUR).
+    data_type: numeric(31,2)
   - name: unit_margin_eur
     description: Unit margin (EUR).
+    data_type: numeric(31,2)
   - name: unit_margin_rate
     description: (List price - landed cost) / list price.
+    data_type: float64
 - name: fct_inventory_receipts
   description: One row per stock receipt with lead time and value (EUR).
   columns:
@@ -1196,34 +1688,49 @@ models:
     - unique
     - not_null
     description: Identifier of the receipt.
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: supplier_id
     description: Identifier of the supplier.
+    data_type: string
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: receipt_type
     description: Receipt type.
+    data_type: string
   - name: is_replenishment
     description: 'Flag: is replenishment.'
+    data_type: bool
   - name: ordered_on
     description: 'Date: ordered (Berlin).'
+    data_type: date
   - name: received_on
     description: 'Date: received (Berlin).'
+    data_type: date
   - name: lead_time_days
     description: Lead time days (days).
+    data_type: int64
   - name: supplier_standard_lead_time_days
     description: Supplier standard lead time days (days).
+    data_type: int64
   - name: lead_time_deviation_days
     description: Lead time deviation days (days).
+    data_type: int64
   - name: quantity
     description: Quantity (units).
+    data_type: int64
   - name: unit_cost_eur
     description: Unit cost (EUR).
+    data_type: numeric(31,2)
   - name: receipt_value_eur
     description: Receipt value (EUR).
+    data_type: numeric(31,2)
 - name: fct_inventory_movements
   description: One row per stock movement; quantity_delta signed (+ in, - out).
   columns:
@@ -1232,26 +1739,37 @@ models:
     - unique
     - not_null
     description: Identifier of the movement.
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: category_id
     description: Identifier of the category.
+    data_type: string
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: occurred_on
     description: 'Date: occurred (Berlin).'
+    data_type: date
   - name: movement_type
     description: Movement type.
+    data_type: string
   - name: quantity_delta
     description: 'Signed stock change: positive in, negative out.'
+    data_type: int64
   - name: units_in
     description: Units in (count/number).
+    data_type: int64
   - name: units_out
     description: Units out (count/number).
+    data_type: int64
   - name: source_type
     description: Source type.
+    data_type: string
   - name: source_id
     description: Identifier of the source.
+    data_type: string
 - name: dim_b2b_accounts
   description: One row per B2B account with contact coverage and pipeline totals (EUR).
   columns:
@@ -1260,30 +1778,43 @@ models:
     - unique
     - not_null
     description: Identifier of the account.
+    data_type: string
   - name: account_name
     description: Account name.
+    data_type: string
   - name: account_status
     description: Account status.
+    data_type: string
   - name: sector
     description: Sector.
+    data_type: string
   - name: region
     description: Region.
+    data_type: string
   - name: created_on
     description: 'Date: created (Berlin).'
+    data_type: date
   - name: contacts
     description: Contacts (count/number).
+    data_type: int64
   - name: consented_contacts
     description: Consented contacts (count/number).
+    data_type: int64
   - name: suppressed_contacts
     description: Suppressed contacts (count/number).
+    data_type: int64
   - name: verified_contacts
     description: Verified contacts (count/number).
+    data_type: int64
   - name: opportunities
     description: Opportunities (count/number).
+    data_type: int64
   - name: won_opportunities
     description: Won opportunities (count/number).
+    data_type: int64
   - name: won_net_revenue_eur
     description: Won net revenue (EUR).
+    data_type: numeric(31,2)
 - name: fct_b2b_quote_lines
   description: 'One row per B2B quote line: pricing, expected margin, stock eligibility (EUR).'
   columns:
@@ -1292,44 +1823,64 @@ models:
     - unique
     - not_null
     description: Identifier of the quote line.
+    data_type: string
   - name: quote_id
     description: Identifier of the quote.
+    data_type: string
   - name: opportunity_id
     description: Identifier of the opportunity.
+    data_type: string
   - name: account_id
     description: Identifier of the account.
+    data_type: string
   - name: product_id
     description: Identifier of the product.
+    data_type: string
   - name: warehouse_id
     description: Identifier of the warehouse.
+    data_type: string
   - name: quote_version
     description: Quote version (count/number).
+    data_type: int64
   - name: quote_status
     description: Quote status.
+    data_type: string
   - name: issued_on
     description: 'Date: issued (Berlin).'
+    data_type: date
   - name: quantity
     description: Quantity (units).
+    data_type: int64
   - name: discount_bps
     description: Discount in basis points (100 bps = 1%).
+    data_type: int64
   - name: unit_price_eur
     description: Unit price (EUR).
+    data_type: numeric(31,2)
   - name: discount_eur
     description: Discount granted (EUR).
+    data_type: numeric(31,2)
   - name: net_amount_eur
     description: Net amount (EUR).
+    data_type: numeric(31,2)
   - name: landed_cost_eur
     description: Landed cost (EUR).
+    data_type: numeric(31,2)
   - name: expected_gross_margin_eur
     description: Expected gross margin (EUR).
+    data_type: numeric(31,2)
   - name: available_units_at_quote
     description: Available units at quote (count/number).
+    data_type: int64
   - name: stock_eligible
     description: Stock eligible.
+    data_type: bool
   - name: available_units_at_acceptance
     description: Available units at acceptance (count/number).
+    data_type: int64
   - name: acceptance_stock_eligible
     description: Acceptance stock eligible.
+    data_type: bool
 - name: fct_b2b_activities
   description: One row per B2B sales automation activity with compliance checks.
   columns:
@@ -1338,33 +1889,49 @@ models:
     - unique
     - not_null
     description: Identifier of the activity.
+    data_type: string
   - name: account_id
     description: Identifier of the account.
+    data_type: string
   - name: contact_id
     description: Identifier of the contact.
+    data_type: string
   - name: opportunity_id
     description: Identifier of the opportunity.
+    data_type: string
   - name: activity_type
     description: Activity type.
+    data_type: string
   - name: status
     description: Lifecycle status.
+    data_type: string
   - name: is_blocked
     description: 'Flag: is blocked.'
+    data_type: bool
   - name: occurred_at
     description: Timestamp of occurred (true UTC).
+    data_type: timestamp
   - name: occurred_at_local
     description: Berlin local time of occurred (DATETIME).
+    data_type: datetime
   - name: occurred_date
     description: 'Date: occurred (Berlin).'
+    data_type: date
   - name: execution_id
     description: Identifier of the execution.
+    data_type: string
   - name: consent_checked
     description: Consent checked.
+    data_type: bool
   - name: suppression_checked
     description: Suppression checked.
+    data_type: bool
   - name: human_approval
     description: Human approval.
+    data_type: string
   - name: source
     description: Source.
+    data_type: string
   - name: payload_json
     description: Payload json.
+    data_type: json
