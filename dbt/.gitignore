@@ -4,3 +4,4 @@ logs/
 profiles.yml
 dbt_internal_packages/
 .user.yml
+!ci/profiles.yml   # CI profile: env vars only, no credentials
