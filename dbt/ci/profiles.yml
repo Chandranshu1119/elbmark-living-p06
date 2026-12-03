@@ -1,0 +1,26 @@
+# Profile used by GitHub Actions (DBT_PROFILES_DIR=ci). No secrets here: google-github-actions/auth exchanges the
+# GitHub OIDC token for short-lived Google credentials (Workload Identity Federation) and sets
+# GOOGLE_APPLICATION_CREDENTIALS, which method oauth picks up.
+elbmark_p06:
+  target: ci
+  outputs:
+    ci:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('DBT_GCP_PROJECT', 'project-f7c3b2b3-28fe-443e-b14') }}"
+      dataset: "{{ env_var('DBT_CI_DATASET', 'dbt_ci') }}"
+      location: EU
+      threads: 8
+      job_execution_timeout_seconds: 600
+      job_retries: 1
+      maximum_bytes_billed: 50000000000
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('DBT_GCP_PROJECT', 'project-f7c3b2b3-28fe-443e-b14') }}"
+      dataset: p06
+      location: EU
+      threads: 8
+      job_execution_timeout_seconds: 1200
+      job_retries: 1
+      maximum_bytes_billed: 200000000000
