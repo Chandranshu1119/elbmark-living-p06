@@ -1,0 +1,27 @@
+# Named node selections used by the jobs in pipeline.yml (dbt build --selector <name>).
+selectors:
+  - name: staging
+    description: Staging views, their generic tests and tests/staging.
+    definition:
+      union:
+        - {method: tag, value: staging}
+        - {method: path, value: tests/staging}      # singular tests filed under this layer
+
+  - name: intermediate
+    description: Intermediate views, their generic and unit tests, and tests/intermediate.
+    definition:
+      union:
+        - {method: tag, value: intermediate}
+        - {method: path, value: tests/intermediate}      # singular tests filed under this layer
+
+  - name: marts
+    description: Mart tables (enforced contracts), their tests and tests/marts.
+    definition:
+      union:
+        - {method: tag, value: marts}
+        - {method: path, value: tests/marts}      # singular tests filed under this layer
+
+  - name: full
+    description: Every model and test, including unit tests. Used in dev and CI.
+    default: true
+    definition: {method: fqn, value: "*"}

@@ -17,7 +17,29 @@ sources:
       freshness: 'not monitored: static extract with no load timestamp'
   tables:
   - name: b2b_accounts
-    description: Raw b2b_accounts as loaded from the synthetic source extract.
+    description: B2B customer and prospect companies (one row per account).
+    columns:
+    - name: account_id
+      data_type: string
+      description: Identifier of the account.
+    - name: account_name
+      data_type: string
+      description: B2B account (company) name.
+    - name: status
+      data_type: string
+      description: Customer (has ordered) or Prospect.
+    - name: sector
+      data_type: string
+      description: Industry sector of the account.
+    - name: region
+      data_type: string
+      description: Sales region.
+    - name: created_on
+      data_type: date
+      description: Date the account was created (Berlin).
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -26,7 +48,50 @@ sources:
             status: [Customer, Prospect]
           model_description: 1:1 staging of p06_raw.b2b_accounts.
   - name: b2b_activities
-    description: Raw b2b_activities as loaded from the synthetic source extract.
+    description: Sales activities drafted by automation for B2B opportunities (none sent; consent and suppression checked).
+    columns:
+    - name: activity_id
+      data_type: string
+      description: Identifier of the activity.
+    - name: account_id
+      data_type: string
+      description: Identifier of the account.
+    - name: contact_id
+      data_type: string
+      description: Identifier of the contact.
+    - name: opportunity_id
+      data_type: string
+      description: Identifier of the opportunity.
+    - name: activity_type
+      data_type: string
+      description: Kind of sales activity.
+    - name: occurred_at
+      data_type: timestamp
+      description: When the activity occurred (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: status
+      data_type: string
+      description: 'Activity state: Draft_only (prepared, not sent) or Blocked (suppressed contact).'
+    - name: execution_id
+      data_type: string
+      description: Identifier of the automation run that drafted the activity.
+    - name: consent_checked
+      data_type: int64
+      description: Consent was checked before the activity (0/1).
+    - name: suppression_checked
+      data_type: int64
+      description: Suppression list was checked before the activity (0/1).
+    - name: human_approval
+      data_type: string
+      description: Human approval state of the drafted activity (all pending in the demo).
+    - name: source
+      data_type: string
+      description: System that created the activity.
+    - name: payload_json
+      data_type: string
+      description: Event payload as JSON.
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -40,7 +105,59 @@ sources:
           model_description: 1:1 staging of p06_raw.b2b_activities. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC
             plus _local and _date columns.
   - name: b2b_commercial_events
-    description: Raw b2b_commercial_events as loaded from the synthetic source extract.
+    description: 'Event stream of the B2B order lifecycle: quotes, payments, dispatch, delivery, returns and their costs.'
+    columns:
+    - name: event_id
+      data_type: string
+      description: Identifier of the event.
+    - name: event_sequence
+      data_type: int64
+      description: Order of the event within the B2B event stream.
+    - name: occurred_on
+      data_type: date
+      description: Date the event occurred (Berlin).
+    - name: occurred_at
+      data_type: timestamp
+      description: When the event occurred (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: event_type
+      data_type: string
+      description: 'Business event: Quote_issued, Payment_capture, Dispatch, Delivery, Return_received, ...'
+    - name: account_id
+      data_type: string
+      description: Identifier of the account.
+    - name: opportunity_id
+      data_type: string
+      description: Identifier of the opportunity.
+    - name: quote_id
+      data_type: string
+      description: Identifier of the quote.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: order_line_id
+      data_type: string
+      description: Identifier of the order line.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: restocked_quantity
+      data_type: int64
+      description: Restocked quantity (units).
+    - name: amount_cents
+      data_type: int64
+      description: Amount of the event in integer EUR cents, positive (meaning depends on event_type; NULL for non-monetary events).
+    - name: source_id
+      data_type: string
+      description: Identifier of the B2B order or order line the event belongs to.
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -56,7 +173,50 @@ sources:
           model_description: 1:1 staging of p06_raw.b2b_commercial_events. Money in integer EUR cents. Timestamps (occurred_at) are Berlin wall-clock
             in raw; emitted as true UTC plus _local and _date columns.
   - name: b2b_contacts
-    description: Raw b2b_contacts as loaded from the synthetic source extract.
+    description: People at B2B accounts, with consent and suppression flags. Contains personal data (synthetic).
+    columns:
+    - name: contact_id
+      data_type: string
+      description: Identifier of the contact.
+    - name: account_id
+      data_type: string
+      description: Identifier of the account.
+    - name: contact_name
+      data_type: string
+      config:
+        meta:
+          pii: true
+      description: Contact full name (synthetic). Personal data.
+    - name: email
+      data_type: string
+      config:
+        meta:
+          pii: true
+      description: Email address (synthetic). Personal data.
+    - name: role
+      data_type: string
+      description: Contact's role at the account.
+    - name: lawful_basis
+      data_type: string
+      description: GDPR lawful basis for processing the contact.
+    - name: consent
+      data_type: int64
+      description: Contact has given marketing consent (0/1).
+    - name: suppressed
+      data_type: int64
+      description: Contact is on the suppression list (must not be contacted) (0/1).
+    - name: verified
+      data_type: int64
+      description: Contact details have been verified (0/1).
+    - name: confidence
+      data_type: float64
+      description: Confidence that the contact details are correct (0-1).
+    - name: created_on
+      data_type: date
+      description: Date the contact was created (Berlin).
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -67,7 +227,47 @@ sources:
           model_description: 1:1 staging of p06_raw.b2b_contacts.
           pii_columns: [contact_name, email]
   - name: b2b_opportunities
-    description: Raw b2b_opportunities as loaded from the synthetic source extract.
+    description: B2B sales opportunities with stage, expected value and win probability.
+    columns:
+    - name: opportunity_id
+      data_type: string
+      description: Identifier of the opportunity.
+    - name: account_id
+      data_type: string
+      description: Identifier of the account.
+    - name: owner
+      data_type: string
+      description: Sales owner of the opportunity.
+    - name: source
+      data_type: string
+      description: Lead source of the opportunity.
+    - name: stage
+      data_type: string
+      description: 'Pipeline stage: Prospect, Qualified, Proposal, Won or Lost.'
+    - name: created_on
+      data_type: date
+      description: Date the opportunity was created (Berlin).
+    - name: qualified_on
+      data_type: date
+      description: Date the opportunity was qualified (Berlin).
+    - name: closed_on
+      data_type: date
+      description: Date the opportunity was closed (Berlin).
+    - name: expected_value_cents
+      data_type: int64
+      description: Expected value of the opportunity, in integer EUR cents.
+    - name: win_probability
+      data_type: float64
+      description: Probability of winning the opportunity (0-1).
+    - name: loss_reason
+      data_type: string
+      description: Why the opportunity was lost.
+    - name: stage_history_json
+      data_type: string
+      description: Stage changes of the opportunity over time, as JSON.
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -79,7 +279,65 @@ sources:
           json_columns: [stage_history_json]
           model_description: 1:1 staging of p06_raw.b2b_opportunities. Money in integer EUR cents.
   - name: b2b_order_lines
-    description: Raw b2b_order_lines as loaded from the synthetic source extract.
+    description: 'Lines of B2B orders: product, quantities ordered, fulfilled, cancelled and returned, and amounts.'
+    columns:
+    - name: order_line_id
+      data_type: string
+      description: Identifier of the order line.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: quote_line_id
+      data_type: string
+      description: Identifier of the quote line.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: dispatched_quantity
+      data_type: int64
+      description: Dispatched quantity (units).
+    - name: fulfilled_quantity
+      data_type: int64
+      description: Fulfilled quantity (units).
+    - name: cancelled_quantity
+      data_type: int64
+      description: Cancelled quantity (units).
+    - name: return_requested_quantity
+      data_type: int64
+      description: Return requested quantity (units).
+    - name: returned_quantity
+      data_type: int64
+      description: Returned quantity (units).
+    - name: restocked_quantity
+      data_type: int64
+      description: Restocked quantity (units).
+    - name: unit_price_cents
+      data_type: int64
+      description: Price per unit in integer EUR cents.
+    - name: discount_cents
+      data_type: int64
+      description: Discount granted, in integer EUR cents.
+    - name: net_amount_cents
+      data_type: int64
+      description: Net amount after discounts, in integer EUR cents.
+    - name: unit_landed_cost_cents
+      data_type: int64
+      description: Standard landed cost per unit in integer EUR cents.
+    - name: delivered_net_amount_cents
+      data_type: int64
+      description: Net amount of delivered goods, in integer EUR cents.
+    - name: return_credit_cents
+      data_type: int64
+      description: Credit issued for returned goods, in integer EUR cents.
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -91,7 +349,80 @@ sources:
             warehouse_id: warehouses
           model_description: 1:1 staging of p06_raw.b2b_order_lines. Money in integer EUR cents.
   - name: b2b_orders
-    description: Raw b2b_orders as loaded from the synthetic source extract.
+    description: B2B orders created from accepted quotes, with payment, fulfillment and return state.
+    columns:
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: quote_id
+      data_type: string
+      description: Identifier of the quote.
+    - name: account_id
+      data_type: string
+      description: Identifier of the account.
+    - name: ordered_on
+      data_type: date
+      description: Date the order was ordered (Berlin).
+    - name: captured_on
+      data_type: date
+      description: Date the order was captured (Berlin).
+    - name: shipped_on
+      data_type: date
+      description: Date the order was shipped (Berlin).
+    - name: delivered_on
+      data_type: date
+      description: Date the order was delivered (Berlin).
+    - name: cancelled_on
+      data_type: date
+      description: Date the order was cancelled (Berlin).
+    - name: returned_on
+      data_type: date
+      description: Date the order was returned (Berlin).
+    - name: refunded_on
+      data_type: date
+      description: Date the order was refunded (Berlin).
+    - name: fulfillment_status
+      data_type: string
+      description: Fulfillment state of the order.
+    - name: payment_status
+      data_type: string
+      description: Payment state of the order.
+    - name: return_status
+      data_type: string
+      description: Return state of the order.
+    - name: shipping_cents
+      data_type: int64
+      description: Shipping amount, in integer EUR cents.
+    - name: fulfillment_cents
+      data_type: int64
+      description: Fulfillment cost (carrier, pick & pack, packaging), in integer EUR cents.
+    - name: payment_fee_cents
+      data_type: int64
+      description: Payment processing fee, in integer EUR cents.
+    - name: return_processing_cents
+      data_type: int64
+      description: Return processing cost, in integer EUR cents.
+    - name: shipping_credit_cents
+      data_type: int64
+      description: Shipping credited back on return, in integer EUR cents.
+    - name: cash_refund_cents
+      data_type: int64
+      description: Cash refunded for returns, in integer EUR cents.
+    - name: cancellation_refund_cents
+      data_type: int64
+      description: Cash refunded because the order was cancelled, in integer EUR cents.
+    - name: reservation_expires_on
+      data_type: date
+      description: Date the stock reservation expires (Berlin).
+    - name: scenario_case
+      data_type: string
+      description: Demo scenario the order illustrates (Delivered, In_transit, Full_return_settled, ...).
+    - name: currency
+      data_type: string
+      description: Currency code (always EUR).
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -107,7 +438,59 @@ sources:
             return_status: None
           model_description: 1:1 staging of p06_raw.b2b_orders. Money in integer EUR cents.
   - name: b2b_quote_lines
-    description: Raw b2b_quote_lines as loaded from the synthetic source extract.
+    description: Lines of B2B quotes with price, discount, expected costs and stock eligibility.
+    columns:
+    - name: quote_line_id
+      data_type: string
+      description: Identifier of the quote line.
+    - name: quote_id
+      data_type: string
+      description: Identifier of the quote.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: price_id
+      data_type: string
+      description: Identifier of the price.
+    - name: cost_id
+      data_type: string
+      description: Identifier of the cost.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: unit_price_cents
+      data_type: int64
+      description: Price per unit in integer EUR cents.
+    - name: discount_bps
+      data_type: int64
+      description: Discount in basis points (100 bps = 1%).
+    - name: discount_cents
+      data_type: int64
+      description: Discount granted, in integer EUR cents.
+    - name: net_amount_cents
+      data_type: int64
+      description: Net amount after discounts, in integer EUR cents.
+    - name: unit_landed_cost_cents
+      data_type: int64
+      description: Standard landed cost per unit in integer EUR cents.
+    - name: available_units_at_quote
+      data_type: int64
+      description: Available units at quote.
+    - name: stock_eligible
+      data_type: int64
+      description: Enough available stock to fulfil the quote line when quoted (0/1).
+    - name: available_units_at_acceptance
+      data_type: int64
+      description: Available units at acceptance.
+    - name: acceptance_stock_eligible
+      data_type: int64
+      description: Enough available stock to fulfil the quote line when the quote was accepted (0/1).
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -121,7 +504,71 @@ sources:
           booleans: [stock_eligible, acceptance_stock_eligible]
           model_description: 1:1 staging of p06_raw.b2b_quote_lines. Money in integer EUR cents.
   - name: b2b_quotes
-    description: Raw b2b_quotes as loaded from the synthetic source extract.
+    description: B2B quotes (versioned) issued for opportunities.
+    columns:
+    - name: quote_id
+      data_type: string
+      description: Identifier of the quote.
+    - name: opportunity_id
+      data_type: string
+      description: Identifier of the opportunity.
+    - name: version
+      data_type: int64
+      description: Quote version; a re-issued quote gets a new quote_id with a higher version.
+    - name: issued_on
+      data_type: date
+      description: Date the quote was issued (Berlin).
+    - name: expires_on
+      data_type: date
+      description: Date the quote expires (Berlin).
+    - name: accepted_on
+      data_type: date
+      description: Date the quote was accepted (Berlin).
+    - name: status
+      data_type: string
+      description: 'Quote state: Draft, Approved, Held_stock, Accepted, Rejected or Expired.'
+    - name: merchandise_list_cents
+      data_type: int64
+      description: Merchandise value at list price before discounts, in integer EUR cents.
+    - name: discount_cents
+      data_type: int64
+      description: Discount granted, in integer EUR cents.
+    - name: merchandise_net_cents
+      data_type: int64
+      description: Merchandise value after discounts (booked at checkout), in integer EUR cents.
+    - name: shipping_cents
+      data_type: int64
+      description: Shipping amount, in integer EUR cents.
+    - name: total_cents
+      data_type: int64
+      description: Total (net merchandise + shipping), in integer EUR cents.
+    - name: expected_contribution_cents
+      data_type: int64
+      description: Expected contribution at quote time, in integer EUR cents.
+    - name: expected_fulfillment_cents
+      data_type: int64
+      description: Expected fulfillment cost at quote time, in integer EUR cents.
+    - name: expected_payment_fee_cents
+      data_type: int64
+      description: Expected payment fee at quote time, in integer EUR cents.
+    - name: available_stock_asof
+      data_type: date
+      description: Date the available-stock figure on the quote refers to.
+    - name: evaluated_at
+      data_type: timestamp
+      description: When the quote was evaluated (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: accepted_at
+      data_type: timestamp
+      description: When the quote was accepted (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: approval
+      data_type: string
+      description: Internal approval state of the quote (demo_approved or pending).
+    - name: currency
+      data_type: string
+      description: Currency code (always EUR).
+    - name: provenance
+      data_type: string
+      description: Data provenance tag (synthetic_demo).
     config:
       meta:
         staging:
@@ -134,14 +581,49 @@ sources:
           model_description: 1:1 staging of p06_raw.b2b_quotes. Money in integer EUR cents. Timestamps (evaluated_at, accepted_at) are Berlin
             wall-clock in raw; emitted as true UTC plus _local and _date columns.
   - name: calendar_months
-    description: Raw calendar_months as loaded from the synthetic source extract.
+    description: Calendar months of the scenario with their role (historical or future budget).
+    columns:
+    - name: month
+      data_type: date
+      description: First day of the month.
+    - name: month_end
+      data_type: date
+      description: Last day of the month.
+    - name: days
+      data_type: int64
+      description: Number of days in the month.
+    - name: period_role
+      data_type: string
+      description: historical_scenario for months with actuals, future_budget for budget-only months.
     config:
       meta:
         staging:
           primary_key: month
           model_description: 1:1 staging of p06_raw.calendar_months.
   - name: campaign_daily_spend
-    description: Raw campaign_daily_spend as loaded from the synthetic source extract.
+    description: Daily marketing spend, impressions and clicks per campaign.
+    columns:
+    - name: spend_id
+      data_type: string
+      description: Identifier of the spend.
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: spend_on
+      data_type: date
+      description: Day the spend applies to (Berlin).
+    - name: spend_cents
+      data_type: int64
+      description: Marketing spend, in integer EUR cents.
+    - name: impressions
+      data_type: int64
+      description: Ad impressions (count).
+    - name: clicks
+      data_type: int64
+      description: Ad clicks (count).
+    - name: cost_scope
+      data_type: string
+      description: What the spend figure covers.
     config:
       meta:
         staging:
@@ -151,7 +633,32 @@ sources:
           non_negative: [spend_cents, impressions, clicks]
           model_description: 1:1 staging of p06_raw.campaign_daily_spend. Money in integer EUR cents.
   - name: campaigns
-    description: Raw campaigns as loaded from the synthetic source extract.
+    description: Marketing campaigns with channel, dates, UTM tag and budget.
+    columns:
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: channel_id
+      data_type: string
+      description: Identifier of the channel.
+    - name: campaign_name
+      data_type: string
+      description: Campaign name.
+    - name: starts_on
+      data_type: date
+      description: Date the campaign starts (Berlin).
+    - name: ends_on
+      data_type: date
+      description: Date the campaign ends (Berlin).
+    - name: budget_cents
+      data_type: int64
+      description: Budget, in integer EUR cents.
+    - name: objective
+      data_type: string
+      description: Campaign objective.
+    - name: utm_campaign
+      data_type: string
+      description: UTM campaign tag that identifies the campaign in URLs.
     config:
       meta:
         staging:
@@ -160,7 +667,23 @@ sources:
             channel_id: channels
           model_description: 1:1 staging of p06_raw.campaigns. Money in integer EUR cents.
   - name: cart_items
-    description: Raw cart_items as loaded from the synthetic source extract.
+    description: Products added to carts.
+    columns:
+    - name: cart_item_id
+      data_type: string
+      description: Identifier of the cart item.
+    - name: cart_id
+      data_type: string
+      description: Identifier of the cart.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: added_at
+      data_type: timestamp
+      description: When the item was added (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
     config:
       meta:
         staging:
@@ -172,7 +695,20 @@ sources:
           model_description: 1:1 staging of p06_raw.cart_items. Timestamps (added_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
             and _date columns.
   - name: carts
-    description: Raw carts as loaded from the synthetic source extract.
+    description: Shopping carts created during sessions.
+    columns:
+    - name: cart_id
+      data_type: string
+      description: Identifier of the cart.
+    - name: session_id
+      data_type: string
+      description: Identifier of the session.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: created_at
+      data_type: timestamp
+      description: When the cart was created (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
     config:
       meta:
         staging:
@@ -183,14 +719,49 @@ sources:
           model_description: 1:1 staging of p06_raw.carts. Timestamps (created_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
             and _date columns.
   - name: categories
-    description: Raw categories as loaded from the synthetic source extract.
+    description: Product categories.
+    columns:
+    - name: category_id
+      data_type: string
+      description: Identifier of the category.
+    - name: category_name
+      data_type: string
+      description: Product category name.
+    - name: assumed_return_rate
+      data_type: float64
+      description: 'Scenario assumption: share of items returned.'
     config:
       meta:
         staging:
           primary_key: category_id
           model_description: 1:1 staging of p06_raw.categories.
   - name: category_budget
-    description: Raw category_budget as loaded from the synthetic source extract.
+    description: Monthly budget per category and planning version (net merchandise revenue, units, contribution).
+    columns:
+    - name: budget_row_id
+      data_type: string
+      description: Identifier of the budget row.
+    - name: planning_version_id
+      data_type: string
+      description: Budget version whose horizon covers the month (one per year).
+    - name: category_id
+      data_type: string
+      description: Identifier of the category.
+    - name: month
+      data_type: date
+      description: First day of the month.
+    - name: net_merchandise_revenue_cents
+      data_type: int64
+      description: Net merchandise revenue, in integer EUR cents.
+    - name: contribution_before_marketing_cents
+      data_type: int64
+      description: 'Contribution before marketing: gross profit minus variable costs, in integer EUR cents.'
+    - name: assumed_monthly_growth
+      data_type: float64
+      description: 'Scenario assumption: monthly growth rate.'
+    - name: basis
+      data_type: string
+      description: Assumption behind the budget figure.
     config:
       meta:
         staging:
@@ -201,14 +772,56 @@ sources:
             month: calendar_months
           model_description: 1:1 staging of p06_raw.category_budget. Money in integer EUR cents.
   - name: channels
-    description: Raw channels as loaded from the synthetic source extract.
+    description: Marketing channels with scenario assumptions (conversion, growth).
+    columns:
+    - name: channel_id
+      data_type: string
+      description: Identifier of the channel.
+    - name: channel_name
+      data_type: string
+      description: Channel name.
+    - name: channel_class
+      data_type: string
+      description: 'Channel family: paid, crm, content, partner or direct.'
+    - name: assumed_conversion
+      data_type: float64
+      description: 'Scenario assumption: session conversion rate of the channel.'
     config:
       meta:
         staging:
           primary_key: channel_id
           model_description: 1:1 staging of p06_raw.channels.
   - name: commerce_ledger
-    description: Raw commerce_ledger as loaded from the synthetic source extract.
+    description: 'General ledger of B2C commerce: every revenue and cost posting per order, in integer cents with sign (revenue +, cost -). Source
+      of truth for P&L.'
+    columns:
+    - name: ledger_id
+      data_type: string
+      description: Identifier of the ledger.
+    - name: occurred_on
+      data_type: date
+      description: Date the ledger occurred (Berlin).
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: component
+      data_type: string
+      description: 'P&L component: MERCH_REVENUE, PRODUCT_COGS, COGS_RECOVERY, FULFILLMENT, PAYMENT_FEES or MARKETING.'
+    - name: amount_cents
+      data_type: int64
+      description: Amount, in integer EUR cents.
+    - name: source_type
+      data_type: string
+      description: Kind of business document behind the entry (delivery, return, payment, ...).
+    - name: source_id
+      data_type: string
+      description: Identifier of the business document behind the entry (shipment, credit note, payment, ...).
     config:
       meta:
         staging:
@@ -223,14 +836,55 @@ sources:
             source_type: [campaign_spend, delivery, fulfillment, order_delivery, payment, return, return_credit, return_item, supplier_funding]
           model_description: 1:1 staging of p06_raw.commerce_ledger. Money in integer EUR cents.
   - name: company
-    description: Raw company as loaded from the synthetic source extract.
+    description: 'The retailer (one row): name, business model and data cutoff.'
+    columns:
+    - name: company_id
+      data_type: string
+      description: Identifier of the company.
+    - name: company_name
+      data_type: string
+      description: Company (retailer) name.
+    - name: business_model
+      data_type: string
+      description: Company business model.
+    - name: currency
+      data_type: string
+      description: Currency code (always EUR).
+    - name: start_on
+      data_type: date
+      description: Date the company starts (Berlin).
+    - name: cutoff_on
+      data_type: date
+      description: 'Data cutoff: last day with observed B2C activity.'
+    - name: origin
+      data_type: string
+      description: Data origin of the dataset (wholly synthetic).
     config:
       meta:
         staging:
           primary_key: company_id
           model_description: 1:1 staging of p06_raw.company.
   - name: cost_history
-    description: Raw cost_history as loaded from the synthetic source extract.
+    description: Standard landed cost per product over time (valid_from / valid_to).
+    columns:
+    - name: cost_id
+      data_type: string
+      description: Identifier of the cost.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: valid_from
+      data_type: date
+      description: First day the value applies (inclusive).
+    - name: valid_to
+      data_type: date
+      description: Last day the value applies (inclusive); NULL while current.
+    - name: unit_landed_cost_cents
+      data_type: int64
+      description: Standard landed cost per unit in integer EUR cents.
+    - name: basis
+      data_type: string
+      description: Costing basis (standard landed cost, not FIFO).
     config:
       meta:
         staging:
@@ -239,7 +893,23 @@ sources:
             product_id: products
           model_description: 1:1 staging of p06_raw.cost_history. Money in integer EUR cents.
   - name: customer_consent_events
-    description: Raw customer_consent_events as loaded from the synthetic source extract.
+    description: Changes to customers' marketing consent (initial preference, opt-outs).
+    columns:
+    - name: consent_event_id
+      data_type: string
+      description: Identifier of the consent event.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: occurred_on
+      data_type: date
+      description: Date the event occurred (Berlin).
+    - name: email_opt_in
+      data_type: int64
+      description: Customer is opted in to marketing email (0/1).
+    - name: reason
+      data_type: string
+      description: Reason.
     config:
       meta:
         staging:
@@ -249,7 +919,29 @@ sources:
           booleans: [email_opt_in]
           model_description: 1:1 staging of p06_raw.customer_consent_events.
   - name: customers
-    description: Raw customers as loaded from the synthetic source extract.
+    description: Registered B2C customers. Contains personal data (synthetic).
+    columns:
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: customer_name
+      data_type: string
+      config:
+        meta:
+          pii: true
+      description: Customer full name (synthetic). Personal data.
+    - name: country
+      data_type: string
+      description: Country (ISO code).
+    - name: first_seen_on
+      data_type: date
+      description: Date the customer was first seen (registration).
+    - name: preferred_category_id
+      data_type: string
+      description: Category the customer prefers (foreign key to categories).
+    - name: initial_channel_id
+      data_type: string
+      description: Marketing channel that acquired the customer (foreign key to channels).
     config:
       meta:
         staging:
@@ -262,7 +954,23 @@ sources:
           model_description: 1:1 staging of p06_raw.customers.
           pii_columns: [customer_name]
   - name: email_events
-    description: Raw email_events as loaded from the synthetic source extract.
+    description: Email engagement events (delivered, opened, clicked) per message.
+    columns:
+    - name: email_event_id
+      data_type: string
+      description: Identifier of the email event.
+    - name: message_id
+      data_type: string
+      description: Identifier of the message.
+    - name: occurred_at
+      data_type: timestamp
+      description: When the event occurred (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: event_type
+      data_type: string
+      description: Event type.
+    - name: session_id
+      data_type: string
+      description: Identifier of the session.
     config:
       meta:
         staging:
@@ -275,7 +983,32 @@ sources:
           model_description: 1:1 staging of p06_raw.email_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus
             _local and _date columns.
   - name: email_messages
-    description: Raw email_messages as loaded from the synthetic source extract.
+    description: Marketing emails sent to customers.
+    columns:
+    - name: message_id
+      data_type: string
+      description: Identifier of the message.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: assignment_id
+      data_type: string
+      description: Identifier of the assignment.
+    - name: sent_on
+      data_type: date
+      description: Date the message was sent (Berlin).
+    - name: delivery_status
+      data_type: string
+      description: Parcel delivery state.
+    - name: promotion_id
+      data_type: string
+      description: Identifier of the promotion.
+    - name: message_purpose
+      data_type: string
+      description: 'Why the email was sent: Newsletter, Triggered_visit or Experiment_offer.'
     config:
       meta:
         staging:
@@ -289,7 +1022,26 @@ sources:
             delivery_status: [Bounced, Delivered]
           model_description: 1:1 staging of p06_raw.email_messages.
   - name: experiment_assignments
-    description: Raw experiment_assignments as loaded from the synthetic source extract.
+    description: Customers assigned to an experiment arm.
+    columns:
+    - name: assignment_id
+      data_type: string
+      description: Identifier of the assignment.
+    - name: experiment_id
+      data_type: string
+      description: Identifier of the experiment.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: assigned_on
+      data_type: date
+      description: Date the assignment was assigned (Berlin).
+    - name: variant
+      data_type: string
+      description: Experiment arm the customer was assigned to.
+    - name: allocation_probability
+      data_type: float64
+      description: Probability of assignment to the variant (0-1).
     config:
       meta:
         staging:
@@ -301,14 +1053,55 @@ sources:
             variant: [EmailOffer, Holdout]
           model_description: 1:1 staging of p06_raw.experiment_assignments.
   - name: experiments
-    description: Raw experiments as loaded from the synthetic source extract.
+    description: Controlled experiments with eligibility and primary outcome.
+    columns:
+    - name: experiment_id
+      data_type: string
+      description: Identifier of the experiment.
+    - name: experiment_name
+      data_type: string
+      description: Experiment name.
+    - name: assigned_on
+      data_type: date
+      description: Date the experiment was assigned (Berlin).
+    - name: horizon_end
+      data_type: date
+      description: Last month the budget version covers.
+    - name: eligibility_rule
+      data_type: string
+      description: Who was eligible.
+    - name: primary_outcome
+      data_type: string
+      description: Primary outcome metric of the experiment.
     config:
       meta:
         staging:
           primary_key: experiment_id
           model_description: 1:1 staging of p06_raw.experiments.
   - name: fulfillment_costs
-    description: Raw fulfillment_costs as loaded from the synthetic source extract.
+    description: Carrier, pick & pack and packaging cost per shipment.
+    columns:
+    - name: fulfillment_cost_id
+      data_type: string
+      description: Identifier of the fulfillment cost.
+    - name: shipment_id
+      data_type: string
+      description: Identifier of the shipment.
+    - name: incurred_on
+      data_type: date
+      description: Date the cost was incurred (Berlin).
+    - name: carrier_cents
+      data_type: int64
+      description: Carrier (shipping) cost, in integer EUR cents.
+    - name: pick_pack_cents
+      data_type: int64
+      description: Pick & pack cost, in integer EUR cents.
+    - name: packaging_cents
+      data_type: int64
+      description: Packaging cost, in integer EUR cents.
+    - name: total_cents
+      data_type: int64
+      description: Total (net merchandise + shipping), in integer EUR cents.
     config:
       meta:
         staging:
@@ -318,7 +1111,35 @@ sources:
           non_negative: [total_cents]
           model_description: 1:1 staging of p06_raw.fulfillment_costs. Money in integer EUR cents.
   - name: inventory_daily
-    description: Raw inventory_daily as loaded from the synthetic source extract.
+    description: Daily stock position per product and warehouse (opening, received, shipped, closing units).
+    columns:
+    - name: inventory_day_id
+      data_type: string
+      description: Identifier of the inventory day.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: day
+      data_type: date
+      description: Calendar day.
+    - name: opening_units
+      data_type: int64
+      description: Opening units (units).
+    - name: receipt_units
+      data_type: int64
+      description: Receipt units (units).
+    - name: shipped_units
+      data_type: int64
+      description: Shipped units (units).
+    - name: restocked_units
+      data_type: int64
+      description: Restocked units (units).
+    - name: closing_units
+      data_type: int64
+      description: Closing units (units).
     config:
       meta:
         staging:
@@ -329,7 +1150,32 @@ sources:
           non_negative: [opening_units, closing_units]
           model_description: 1:1 staging of p06_raw.inventory_daily.
   - name: inventory_movements
-    description: Raw inventory_movements as loaded from the synthetic source extract.
+    description: Every stock movement (receipt, shipment, return restock) with signed quantity.
+    columns:
+    - name: movement_id
+      data_type: string
+      description: Identifier of the movement.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: occurred_on
+      data_type: date
+      description: Date the movement occurred (Berlin).
+    - name: movement_type
+      data_type: string
+      description: Receipt, Shipment or Return_restock.
+    - name: quantity_delta
+      data_type: int64
+      description: 'Signed stock change: positive in, negative out (units).'
+    - name: source_type
+      data_type: string
+      description: 'Document behind the movement: inventory_receipt, shipment_item or return_item.'
+    - name: source_id
+      data_type: string
+      description: Identifier of the receipt, shipment item or return item behind the movement.
     config:
       meta:
         staging:
@@ -341,7 +1187,35 @@ sources:
             movement_type: [Receipt, Return_restock, Shipment]
           model_description: 1:1 staging of p06_raw.inventory_movements.
   - name: inventory_receipts
-    description: Raw inventory_receipts as loaded from the synthetic source extract.
+    description: Goods received from suppliers (initial stock and replenishments).
+    columns:
+    - name: receipt_id
+      data_type: string
+      description: Identifier of the receipt.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: ordered_on
+      data_type: date
+      description: Date the receipt was ordered (Berlin).
+    - name: received_on
+      data_type: date
+      description: Date the receipt was received (Berlin).
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: unit_cost_cents
+      data_type: int64
+      description: Cost per unit in integer EUR cents.
+    - name: receipt_type
+      data_type: string
+      description: Initial_stock or Scheduled_replenishment.
+    - name: lead_time_days
+      data_type: int64
+      description: Supplier replenishment lead time (days).
     config:
       meta:
         staging:
@@ -353,7 +1227,29 @@ sources:
             receipt_type: [Initial_stock, Scheduled_replenishment]
           model_description: 1:1 staging of p06_raw.inventory_receipts. Money in integer EUR cents.
   - name: marketing_attribution
-    description: Raw marketing_attribution as loaded from the synthetic source extract.
+    description: Touch-level attribution of paid orders to campaigns under first-touch, last-touch and linear models.
+    columns:
+    - name: attribution_id
+      data_type: string
+      description: Identifier of the attribution.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: session_id
+      data_type: string
+      description: Identifier of the session.
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: model
+      data_type: string
+      description: 'Attribution model: First_touch, Last_touch or Linear.'
+    - name: weight
+      data_type: float64
+      description: Share of the order credited to this touch under the model (weights per order and model sum to 1).
+    - name: attributed_merchandise_cents
+      data_type: int64
+      description: Booked net merchandise credited to the campaign touch, in integer EUR cents.
     config:
       meta:
         staging:
@@ -366,7 +1262,32 @@ sources:
             model: [First_touch, Last_touch, Linear]
           model_description: 1:1 staging of p06_raw.marketing_attribution. Money in integer EUR cents.
   - name: marketing_cost_allocations
-    description: Raw marketing_cost_allocations as loaded from the synthetic source extract.
+    description: Campaign spend allocated to orders by booked value of paid checkout sessions.
+    columns:
+    - name: allocation_id
+      data_type: string
+      description: Identifier of the allocation.
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: month
+      data_type: date
+      description: First day of the month.
+    - name: cost_cents
+      data_type: int64
+      description: Cost, in integer EUR cents.
+    - name: allocation_class
+      data_type: string
+      description: 'First_paid_checkout or Repeat_paid_checkout: whether the allocated checkout was the customer''s first paid one.'
+    - name: method
+      data_type: string
+      description: How campaign cost was allocated to orders.
     config:
       meta:
         staging:
@@ -378,7 +1299,23 @@ sources:
             month: calendar_months
           model_description: 1:1 staging of p06_raw.marketing_cost_allocations. Money in integer EUR cents.
   - name: order_cost_allocations
-    description: Raw order_cost_allocations as loaded from the synthetic source extract.
+    description: Order-level costs split across order items (largest remainder, integer cents).
+    columns:
+    - name: cost_allocation_id
+      data_type: string
+      description: Identifier of the cost allocation.
+    - name: ledger_id
+      data_type: string
+      description: Identifier of the ledger.
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: amount_cents
+      data_type: int64
+      description: Amount, in integer EUR cents.
+    - name: method
+      data_type: string
+      description: How order-level cost was split across order items.
     config:
       meta:
         staging:
@@ -388,7 +1325,41 @@ sources:
             order_item_id: order_items
           model_description: 1:1 staging of p06_raw.order_cost_allocations. Money in integer EUR cents.
   - name: order_items
-    description: Raw order_items as loaded from the synthetic source extract.
+    description: 'Products ordered: quantity, list and net prices, discount and supplier funding.'
+    columns:
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: price_id
+      data_type: string
+      description: Identifier of the price.
+    - name: cost_id
+      data_type: string
+      description: Identifier of the cost.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: unit_price_cents
+      data_type: int64
+      description: Price per unit in integer EUR cents.
+    - name: discount_cents
+      data_type: int64
+      description: Discount granted, in integer EUR cents.
+    - name: net_amount_cents
+      data_type: int64
+      description: Net amount after discounts, in integer EUR cents.
+    - name: unit_landed_cost_cents
+      data_type: int64
+      description: Standard landed cost per unit in integer EUR cents.
+    - name: promotion_id
+      data_type: string
+      description: Identifier of the promotion.
     config:
       meta:
         staging:
@@ -402,7 +1373,23 @@ sources:
           non_negative: [quantity, unit_price_cents, net_amount_cents, unit_landed_cost_cents, discount_cents]
           model_description: 1:1 staging of p06_raw.order_items. Money in integer EUR cents.
   - name: order_status_events
-    description: Raw order_status_events as loaded from the synthetic source extract.
+    description: Status history of each order (one row per status change).
+    columns:
+    - name: status_event_id
+      data_type: string
+      description: Identifier of the status event.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: occurred_on
+      data_type: date
+      description: Date the event occurred (Berlin).
+    - name: status
+      data_type: string
+      description: Order status entered by this event.
+    - name: reason
+      data_type: string
+      description: Why the order entered this status.
     config:
       meta:
         staging:
@@ -413,7 +1400,47 @@ sources:
             status: [Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Placed, Return_requested, Returned]
           model_description: 1:1 staging of p06_raw.order_status_events.
   - name: orders
-    description: Raw orders as loaded from the synthetic source extract.
+    description: B2C orders placed at checkout, with current status and booked amounts.
+    columns:
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: session_id
+      data_type: string
+      description: Identifier of the session.
+    - name: cart_id
+      data_type: string
+      description: Identifier of the cart.
+    - name: placed_at
+      data_type: timestamp
+      description: When the order was placed (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: status
+      data_type: string
+      description: 'Current order status: Pending_payment, Paid, In_transit, Delivered, Partially_returned or Cancelled.'
+    - name: cancelled_on
+      data_type: date
+      description: Date the order was cancelled (Berlin).
+    - name: merchandise_list_cents
+      data_type: int64
+      description: Merchandise value at list price before discounts, in integer EUR cents.
+    - name: discount_cents
+      data_type: int64
+      description: Discount granted, in integer EUR cents.
+    - name: merchandise_net_cents
+      data_type: int64
+      description: Merchandise value after discounts (booked at checkout), in integer EUR cents.
+    - name: shipping_charge_cents
+      data_type: int64
+      description: Shipping charged to the customer, in integer EUR cents.
+    - name: total_cents
+      data_type: int64
+      description: Total (net merchandise + shipping), in integer EUR cents.
+    - name: currency
+      data_type: string
+      description: Currency code (always EUR).
     config:
       meta:
         staging:
@@ -429,7 +1456,29 @@ sources:
           model_description: 1:1 staging of p06_raw.orders. Money in integer EUR cents. Timestamps (placed_at) are Berlin wall-clock in raw; emitted
             as true UTC plus _local and _date columns.
   - name: payment_attempts
-    description: Raw payment_attempts as loaded from the synthetic source extract.
+    description: Every payment attempt per order, successful or failed.
+    columns:
+    - name: attempt_id
+      data_type: string
+      description: Identifier of the attempt.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: attempted_on
+      data_type: date
+      description: Date the attempt was attempted (Berlin).
+    - name: attempt_number
+      data_type: int64
+      description: Sequence of the payment attempt within the order (1 = first).
+    - name: amount_cents
+      data_type: int64
+      description: Amount, in integer EUR cents.
+    - name: outcome
+      data_type: string
+      description: Successful or Failed.
+    - name: failure_reason
+      data_type: string
+      description: Why the payment attempt failed; NULL when successful.
     config:
       meta:
         staging:
@@ -440,7 +1489,29 @@ sources:
             outcome: [Failed, Successful]
           model_description: 1:1 staging of p06_raw.payment_attempts. Money in integer EUR cents.
   - name: payments
-    description: Raw payments as loaded from the synthetic source extract.
+    description: Captured payments (one per paid order).
+    columns:
+    - name: payment_id
+      data_type: string
+      description: Identifier of the payment.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: attempt_id
+      data_type: string
+      description: Identifier of the attempt.
+    - name: captured_on
+      data_type: date
+      description: Date the payment was captured (Berlin).
+    - name: amount_cents
+      data_type: int64
+      description: Amount, in integer EUR cents.
+    - name: processing_fee_cents
+      data_type: int64
+      description: Payment provider processing fee, in integer EUR cents.
+    - name: method
+      data_type: string
+      description: 'Payment method: Card, Wallet or Bank debit.'
     config:
       meta:
         staging:
@@ -453,14 +1524,52 @@ sources:
           non_negative: [amount_cents, processing_fee_cents]
           model_description: 1:1 staging of p06_raw.payments. Money in integer EUR cents.
   - name: planning_versions
-    description: Raw planning_versions as loaded from the synthetic source extract.
+    description: Budget versions with their horizon, data cutoff and method.
+    columns:
+    - name: planning_version_id
+      data_type: string
+      description: Budget version whose horizon covers the month (one per year).
+    - name: issued_on
+      data_type: date
+      description: Date the version was issued (Berlin).
+    - name: data_cutoff
+      data_type: date
+      description: Last actuals date available when the budget version was made.
+    - name: horizon_start
+      data_type: date
+      description: First month the budget version covers.
+    - name: horizon_end
+      data_type: date
+      description: Last month the budget version covers.
+    - name: method
+      data_type: string
+      description: How the budget version was derived.
     config:
       meta:
         staging:
           primary_key: planning_version_id
           model_description: 1:1 staging of p06_raw.planning_versions.
   - name: price_history
-    description: Raw price_history as loaded from the synthetic source extract.
+    description: List price per product over time (valid_from / valid_to).
+    columns:
+    - name: price_id
+      data_type: string
+      description: Identifier of the price.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: valid_from
+      data_type: date
+      description: First day the value applies (inclusive).
+    - name: valid_to
+      data_type: date
+      description: Last day the value applies (inclusive); NULL while current.
+    - name: unit_price_cents
+      data_type: int64
+      description: Price per unit in integer EUR cents.
+    - name: reason
+      data_type: string
+      description: Why the price changed.
     config:
       meta:
         staging:
@@ -469,7 +1578,38 @@ sources:
             product_id: products
           model_description: 1:1 staging of p06_raw.price_history. Money in integer EUR cents.
   - name: products
-    description: Raw products as loaded from the synthetic source extract.
+    description: Product catalogue with category, supplier, launch price and cost.
+    columns:
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: sku
+      data_type: string
+      description: Stock-keeping unit code.
+    - name: product_name
+      data_type: string
+      description: Product name.
+    - name: category_id
+      data_type: string
+      description: Identifier of the category.
+    - name: supplier_id
+      data_type: string
+      description: Identifier of the supplier.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: brand
+      data_type: string
+      description: Product brand.
+    - name: launched_on
+      data_type: date
+      description: Date the product was launched (Berlin).
+    - name: base_price_cents
+      data_type: int64
+      description: List price at launch in integer EUR cents.
+    - name: base_landed_cost_cents
+      data_type: int64
+      description: Standard landed cost at launch in integer EUR cents.
     config:
       meta:
         staging:
@@ -481,14 +1621,52 @@ sources:
           non_negative: [base_price_cents, base_landed_cost_cents]
           model_description: 1:1 staging of p06_raw.products. Money in integer EUR cents.
   - name: promotions
-    description: Raw promotions as loaded from the synthetic source extract.
+    description: Promotions with discount, supplier funding and eligibility.
+    columns:
+    - name: promotion_id
+      data_type: string
+      description: Identifier of the promotion.
+    - name: promotion_name
+      data_type: string
+      description: Promotion name.
+    - name: starts_on
+      data_type: date
+      description: Date the promotion starts (Berlin).
+    - name: ends_on
+      data_type: date
+      description: Date the promotion ends (Berlin).
+    - name: discount_bps
+      data_type: int64
+      description: Discount in basis points (100 bps = 1%).
+    - name: supplier_funding_bps
+      data_type: int64
+      description: Supplier funding in basis points (100 bps = 1%).
+    - name: eligibility_rule
+      data_type: string
+      description: Who was eligible.
     config:
       meta:
         staging:
           primary_key: promotion_id
           model_description: 1:1 staging of p06_raw.promotions.
   - name: refund_items
-    description: Raw refund_items as loaded from the synthetic source extract.
+    description: Order items included in each refund.
+    columns:
+    - name: refund_item_id
+      data_type: string
+      description: Identifier of the refund item.
+    - name: refund_id
+      data_type: string
+      description: Identifier of the refund.
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: amount_cents
+      data_type: int64
+      description: Amount, in integer EUR cents.
     config:
       meta:
         staging:
@@ -498,7 +1676,38 @@ sources:
             order_item_id: order_items
           model_description: 1:1 staging of p06_raw.refund_items. Money in integer EUR cents.
   - name: refunds
-    description: Raw refunds as loaded from the synthetic source extract.
+    description: Cash refunds for cancellations and returns.
+    columns:
+    - name: refund_id
+      data_type: string
+      description: Identifier of the refund.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: return_id
+      data_type: string
+      description: Identifier of the return.
+    - name: credit_id
+      data_type: string
+      description: Identifier of the credit.
+    - name: refunded_on
+      data_type: date
+      description: Date the refund was refunded (Berlin).
+    - name: refund_type
+      data_type: string
+      description: Cancellation or Return.
+    - name: merchandise_cents
+      data_type: int64
+      description: Merchandise value, in integer EUR cents.
+    - name: shipping_cents
+      data_type: int64
+      description: Shipping amount, in integer EUR cents.
+    - name: total_cents
+      data_type: int64
+      description: Total (net merchandise + shipping), in integer EUR cents.
+    - name: reason
+      data_type: string
+      description: Why the refund was issued (cancellation before fulfillment or approved return).
     config:
       meta:
         staging:
@@ -512,7 +1721,26 @@ sources:
           non_negative: [total_cents]
           model_description: 1:1 staging of p06_raw.refunds. Money in integer EUR cents.
   - name: return_credits
-    description: Raw return_credits as loaded from the synthetic source extract.
+    description: Credit notes issued for received returns (merchandise and shipping credit).
+    columns:
+    - name: credit_id
+      data_type: string
+      description: Identifier of the credit.
+    - name: return_id
+      data_type: string
+      description: Identifier of the return.
+    - name: issued_on
+      data_type: date
+      description: Date the credit was issued (Berlin).
+    - name: merchandise_cents
+      data_type: int64
+      description: Merchandise value, in integer EUR cents.
+    - name: shipping_cents
+      data_type: int64
+      description: Shipping amount, in integer EUR cents.
+    - name: total_cents
+      data_type: int64
+      description: Total (net merchandise + shipping), in integer EUR cents.
     config:
       meta:
         staging:
@@ -521,7 +1749,35 @@ sources:
             return_id: returns
           model_description: 1:1 staging of p06_raw.return_credits. Money in integer EUR cents.
   - name: return_items
-    description: Raw return_items as loaded from the synthetic source extract.
+    description: Order items included in each return (RMA), with condition and restock quantity.
+    columns:
+    - name: return_item_id
+      data_type: string
+      description: Identifier of the return item.
+    - name: return_id
+      data_type: string
+      description: Identifier of the return.
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: requested_quantity
+      data_type: int64
+      description: Requested quantity (units).
+    - name: received_quantity
+      data_type: int64
+      description: Received quantity (units).
+    - name: restocked_quantity
+      data_type: int64
+      description: Restocked quantity (units).
+    - name: condition
+      data_type: string
+      description: Condition of the returned item on receipt.
+    - name: refund_due_cents
+      data_type: int64
+      description: Refund owed to the customer, in integer EUR cents.
+    - name: recoverable_cost_cents
+      data_type: int64
+      description: Product cost recoverable because the returned item can be resold, in integer EUR cents.
     config:
       meta:
         staging:
@@ -533,7 +1789,29 @@ sources:
             condition: [Nonrecoverable, Resellable]
           model_description: 1:1 staging of p06_raw.return_items. Money in integer EUR cents.
   - name: returns
-    description: Raw returns as loaded from the synthetic source extract.
+    description: Return requests (RMA) per order with reason and processing cost.
+    columns:
+    - name: return_id
+      data_type: string
+      description: Identifier of the return.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: requested_on
+      data_type: date
+      description: Date the return was requested (Berlin).
+    - name: received_on
+      data_type: date
+      description: Date the return was received (Berlin).
+    - name: status
+      data_type: string
+      description: 'Return status: Requested, Received or Refunded.'
+    - name: reason
+      data_type: string
+      description: Customer-stated return reason.
+    - name: processing_cost_cents
+      data_type: int64
+      description: Cost of processing the return, in integer EUR cents.
     config:
       meta:
         staging:
@@ -544,7 +1822,23 @@ sources:
             status: [Received, Refunded, Requested]
           model_description: 1:1 staging of p06_raw.returns. Money in integer EUR cents.
   - name: scenario_rules
-    description: Raw scenario_rules as loaded from the synthetic source extract.
+    description: Rules and assumptions the synthetic dataset follows (money, time, limits, experiment).
+    columns:
+    - name: string_field_0
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_1
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_2
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_3
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_4
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
     config:
       meta:
         staging:
@@ -557,7 +1851,35 @@ sources:
             string_field_4: rule_type
           model_description: 1:1 staging of p06_raw.scenario_rules with meaningful column names (raw columns were string_field_N).
   - name: sessions
-    description: Raw sessions as loaded from the synthetic source extract.
+    description: Web sessions with device, landing page, campaign and identity.
+    columns:
+    - name: session_id
+      data_type: string
+      description: Identifier of the session.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: anonymous_visitor_id
+      data_type: string
+      description: Cookie-level visitor identifier for sessions without a logged-in customer.
+    - name: campaign_id
+      data_type: string
+      description: Identifier of the campaign.
+    - name: started_at
+      data_type: timestamp
+      description: When the session started (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: ended_at
+      data_type: timestamp
+      description: When the session ended (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: device
+      data_type: string
+      description: 'Device type: desktop, mobile or tablet.'
+    - name: landing_page
+      data_type: string
+      description: First page of the session.
+    - name: identity_mode
+      data_type: string
+      description: known_registered (logged-in customer) or anonymous_unlinked.
     config:
       meta:
         staging:
@@ -572,8 +1894,25 @@ sources:
           custom_model: true
           model_description: 1:1 staging of p06_raw.sessions. Timestamps (started_at, ended_at) are Berlin wall-clock in raw; emitted as true
             UTC plus _local and _date columns.
+          extra_columns:
+            duration_seconds: 'Session length: ended_at - started_at (seconds).'
+            is_known_customer: True when the session is linked to a registered customer.
+            data_source: Always synthetic (GA4 sessions come from stg_ga4_events).
   - name: shipment_items
-    description: Raw shipment_items as loaded from the synthetic source extract.
+    description: Order items included in each shipment (parcel).
+    columns:
+    - name: shipment_item_id
+      data_type: string
+      description: Identifier of the shipment item.
+    - name: shipment_id
+      data_type: string
+      description: Identifier of the shipment.
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
     config:
       meta:
         staging:
@@ -584,7 +1923,29 @@ sources:
           non_negative: [quantity]
           model_description: 1:1 staging of p06_raw.shipment_items.
   - name: shipments
-    description: Raw shipments as loaded from the synthetic source extract.
+    description: Parcels shipped per order with carrier, promised and actual delivery dates.
+    columns:
+    - name: shipment_id
+      data_type: string
+      description: Identifier of the shipment.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: warehouse_id
+      data_type: string
+      description: Identifier of the warehouse.
+    - name: shipped_on
+      data_type: date
+      description: Date the shipment was shipped (Berlin).
+    - name: delivered_on
+      data_type: date
+      description: Date the shipment was delivered (Berlin).
+    - name: carrier
+      data_type: string
+      description: Parcel carrier.
+    - name: promised_delivery_on
+      data_type: date
+      description: Delivery date promised to the customer (Berlin).
     config:
       meta:
         staging:
@@ -596,7 +1957,20 @@ sources:
             carrier: [Elbe Express Logistik, Hanse Parcel Service]
           model_description: 1:1 staging of p06_raw.shipments.
   - name: source_systems
-    description: Raw source_systems as loaded from the synthetic source extract.
+    description: Source systems the synthetic extract imitates (WEB, CRM, SHOP, PAY, ...).
+    columns:
+    - name: string_field_0
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_1
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_2
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_3
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
     config:
       meta:
         staging:
@@ -608,7 +1982,26 @@ sources:
             string_field_3: origin
           model_description: 1:1 staging of p06_raw.source_systems with meaningful column names (raw columns were string_field_N).
   - name: supplier_funding
-    description: Raw supplier_funding as loaded from the synthetic source extract.
+    description: Supplier contribution to promotional discounts per order item.
+    columns:
+    - name: funding_id
+      data_type: string
+      description: Identifier of the funding.
+    - name: order_item_id
+      data_type: string
+      description: Identifier of the order item.
+    - name: return_item_id
+      data_type: string
+      description: Identifier of the return item.
+    - name: recognized_on
+      data_type: date
+      description: Date the funding was recognized (Berlin).
+    - name: amount_cents
+      data_type: int64
+      description: Amount, in integer EUR cents.
+    - name: event_type
+      data_type: string
+      description: Event type.
     config:
       meta:
         staging:
@@ -620,14 +2013,34 @@ sources:
             event_type: [Earned, Reversed]
           model_description: 1:1 staging of p06_raw.supplier_funding. Money in integer EUR cents.
   - name: suppliers
-    description: Raw suppliers as loaded from the synthetic source extract.
+    description: Product suppliers with lead time.
+    columns:
+    - name: supplier_id
+      data_type: string
+      description: Identifier of the supplier.
+    - name: supplier_name
+      data_type: string
+      description: Supplier name.
+    - name: lead_time_days
+      data_type: int64
+      description: Supplier replenishment lead time (days).
     config:
       meta:
         staging:
           primary_key: supplier_id
           model_description: 1:1 staging of p06_raw.suppliers.
   - name: warehouses
-    description: Raw warehouses as loaded from the synthetic source extract.
+    description: Warehouses that hold stock.
+    columns:
+    - name: string_field_0
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_1
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
+    - name: string_field_2
+      data_type: string
+      description: Unnamed raw column (loaded without a header); renamed in staging.
     config:
       meta:
         staging:
@@ -638,7 +2051,38 @@ sources:
             string_field_2: country
           model_description: 1:1 staging of p06_raw.warehouses with meaningful column names (raw columns were string_field_N).
   - name: web_events
-    description: Raw web_events as loaded from the synthetic source extract.
+    description: Web events per session (page views, cart, checkout, payment, confirmation).
+    columns:
+    - name: event_id
+      data_type: string
+      description: Identifier of the event.
+    - name: session_id
+      data_type: string
+      description: Identifier of the session.
+    - name: customer_id
+      data_type: string
+      description: Identifier of the customer.
+    - name: occurred_at
+      data_type: timestamp
+      description: When the event occurred (timestamp). Berlin wall-clock time stored as UTC; staging converts it.
+    - name: event_type
+      data_type: string
+      description: Event type.
+    - name: product_id
+      data_type: string
+      description: Identifier of the product.
+    - name: cart_id
+      data_type: string
+      description: Identifier of the cart.
+    - name: order_id
+      data_type: string
+      description: Identifier of the order.
+    - name: quantity
+      data_type: int64
+      description: Quantity (units).
+    - name: source
+      data_type: string
+      description: 'Capture side: browser or server.'
     config:
       meta:
         staging:

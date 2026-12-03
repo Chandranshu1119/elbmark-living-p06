@@ -1,3 +1,4 @@
+{{ config(materialized='table') }}  {#- hub read by 8 models: computed once, not inside every downstream view #}
 /*
   One row per order (all statuses) with booked values and ledger-based economics.
 

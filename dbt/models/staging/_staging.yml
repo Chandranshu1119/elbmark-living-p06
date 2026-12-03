@@ -5,1234 +5,1780 @@ models:
   description: 1:1 staging of p06_raw.b2b_accounts.
   columns:
   - name: account_id
-    description: Primary key of b2b_accounts (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the account. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: account_name
+    description: B2B account (company) name.
   - name: status
-    description: 'One of: Customer, Prospect.'
-    tests:
+    description: Customer (has ordered) or Prospect.
+    data_tests:
     - accepted_values:
         arguments:
           values: [Customer, Prospect]
+  - name: sector
+    description: Industry sector of the account.
+  - name: region
+    description: Sales region.
+  - name: created_on
+    description: Date the account was created (Berlin).
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_activities
   description: 1:1 staging of p06_raw.b2b_activities. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and
     _date columns.
   columns:
   - name: activity_id
-    description: Primary key of b2b_activities (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the activity. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: account_id
-    description: Foreign key to stg_b2b_accounts.account_id.
-    tests:
+    description: Identifier of the account. Foreign key to stg_b2b_accounts.account_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: contact_id
-    description: Foreign key to stg_b2b_contacts.contact_id.
-    tests:
+    description: Identifier of the contact. Foreign key to stg_b2b_contacts.contact_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_contacts')
           field: contact_id
   - name: opportunity_id
-    description: Foreign key to stg_b2b_opportunities.opportunity_id.
-    tests:
+    description: Identifier of the opportunity. Foreign key to stg_b2b_opportunities.opportunity_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_opportunities')
           field: opportunity_id
+  - name: activity_type
+    description: Kind of sales activity.
+  - name: occurred_at
+    description: 'When the B2B activity occurred: true UTC instant (raw value was Berlin wall-clock).'
+  - name: occurred_at_local
+    description: When the B2B activity occurred, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: occurred_date
+    description: Date the B2B activity occurred (Berlin).
+  - name: status
+    description: 'Activity state: Draft_only (prepared, not sent) or Blocked (suppressed contact).'
+  - name: execution_id
+    description: Identifier of the automation run that drafted the activity.
+  - name: consent_checked
+    description: Consent was checked before the activity (BOOL; 0/1 in raw).
+  - name: suppression_checked
+    description: Suppression list was checked before the activity (BOOL; 0/1 in raw).
+  - name: human_approval
+    description: Human approval state of the drafted activity (all pending in the demo).
+  - name: source
+    description: System that created the activity.
+  - name: payload_json
+    description: Event payload as JSON (JSON; invalid JSON becomes NULL).
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_commercial_events
   description: 1:1 staging of p06_raw.b2b_commercial_events. Money in integer EUR cents. Timestamps (occurred_at) are Berlin wall-clock in raw;
     emitted as true UTC plus _local and _date columns.
   columns:
   - name: event_id
-    description: Primary key of b2b_commercial_events (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the event. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: event_sequence
+    description: Order of the event within the B2B event stream.
+  - name: occurred_on
+    description: Date the event occurred (Berlin).
+  - name: occurred_at
+    description: 'When the B2B commercial event occurred: true UTC instant (raw value was Berlin wall-clock).'
+  - name: occurred_at_local
+    description: When the B2B commercial event occurred, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: occurred_date
+    description: Date the B2B commercial event occurred (Berlin).
+  - name: event_type
+    description: 'Business event: Quote_issued, Payment_capture, Dispatch, Delivery, Return_received, ...'
   - name: account_id
-    description: Foreign key to stg_b2b_accounts.account_id.
-    tests:
+    description: Identifier of the account. Foreign key to stg_b2b_accounts.account_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: opportunity_id
-    description: Foreign key to stg_b2b_opportunities.opportunity_id.
-    tests:
+    description: Identifier of the opportunity. Foreign key to stg_b2b_opportunities.opportunity_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_opportunities')
           field: opportunity_id
   - name: quote_id
-    description: Foreign key to stg_b2b_quotes.quote_id.
-    tests:
+    description: Identifier of the quote. Foreign key to stg_b2b_quotes.quote_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quotes')
           field: quote_id
   - name: order_id
-    description: Foreign key to stg_b2b_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_b2b_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_orders')
           field: order_id
   - name: order_line_id
-    description: Foreign key to stg_b2b_order_lines.order_line_id.
-    tests:
+    description: Identifier of the order line. Foreign key to stg_b2b_order_lines.order_line_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_order_lines')
           field: order_line_id
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: quantity
+    description: Quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: amount_cents
+    description: Amount of the event in integer EUR cents, positive (meaning depends on event_type; NULL for non-monetary events).
+  - name: source_id
+    description: Identifier of the B2B order or order line the event belongs to.
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_contacts
   description: 1:1 staging of p06_raw.b2b_contacts.
   columns:
   - name: contact_id
-    description: Primary key of b2b_contacts (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the contact. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: account_id
-    description: Foreign key to stg_b2b_accounts.account_id.
-    tests:
+    description: Identifier of the account. Foreign key to stg_b2b_accounts.account_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
   - name: contact_name
-    description: Personal data (synthetic here); restrict or mask in downstream use.
+    description: Contact full name (synthetic). Personal data. Personal data (synthetic here); restrict or mask downstream.
     config:
       meta:
         pii: true
   - name: email
-    description: Personal data (synthetic here); restrict or mask in downstream use.
+    description: Email address (synthetic). Personal data. Personal data (synthetic here); restrict or mask downstream.
     config:
       meta:
         pii: true
+  - name: role
+    description: Contact's role at the account.
+  - name: lawful_basis
+    description: GDPR lawful basis for processing the contact.
+  - name: consent
+    description: Contact has given marketing consent (BOOL; 0/1 in raw).
+  - name: suppressed
+    description: Contact is on the suppression list (must not be contacted) (BOOL; 0/1 in raw).
+  - name: verified
+    description: Contact details have been verified (BOOL; 0/1 in raw).
+  - name: confidence
+    description: Confidence that the contact details are correct (0-1).
+  - name: created_on
+    description: Date the contact was created (Berlin).
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_opportunities
   description: 1:1 staging of p06_raw.b2b_opportunities. Money in integer EUR cents.
   columns:
   - name: opportunity_id
-    description: Primary key of b2b_opportunities (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the opportunity. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: account_id
-    description: Foreign key to stg_b2b_accounts.account_id.
-    tests:
+    description: Identifier of the account. Foreign key to stg_b2b_accounts.account_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
+  - name: owner
+    description: Sales owner of the opportunity.
+  - name: source
+    description: Lead source of the opportunity.
   - name: stage
-    description: 'One of: Lost, Proposal, Prospect, Qualified, Won.'
-    tests:
+    description: 'Pipeline stage: Prospect, Qualified, Proposal, Won or Lost.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Lost, Proposal, Prospect, Qualified, Won]
+  - name: created_on
+    description: Date the opportunity was created (Berlin).
+  - name: qualified_on
+    description: Date the opportunity was qualified (Berlin).
+  - name: closed_on
+    description: Date the opportunity was closed (Berlin).
+  - name: expected_value_cents
+    description: Expected value of the opportunity, in integer EUR cents.
+  - name: win_probability
+    description: Probability of winning the opportunity (0-1).
+  - name: loss_reason
+    description: Why the opportunity was lost.
+  - name: stage_history_json
+    description: Stage changes of the opportunity over time, as JSON (JSON; invalid JSON becomes NULL).
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_order_lines
   description: 1:1 staging of p06_raw.b2b_order_lines. Money in integer EUR cents.
   columns:
   - name: order_line_id
-    description: Primary key of b2b_order_lines (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the order line. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_b2b_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_b2b_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_orders')
           field: order_id
   - name: quote_line_id
-    description: Foreign key to stg_b2b_quote_lines.quote_line_id.
-    tests:
+    description: Identifier of the quote line. Foreign key to stg_b2b_quote_lines.quote_line_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quote_lines')
           field: quote_line_id
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: quantity
+    description: Quantity (units).
+  - name: dispatched_quantity
+    description: Dispatched quantity (units).
+  - name: fulfilled_quantity
+    description: Fulfilled quantity (units).
+  - name: cancelled_quantity
+    description: Cancelled quantity (units).
+  - name: return_requested_quantity
+    description: Return requested quantity (units).
+  - name: returned_quantity
+    description: Returned quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: unit_price_cents
+    description: Price per unit in integer EUR cents.
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+  - name: net_amount_cents
+    description: Net amount after discounts, in integer EUR cents.
+  - name: unit_landed_cost_cents
+    description: Standard landed cost per unit in integer EUR cents.
+  - name: delivered_net_amount_cents
+    description: Net amount of delivered goods, in integer EUR cents.
+  - name: return_credit_cents
+    description: Credit issued for returned goods, in integer EUR cents.
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_orders
   description: 1:1 staging of p06_raw.b2b_orders. Money in integer EUR cents.
   columns:
   - name: order_id
-    description: Primary key of b2b_orders (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the order. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: quote_id
-    description: Foreign key to stg_b2b_quotes.quote_id.
-    tests:
+    description: Identifier of the quote. Foreign key to stg_b2b_quotes.quote_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quotes')
           field: quote_id
   - name: account_id
-    description: Foreign key to stg_b2b_accounts.account_id.
-    tests:
+    description: Identifier of the account. Foreign key to stg_b2b_accounts.account_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_accounts')
           field: account_id
-  - name: return_status
-    description: 'One of: Full_return_received, Partial_return_received, Requested.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [Full_return_received, Partial_return_received, Requested]
+  - name: ordered_on
+    description: Date the order was ordered (Berlin).
+  - name: captured_on
+    description: Date the order was captured (Berlin).
+  - name: shipped_on
+    description: Date the order was shipped (Berlin).
+  - name: delivered_on
+    description: Date the order was delivered (Berlin).
+  - name: cancelled_on
+    description: Date the order was cancelled (Berlin).
+  - name: returned_on
+    description: Date the order was returned (Berlin).
+  - name: refunded_on
+    description: Date the order was refunded (Berlin).
   - name: fulfillment_status
-    description: 'One of: Awaiting_dispatch, Awaiting_payment, Cancelled, Delivered, In_transit, Partially_delivered.'
-    tests:
+    description: 'Fulfillment state of the order. One of: Awaiting_dispatch, Awaiting_payment, Cancelled, Delivered, In_transit, Partially_delivered.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Awaiting_dispatch, Awaiting_payment, Cancelled, Delivered, In_transit, Partially_delivered]
   - name: payment_status
-    description: 'One of: Captured, Partially_refunded, Pending, Refunded.'
-    tests:
+    description: 'Payment state of the order. One of: Captured, Partially_refunded, Pending, Refunded.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Captured, Partially_refunded, Pending, Refunded]
+  - name: return_status
+    description: 'Return state of the order Raw text ''None'' becomes NULL. One of: Full_return_received, Partial_return_received, Requested.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [Full_return_received, Partial_return_received, Requested]
+  - name: shipping_cents
+    description: Shipping amount, in integer EUR cents.
+  - name: fulfillment_cents
+    description: Fulfillment cost (carrier, pick & pack, packaging), in integer EUR cents.
+  - name: payment_fee_cents
+    description: Payment processing fee, in integer EUR cents.
+  - name: return_processing_cents
+    description: Return processing cost, in integer EUR cents.
+  - name: shipping_credit_cents
+    description: Shipping credited back on return, in integer EUR cents.
+  - name: cash_refund_cents
+    description: Cash refunded for returns, in integer EUR cents.
+  - name: cancellation_refund_cents
+    description: Cash refunded because the order was cancelled, in integer EUR cents.
+  - name: reservation_expires_on
+    description: Date the stock reservation expires (Berlin).
+  - name: scenario_case
+    description: Demo scenario the order illustrates (Delivered, In_transit, Full_return_settled, ...).
+  - name: currency
+    description: Currency code (always EUR).
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_quote_lines
   description: 1:1 staging of p06_raw.b2b_quote_lines. Money in integer EUR cents.
   columns:
   - name: quote_line_id
-    description: Primary key of b2b_quote_lines (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the quote line. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: quote_id
-    description: Foreign key to stg_b2b_quotes.quote_id.
-    tests:
+    description: Identifier of the quote. Foreign key to stg_b2b_quotes.quote_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_quotes')
           field: quote_id
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: price_id
-    description: Foreign key to stg_price_history.price_id.
-    tests:
+    description: Identifier of the price. Foreign key to stg_price_history.price_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_price_history')
           field: price_id
   - name: cost_id
-    description: Foreign key to stg_cost_history.cost_id.
-    tests:
+    description: Identifier of the cost. Foreign key to stg_cost_history.cost_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_cost_history')
           field: cost_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: quantity
+    description: Quantity (units).
+  - name: unit_price_cents
+    description: Price per unit in integer EUR cents.
+  - name: discount_bps
+    description: Discount in basis points (100 bps = 1%).
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+  - name: net_amount_cents
+    description: Net amount after discounts, in integer EUR cents.
+  - name: unit_landed_cost_cents
+    description: Standard landed cost per unit in integer EUR cents.
+  - name: available_units_at_quote
+    description: Available units at quote.
+  - name: stock_eligible
+    description: Enough available stock to fulfil the quote line when quoted (BOOL; 0/1 in raw).
+  - name: available_units_at_acceptance
+    description: Available units at acceptance.
+  - name: acceptance_stock_eligible
+    description: Enough available stock to fulfil the quote line when the quote was accepted (BOOL; 0/1 in raw).
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_b2b_quotes
   description: 1:1 staging of p06_raw.b2b_quotes. Money in integer EUR cents. Timestamps (evaluated_at, accepted_at) are Berlin wall-clock in
     raw; emitted as true UTC plus _local and _date columns.
   columns:
   - name: quote_id
-    description: Primary key of b2b_quotes (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the quote. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: opportunity_id
-    description: Foreign key to stg_b2b_opportunities.opportunity_id.
-    tests:
+    description: Identifier of the opportunity. Foreign key to stg_b2b_opportunities.opportunity_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_b2b_opportunities')
           field: opportunity_id
-  - name: currency
-    description: 'One of: EUR.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [EUR]
+  - name: version
+    description: Quote version; a re-issued quote gets a new quote_id with a higher version.
+  - name: issued_on
+    description: Date the quote was issued (Berlin).
+  - name: expires_on
+    description: Date the quote expires (Berlin).
+  - name: accepted_on
+    description: Date the quote was accepted (Berlin).
   - name: status
-    description: 'One of: Accepted, Approved, Draft, Expired, Held_stock, Rejected, Superseded.'
-    tests:
+    description: 'Quote state: Draft, Approved, Held_stock, Accepted, Rejected or Expired.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Accepted, Approved, Draft, Expired, Held_stock, Rejected, Superseded]
+  - name: merchandise_list_cents
+    description: Merchandise value at list price before discounts, in integer EUR cents.
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+  - name: merchandise_net_cents
+    description: Merchandise value after discounts (booked at checkout), in integer EUR cents.
+  - name: shipping_cents
+    description: Shipping amount, in integer EUR cents.
+  - name: total_cents
+    description: Total (net merchandise + shipping), in integer EUR cents.
+  - name: expected_contribution_cents
+    description: Expected contribution at quote time, in integer EUR cents.
+  - name: expected_fulfillment_cents
+    description: Expected fulfillment cost at quote time, in integer EUR cents.
+  - name: expected_payment_fee_cents
+    description: Expected payment fee at quote time, in integer EUR cents.
+  - name: available_stock_asof
+    description: Date the available-stock figure on the quote refers to.
+  - name: evaluated_at
+    description: 'When the B2B quote was evaluated: true UTC instant (raw value was Berlin wall-clock).'
+  - name: evaluated_at_local
+    description: When the B2B quote was evaluated, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: evaluated_date
+    description: Date the B2B quote was evaluated (Berlin).
+  - name: accepted_at
+    description: 'When the B2B quote was accepted: true UTC instant (raw value was Berlin wall-clock).'
+  - name: accepted_at_local
+    description: When the B2B quote was accepted, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: accepted_date
+    description: Date the B2B quote was accepted (Berlin).
+  - name: approval
+    description: Internal approval state of the quote (demo_approved or pending).
+  - name: currency
+    description: Currency code (always EUR).
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [EUR]
+  - name: provenance
+    description: Data provenance tag (synthetic_demo).
 - name: stg_calendar_months
   description: 1:1 staging of p06_raw.calendar_months.
   columns:
   - name: month
-    description: Primary key of calendar_months (one row per value).
-    tests: [unique, not_null]
+    description: First day of the month. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: month_end
+    description: Last day of the month.
+  - name: days
+    description: Number of days in the month.
+  - name: period_role
+    description: historical_scenario for months with actuals, future_budget for budget-only months.
 - name: stg_campaign_daily_spend
   description: 1:1 staging of p06_raw.campaign_daily_spend. Money in integer EUR cents.
   columns:
   - name: spend_id
-    description: Primary key of campaign_daily_spend (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the spend. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: campaign_id
-    description: Foreign key to stg_campaigns.campaign_id.
-    tests:
+    description: Identifier of the campaign. Foreign key to stg_campaigns.campaign_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
+  - name: spend_on
+    description: Day the spend applies to (Berlin).
   - name: spend_cents
-    tests: [non_negative]
+    description: Marketing spend, in integer EUR cents.
+    data_tests: [non_negative]
   - name: impressions
-    tests: [non_negative]
+    description: Ad impressions (count).
+    data_tests: [non_negative]
   - name: clicks
-    tests: [non_negative]
+    description: Ad clicks (count).
+    data_tests: [non_negative]
+  - name: cost_scope
+    description: What the spend figure covers.
 - name: stg_campaigns
   description: 1:1 staging of p06_raw.campaigns. Money in integer EUR cents.
   columns:
   - name: campaign_id
-    description: Primary key of campaigns (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the campaign. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: channel_id
-    description: Foreign key to stg_channels.channel_id.
-    tests:
+    description: Identifier of the channel. Foreign key to stg_channels.channel_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_channels')
           field: channel_id
+  - name: campaign_name
+    description: Campaign name.
+  - name: starts_on
+    description: Date the campaign starts (Berlin).
+  - name: ends_on
+    description: Date the campaign ends (Berlin).
+  - name: budget_cents
+    description: Budget, in integer EUR cents.
+  - name: objective
+    description: Campaign objective.
+  - name: utm_campaign
+    description: UTM campaign tag that identifies the campaign in URLs.
 - name: stg_cart_items
   description: 1:1 staging of p06_raw.cart_items. Timestamps (added_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and _date
     columns.
   columns:
   - name: cart_item_id
-    description: Primary key of cart_items (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the cart item. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: cart_id
-    description: Foreign key to stg_carts.cart_id.
-    tests:
+    description: Identifier of the cart. Foreign key to stg_carts.cart_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_carts')
           field: cart_id
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: quantity
-    tests: [non_negative]
+    description: Quantity (units).
+    data_tests: [non_negative]
+  - name: added_at
+    description: 'When the cart item was added: true UTC instant (raw value was Berlin wall-clock).'
+  - name: added_at_local
+    description: When the cart item was added, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: added_date
+    description: Date the cart item was added (Berlin).
 - name: stg_carts
   description: 1:1 staging of p06_raw.carts. Timestamps (created_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and _date columns.
   columns:
   - name: cart_id
-    description: Primary key of carts (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the cart. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: session_id
-    description: Foreign key to stg_sessions.session_id.
-    tests:
+    description: Identifier of the session. Foreign key to stg_sessions.session_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
+  - name: created_at
+    description: 'When the cart was created: true UTC instant (raw value was Berlin wall-clock).'
+  - name: created_at_local
+    description: When the cart was created, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: created_date
+    description: Date the cart was created (Berlin).
 - name: stg_categories
   description: 1:1 staging of p06_raw.categories.
   columns:
   - name: category_id
-    description: Primary key of categories (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the category. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: category_name
+    description: Product category name.
+  - name: assumed_return_rate
+    description: 'Scenario assumption: share of items returned.'
 - name: stg_category_budget
   description: 1:1 staging of p06_raw.category_budget. Money in integer EUR cents.
   columns:
   - name: budget_row_id
-    description: Primary key of category_budget (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the budget row. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: planning_version_id
-    description: Foreign key to stg_planning_versions.planning_version_id.
-    tests:
+    description: Budget version whose horizon covers the month (one per year). Foreign key to stg_planning_versions.planning_version_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_planning_versions')
           field: planning_version_id
   - name: category_id
-    description: Foreign key to stg_categories.category_id.
-    tests:
+    description: Identifier of the category. Foreign key to stg_categories.category_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_categories')
           field: category_id
   - name: month
-    description: Foreign key to stg_calendar_months.month.
-    tests:
+    description: First day of the month. Foreign key to stg_calendar_months.month.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_calendar_months')
           field: month
+  - name: net_merchandise_revenue_cents
+    description: Net merchandise revenue, in integer EUR cents.
+  - name: contribution_before_marketing_cents
+    description: 'Contribution before marketing: gross profit minus variable costs, in integer EUR cents.'
+  - name: assumed_monthly_growth
+    description: 'Scenario assumption: monthly growth rate.'
+  - name: basis
+    description: Assumption behind the budget figure.
 - name: stg_channels
   description: 1:1 staging of p06_raw.channels.
   columns:
   - name: channel_id
-    description: Primary key of channels (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the channel. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: channel_name
+    description: Channel name.
+  - name: channel_class
+    description: 'Channel family: paid, crm, content, partner or direct.'
+  - name: assumed_conversion
+    description: 'Scenario assumption: session conversion rate of the channel.'
 - name: stg_commerce_ledger
   description: 1:1 staging of p06_raw.commerce_ledger. Money in integer EUR cents.
   columns:
   - name: ledger_id
-    description: Primary key of commerce_ledger (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the ledger. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: occurred_on
+    description: Date the ledger occurred (Berlin).
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: order_item_id
-    description: Foreign key to stg_order_items.order_item_id.
-    tests:
+    description: Identifier of the order item. Foreign key to stg_order_items.order_item_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
   - name: campaign_id
-    description: Foreign key to stg_campaigns.campaign_id.
-    tests:
+    description: Identifier of the campaign. Foreign key to stg_campaigns.campaign_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: component
-    description: 'One of: COGS_RECOVERY, FULFILLMENT, MARKETING, MERCH_REVENUE, PAYMENT_FEES, PRODUCT_COGS, RETURN_CREDIT_MERCH, RETURN_CREDIT_SHIPPING,
-      RETURN_PROCESSING, SHIPPING_REVENUE, SUPPLIER_FUNDING.'
-    tests:
+    description: 'P&L component: MERCH_REVENUE, PRODUCT_COGS, COGS_RECOVERY, FULFILLMENT, PAYMENT_FEES or MARKETING.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [COGS_RECOVERY, FULFILLMENT, MARKETING, MERCH_REVENUE, PAYMENT_FEES, PRODUCT_COGS, RETURN_CREDIT_MERCH, RETURN_CREDIT_SHIPPING,
             RETURN_PROCESSING, SHIPPING_REVENUE, SUPPLIER_FUNDING]
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
   - name: source_type
-    description: 'One of: campaign_spend, delivery, fulfillment, order_delivery, payment, return, return_credit, return_item, supplier_funding.'
-    tests:
+    description: 'Kind of business document behind the entry (delivery, return, payment, ...). One of: campaign_spend, delivery, fulfillment,
+      order_delivery, payment, return, return_credit, return_item, supplier_funding.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [campaign_spend, delivery, fulfillment, order_delivery, payment, return, return_credit, return_item, supplier_funding]
+  - name: source_id
+    description: Identifier of the business document behind the entry (shipment, credit note, payment, ...).
 - name: stg_company
   description: 1:1 staging of p06_raw.company.
   columns:
   - name: company_id
-    description: Primary key of company (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the company. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: company_name
+    description: Company (retailer) name.
+  - name: business_model
+    description: Company business model.
+  - name: currency
+    description: Currency code (always EUR).
+  - name: start_on
+    description: Date the company starts (Berlin).
+  - name: cutoff_on
+    description: 'Data cutoff: last day with observed B2C activity.'
+  - name: origin
+    description: Data origin of the dataset (wholly synthetic).
 - name: stg_cost_history
   description: 1:1 staging of p06_raw.cost_history. Money in integer EUR cents.
   columns:
   - name: cost_id
-    description: Primary key of cost_history (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the cost. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
+  - name: valid_from
+    description: First day the value applies (inclusive).
+  - name: valid_to
+    description: Last day the value applies (inclusive); NULL while current.
+  - name: unit_landed_cost_cents
+    description: Standard landed cost per unit in integer EUR cents.
+  - name: basis
+    description: Costing basis (standard landed cost, not FIFO).
 - name: stg_customer_consent_events
   description: 1:1 staging of p06_raw.customer_consent_events.
   columns:
   - name: consent_event_id
-    description: Primary key of customer_consent_events (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the consent event. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
+  - name: occurred_on
+    description: Date the event occurred (Berlin).
+  - name: email_opt_in
+    description: Customer is opted in to marketing email (BOOL; 0/1 in raw).
+  - name: reason
+    description: Reason.
 - name: stg_customers
   description: 1:1 staging of p06_raw.customers.
   columns:
   - name: customer_id
-    description: Primary key of customers (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the customer. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: customer_name
+    description: Customer full name (synthetic). Personal data. Personal data (synthetic here); restrict or mask downstream.
+    config:
+      meta:
+        pii: true
+  - name: country
+    description: 'Country (ISO code). One of: AT, DE.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [AT, DE]
+  - name: first_seen_on
+    description: Date the customer was first seen (registration).
   - name: preferred_category_id
-    description: Foreign key to stg_categories.category_id.
-    tests:
+    description: Category the customer prefers (foreign key to categories). Foreign key to stg_categories.category_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_categories')
           field: category_id
   - name: initial_channel_id
-    description: Foreign key to stg_channels.channel_id.
-    tests:
+    description: Marketing channel that acquired the customer (foreign key to channels). Foreign key to stg_channels.channel_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_channels')
           field: channel_id
-  - name: country
-    description: 'One of: AT, DE.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [AT, DE]
-  - name: customer_name
-    description: Personal data (synthetic here); restrict or mask in downstream use.
-    config:
-      meta:
-        pii: true
 - name: stg_email_events
   description: 1:1 staging of p06_raw.email_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and
     _date columns.
   columns:
   - name: email_event_id
-    description: Primary key of email_events (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the email event. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: message_id
-    description: Foreign key to stg_email_messages.message_id.
-    tests:
+    description: Identifier of the message. Foreign key to stg_email_messages.message_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_email_messages')
           field: message_id
+  - name: occurred_at
+    description: 'When the email event occurred: true UTC instant (raw value was Berlin wall-clock).'
+  - name: occurred_at_local
+    description: When the email event occurred, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: occurred_date
+    description: Date the email event occurred (Berlin).
+  - name: event_type
+    description: 'Event type. One of: Clicked, Delivered, Opened.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [Clicked, Delivered, Opened]
   - name: session_id
-    description: Foreign key to stg_sessions.session_id.
-    tests:
+    description: Identifier of the session. Foreign key to stg_sessions.session_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
-  - name: event_type
-    description: 'One of: Clicked, Delivered, Opened.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [Clicked, Delivered, Opened]
 - name: stg_email_messages
   description: 1:1 staging of p06_raw.email_messages.
   columns:
   - name: message_id
-    description: Primary key of email_messages (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the message. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: campaign_id
-    description: Foreign key to stg_campaigns.campaign_id.
-    tests:
+    description: Identifier of the campaign. Foreign key to stg_campaigns.campaign_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: assignment_id
-    description: Foreign key to stg_experiment_assignments.assignment_id.
-    tests:
+    description: Identifier of the assignment. Foreign key to stg_experiment_assignments.assignment_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_experiment_assignments')
           field: assignment_id
+  - name: sent_on
+    description: Date the message was sent (Berlin).
+  - name: delivery_status
+    description: 'Parcel delivery state. One of: Bounced, Delivered.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [Bounced, Delivered]
   - name: promotion_id
-    description: Foreign key to stg_promotions.promotion_id.
-    tests:
+    description: Identifier of the promotion. Foreign key to stg_promotions.promotion_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_promotions')
           field: promotion_id
-  - name: delivery_status
-    description: 'One of: Bounced, Delivered.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [Bounced, Delivered]
+  - name: message_purpose
+    description: 'Why the email was sent: Newsletter, Triggered_visit or Experiment_offer.'
 - name: stg_experiment_assignments
   description: 1:1 staging of p06_raw.experiment_assignments.
   columns:
   - name: assignment_id
-    description: Primary key of experiment_assignments (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the assignment. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: experiment_id
-    description: Foreign key to stg_experiments.experiment_id.
-    tests:
+    description: Identifier of the experiment. Foreign key to stg_experiments.experiment_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_experiments')
           field: experiment_id
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
+  - name: assigned_on
+    description: Date the assignment was assigned (Berlin).
   - name: variant
-    description: 'One of: EmailOffer, Holdout.'
-    tests:
+    description: 'Experiment arm the customer was assigned to. One of: EmailOffer, Holdout.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [EmailOffer, Holdout]
+  - name: allocation_probability
+    description: Probability of assignment to the variant (0-1).
 - name: stg_experiments
   description: 1:1 staging of p06_raw.experiments.
   columns:
   - name: experiment_id
-    description: Primary key of experiments (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the experiment. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: experiment_name
+    description: Experiment name.
+  - name: assigned_on
+    description: Date the experiment was assigned (Berlin).
+  - name: horizon_end
+    description: Last month the budget version covers.
+  - name: eligibility_rule
+    description: Who was eligible.
+  - name: primary_outcome
+    description: Primary outcome metric of the experiment.
 - name: stg_fulfillment_costs
   description: 1:1 staging of p06_raw.fulfillment_costs. Money in integer EUR cents.
   columns:
   - name: fulfillment_cost_id
-    description: Primary key of fulfillment_costs (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the fulfillment cost. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: shipment_id
-    description: Foreign key to stg_shipments.shipment_id.
-    tests:
+    description: Identifier of the shipment. Foreign key to stg_shipments.shipment_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_shipments')
           field: shipment_id
+  - name: incurred_on
+    description: Date the cost was incurred (Berlin).
+  - name: carrier_cents
+    description: Carrier (shipping) cost, in integer EUR cents.
+  - name: pick_pack_cents
+    description: Pick & pack cost, in integer EUR cents.
+  - name: packaging_cents
+    description: Packaging cost, in integer EUR cents.
   - name: total_cents
-    tests: [non_negative]
+    description: Total (net merchandise + shipping), in integer EUR cents.
+    data_tests: [non_negative]
 - name: stg_inventory_daily
   description: 1:1 staging of p06_raw.inventory_daily.
   columns:
   - name: inventory_day_id
-    description: Primary key of inventory_daily (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the inventory day. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: day
+    description: Calendar day.
   - name: opening_units
-    tests: [non_negative]
+    description: Opening units (units).
+    data_tests: [non_negative]
+  - name: receipt_units
+    description: Receipt units (units).
+  - name: shipped_units
+    description: Shipped units (units).
+  - name: restocked_units
+    description: Restocked units (units).
   - name: closing_units
-    tests: [non_negative]
+    description: Closing units (units).
+    data_tests: [non_negative]
 - name: stg_inventory_movements
   description: 1:1 staging of p06_raw.inventory_movements.
   columns:
   - name: movement_id
-    description: Primary key of inventory_movements (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the movement. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: occurred_on
+    description: Date the movement occurred (Berlin).
   - name: movement_type
-    description: 'One of: Receipt, Return_restock, Shipment.'
-    tests:
+    description: Receipt, Shipment or Return_restock.
+    data_tests:
     - accepted_values:
         arguments:
           values: [Receipt, Return_restock, Shipment]
+  - name: quantity_delta
+    description: 'Signed stock change: positive in, negative out (units).'
+  - name: source_type
+    description: 'Document behind the movement: inventory_receipt, shipment_item or return_item.'
+  - name: source_id
+    description: Identifier of the receipt, shipment item or return item behind the movement.
 - name: stg_inventory_receipts
   description: 1:1 staging of p06_raw.inventory_receipts. Money in integer EUR cents.
   columns:
   - name: receipt_id
-    description: Primary key of inventory_receipts (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the receipt. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: ordered_on
+    description: Date the receipt was ordered (Berlin).
+  - name: received_on
+    description: Date the receipt was received (Berlin).
+  - name: quantity
+    description: Quantity (units).
+  - name: unit_cost_cents
+    description: Cost per unit in integer EUR cents.
   - name: receipt_type
-    description: 'One of: Initial_stock, Scheduled_replenishment.'
-    tests:
+    description: Initial_stock or Scheduled_replenishment.
+    data_tests:
     - accepted_values:
         arguments:
           values: [Initial_stock, Scheduled_replenishment]
+  - name: lead_time_days
+    description: Supplier replenishment lead time (days).
 - name: stg_marketing_attribution
   description: 1:1 staging of p06_raw.marketing_attribution. Money in integer EUR cents.
   columns:
   - name: attribution_id
-    description: Primary key of marketing_attribution (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the attribution. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: session_id
-    description: Foreign key to stg_sessions.session_id.
-    tests:
+    description: Identifier of the session. Foreign key to stg_sessions.session_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: campaign_id
-    description: Foreign key to stg_campaigns.campaign_id.
-    tests:
+    description: Identifier of the campaign. Foreign key to stg_campaigns.campaign_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: model
-    description: 'One of: First_touch, Last_touch, Linear.'
-    tests:
+    description: 'Attribution model: First_touch, Last_touch or Linear.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [First_touch, Last_touch, Linear]
+  - name: weight
+    description: Share of the order credited to this touch under the model (weights per order and model sum to 1).
+  - name: attributed_merchandise_cents
+    description: Booked net merchandise credited to the campaign touch, in integer EUR cents.
 - name: stg_marketing_cost_allocations
   description: 1:1 staging of p06_raw.marketing_cost_allocations. Money in integer EUR cents.
   columns:
   - name: allocation_id
-    description: Primary key of marketing_cost_allocations (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the allocation. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: campaign_id
-    description: Foreign key to stg_campaigns.campaign_id.
-    tests:
+    description: Identifier of the campaign. Foreign key to stg_campaigns.campaign_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_campaigns')
           field: campaign_id
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: month
-    description: Foreign key to stg_calendar_months.month.
-    tests:
+    description: First day of the month. Foreign key to stg_calendar_months.month.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_calendar_months')
           field: month
+  - name: cost_cents
+    description: Cost, in integer EUR cents.
+  - name: allocation_class
+    description: 'First_paid_checkout or Repeat_paid_checkout: whether the allocated checkout was the customer''s first paid one.'
+  - name: method
+    description: How campaign cost was allocated to orders.
 - name: stg_order_cost_allocations
   description: 1:1 staging of p06_raw.order_cost_allocations. Money in integer EUR cents.
   columns:
   - name: cost_allocation_id
-    description: Primary key of order_cost_allocations (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the cost allocation. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: ledger_id
-    description: Foreign key to stg_commerce_ledger.ledger_id.
-    tests:
+    description: Identifier of the ledger. Foreign key to stg_commerce_ledger.ledger_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_commerce_ledger')
           field: ledger_id
   - name: order_item_id
-    description: Foreign key to stg_order_items.order_item_id.
-    tests:
+    description: Identifier of the order item. Foreign key to stg_order_items.order_item_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
+  - name: method
+    description: How order-level cost was split across order items.
 - name: stg_order_items
   description: 1:1 staging of p06_raw.order_items. Money in integer EUR cents.
   columns:
   - name: order_item_id
-    description: Primary key of order_items (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the order item. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: price_id
-    description: Foreign key to stg_price_history.price_id.
-    tests:
+    description: Identifier of the price. Foreign key to stg_price_history.price_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_price_history')
           field: price_id
   - name: cost_id
-    description: Foreign key to stg_cost_history.cost_id.
-    tests:
+    description: Identifier of the cost. Foreign key to stg_cost_history.cost_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_cost_history')
           field: cost_id
+  - name: quantity
+    description: Quantity (units).
+    data_tests: [non_negative]
+  - name: unit_price_cents
+    description: Price per unit in integer EUR cents.
+    data_tests: [non_negative]
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+    data_tests: [non_negative]
+  - name: net_amount_cents
+    description: Net amount after discounts, in integer EUR cents.
+    data_tests: [non_negative]
+  - name: unit_landed_cost_cents
+    description: Standard landed cost per unit in integer EUR cents.
+    data_tests: [non_negative]
   - name: promotion_id
-    description: Foreign key to stg_promotions.promotion_id.
-    tests:
+    description: Identifier of the promotion. Foreign key to stg_promotions.promotion_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_promotions')
           field: promotion_id
-  - name: quantity
-    tests: [non_negative]
-  - name: unit_price_cents
-    tests: [non_negative]
-  - name: net_amount_cents
-    tests: [non_negative]
-  - name: unit_landed_cost_cents
-    tests: [non_negative]
-  - name: discount_cents
-    tests: [non_negative]
 - name: stg_order_status_events
   description: 1:1 staging of p06_raw.order_status_events.
   columns:
   - name: status_event_id
-    description: Primary key of order_status_events (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the status event. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
+  - name: occurred_on
+    description: Date the event occurred (Berlin).
   - name: status
-    description: 'One of: Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Placed, Return_requested, Returned.'
-    tests:
+    description: 'Order status entered by this event. One of: Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Placed,
+      Return_requested, Returned.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Placed, Return_requested, Returned]
+  - name: reason
+    description: Why the order entered this status.
 - name: stg_orders
   description: 1:1 staging of p06_raw.orders. Money in integer EUR cents. Timestamps (placed_at) are Berlin wall-clock in raw; emitted as true
     UTC plus _local and _date columns.
   columns:
   - name: order_id
-    description: Primary key of orders (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the order. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
   - name: session_id
-    description: Foreign key to stg_sessions.session_id.
-    tests:
+    description: Identifier of the session. Foreign key to stg_sessions.session_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: cart_id
-    description: Foreign key to stg_carts.cart_id.
-    tests:
+    description: Identifier of the cart. Foreign key to stg_carts.cart_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_carts')
           field: cart_id
+  - name: placed_at
+    description: 'When the order was placed: true UTC instant (raw value was Berlin wall-clock).'
+  - name: placed_at_local
+    description: When the order was placed, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: placed_date
+    description: Date the order was placed (Berlin).
   - name: status
-    description: 'One of: Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Return_requested, Returned.'
-    tests:
+    description: 'Current order status: Pending_payment, Paid, In_transit, Delivered, Partially_returned or Cancelled.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Cancelled, Delivered, In_transit, Paid, Partially_returned, Pending_payment, Return_requested, Returned]
+  - name: cancelled_on
+    description: Date the order was cancelled (Berlin).
+  - name: merchandise_list_cents
+    description: Merchandise value at list price before discounts, in integer EUR cents.
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+    data_tests: [non_negative]
+  - name: merchandise_net_cents
+    description: Merchandise value after discounts (booked at checkout), in integer EUR cents.
+    data_tests: [non_negative]
+  - name: shipping_charge_cents
+    description: Shipping charged to the customer, in integer EUR cents.
+    data_tests: [non_negative]
+  - name: total_cents
+    description: Total (net merchandise + shipping), in integer EUR cents.
+    data_tests: [non_negative]
   - name: currency
-    description: 'One of: EUR.'
-    tests:
+    description: Currency code (always EUR).
+    data_tests:
     - accepted_values:
         arguments:
           values: [EUR]
-  - name: total_cents
-    tests: [non_negative]
-  - name: merchandise_net_cents
-    tests: [non_negative]
-  - name: shipping_charge_cents
-    tests: [non_negative]
-  - name: discount_cents
-    tests: [non_negative]
 - name: stg_payment_attempts
   description: 1:1 staging of p06_raw.payment_attempts. Money in integer EUR cents.
   columns:
   - name: attempt_id
-    description: Primary key of payment_attempts (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the attempt. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
+  - name: attempted_on
+    description: Date the attempt was attempted (Berlin).
+  - name: attempt_number
+    description: Sequence of the payment attempt within the order (1 = first).
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
   - name: outcome
-    description: 'One of: Failed, Successful.'
-    tests:
+    description: Successful or Failed.
+    data_tests:
     - accepted_values:
         arguments:
           values: [Failed, Successful]
+  - name: failure_reason
+    description: Why the payment attempt failed; NULL when successful.
 - name: stg_payments
   description: 1:1 staging of p06_raw.payments. Money in integer EUR cents.
   columns:
   - name: payment_id
-    description: Primary key of payments (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the payment. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: attempt_id
-    description: Foreign key to stg_payment_attempts.attempt_id.
-    tests:
+    description: Identifier of the attempt. Foreign key to stg_payment_attempts.attempt_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_payment_attempts')
           field: attempt_id
+  - name: captured_on
+    description: Date the payment was captured (Berlin).
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
+    data_tests: [non_negative]
+  - name: processing_fee_cents
+    description: Payment provider processing fee, in integer EUR cents.
+    data_tests: [non_negative]
   - name: method
-    description: 'One of: Bank debit, Card, Wallet.'
-    tests:
+    description: 'Payment method: Card, Wallet or Bank debit.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Bank debit, Card, Wallet]
-  - name: amount_cents
-    tests: [non_negative]
-  - name: processing_fee_cents
-    tests: [non_negative]
 - name: stg_planning_versions
   description: 1:1 staging of p06_raw.planning_versions.
   columns:
   - name: planning_version_id
-    description: Primary key of planning_versions (one row per value).
-    tests: [unique, not_null]
+    description: Budget version whose horizon covers the month (one per year). Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: issued_on
+    description: Date the version was issued (Berlin).
+  - name: data_cutoff
+    description: Last actuals date available when the budget version was made.
+  - name: horizon_start
+    description: First month the budget version covers.
+  - name: horizon_end
+    description: Last month the budget version covers.
+  - name: method
+    description: How the budget version was derived.
 - name: stg_price_history
   description: 1:1 staging of p06_raw.price_history. Money in integer EUR cents.
   columns:
   - name: price_id
-    description: Primary key of price_history (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the price. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
+  - name: valid_from
+    description: First day the value applies (inclusive).
+  - name: valid_to
+    description: Last day the value applies (inclusive); NULL while current.
+  - name: unit_price_cents
+    description: Price per unit in integer EUR cents.
+  - name: reason
+    description: Why the price changed.
 - name: stg_products
   description: 1:1 staging of p06_raw.products. Money in integer EUR cents.
   columns:
   - name: product_id
-    description: Primary key of products (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the product. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: sku
+    description: Stock-keeping unit code.
+  - name: product_name
+    description: Product name.
   - name: category_id
-    description: Foreign key to stg_categories.category_id.
-    tests:
+    description: Identifier of the category. Foreign key to stg_categories.category_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_categories')
           field: category_id
   - name: supplier_id
-    description: Foreign key to stg_suppliers.supplier_id.
-    tests:
+    description: Identifier of the supplier. Foreign key to stg_suppliers.supplier_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_suppliers')
           field: supplier_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: brand
+    description: Product brand.
+  - name: launched_on
+    description: Date the product was launched (Berlin).
   - name: base_price_cents
-    tests: [non_negative]
+    description: List price at launch in integer EUR cents.
+    data_tests: [non_negative]
   - name: base_landed_cost_cents
-    tests: [non_negative]
+    description: Standard landed cost at launch in integer EUR cents.
+    data_tests: [non_negative]
 - name: stg_promotions
   description: 1:1 staging of p06_raw.promotions.
   columns:
   - name: promotion_id
-    description: Primary key of promotions (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the promotion. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: promotion_name
+    description: Promotion name.
+  - name: starts_on
+    description: Date the promotion starts (Berlin).
+  - name: ends_on
+    description: Date the promotion ends (Berlin).
+  - name: discount_bps
+    description: Discount in basis points (100 bps = 1%).
+  - name: supplier_funding_bps
+    description: Supplier funding in basis points (100 bps = 1%).
+  - name: eligibility_rule
+    description: Who was eligible.
 - name: stg_refund_items
   description: 1:1 staging of p06_raw.refund_items. Money in integer EUR cents.
   columns:
   - name: refund_item_id
-    description: Primary key of refund_items (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the refund item. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: refund_id
-    description: Foreign key to stg_refunds.refund_id.
-    tests:
+    description: Identifier of the refund. Foreign key to stg_refunds.refund_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_refunds')
           field: refund_id
   - name: order_item_id
-    description: Foreign key to stg_order_items.order_item_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_order_items')
-          field: order_item_id
-- name: stg_refunds
-  description: 1:1 staging of p06_raw.refunds. Money in integer EUR cents.
-  columns:
-  - name: refund_id
-    description: Primary key of refunds (one row per value).
-    tests: [unique, not_null]
-  - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_orders')
-          field: order_id
-  - name: return_id
-    description: Foreign key to stg_returns.return_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_returns')
-          field: return_id
-  - name: credit_id
-    description: Foreign key to stg_return_credits.credit_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_return_credits')
-          field: credit_id
-  - name: refund_type
-    description: 'One of: Cancellation, Return.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [Cancellation, Return]
-  - name: total_cents
-    tests: [non_negative]
-- name: stg_return_credits
-  description: 1:1 staging of p06_raw.return_credits. Money in integer EUR cents.
-  columns:
-  - name: credit_id
-    description: Primary key of return_credits (one row per value).
-    tests: [unique, not_null]
-  - name: return_id
-    description: Foreign key to stg_returns.return_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_returns')
-          field: return_id
-- name: stg_return_items
-  description: 1:1 staging of p06_raw.return_items. Money in integer EUR cents.
-  columns:
-  - name: return_item_id
-    description: Primary key of return_items (one row per value).
-    tests: [unique, not_null]
-  - name: return_id
-    description: Foreign key to stg_returns.return_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_returns')
-          field: return_id
-  - name: order_item_id
-    description: Foreign key to stg_order_items.order_item_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_order_items')
-          field: order_item_id
-  - name: condition
-    description: 'One of: Nonrecoverable, Resellable.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [Nonrecoverable, Resellable]
-- name: stg_returns
-  description: 1:1 staging of p06_raw.returns. Money in integer EUR cents.
-  columns:
-  - name: return_id
-    description: Primary key of returns (one row per value).
-    tests: [unique, not_null]
-  - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_orders')
-          field: order_id
-  - name: status
-    description: 'One of: Received, Refunded, Requested.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [Received, Refunded, Requested]
-- name: stg_scenario_rules
-  description: 1:1 staging of p06_raw.scenario_rules with meaningful column names (raw columns were string_field_N).
-  columns:
-  - name: rule_id
-    description: Primary key of scenario_rules (one row per value).
-    tests: [unique, not_null]
-- name: stg_sessions
-  description: 1:1 staging of p06_raw.sessions. Timestamps (started_at, ended_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
-    and _date columns.
-  columns:
-  - name: session_id
-    description: Primary key of sessions (one row per value).
-    tests: [unique, not_null]
-  - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_customers')
-          field: customer_id
-  - name: campaign_id
-    description: Foreign key to stg_campaigns.campaign_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_campaigns')
-          field: campaign_id
-  - name: identity_mode
-    description: 'One of: anonymous_unlinked, known_registered.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [anonymous_unlinked, known_registered]
-  - name: device
-    description: 'One of: desktop, mobile, tablet.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [desktop, mobile, tablet]
-  - name: duration_seconds
-    tests: [non_negative]
-- name: stg_shipment_items
-  description: 1:1 staging of p06_raw.shipment_items.
-  columns:
-  - name: shipment_item_id
-    description: Primary key of shipment_items (one row per value).
-    tests: [unique, not_null]
-  - name: shipment_id
-    description: Foreign key to stg_shipments.shipment_id.
-    tests:
-    - relationships:
-        arguments:
-          to: ref('stg_shipments')
-          field: shipment_id
-  - name: order_item_id
-    description: Foreign key to stg_order_items.order_item_id.
-    tests:
+    description: Identifier of the order item. Foreign key to stg_order_items.order_item_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
   - name: quantity
-    tests: [non_negative]
+    description: Quantity (units).
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
+- name: stg_refunds
+  description: 1:1 staging of p06_raw.refunds. Money in integer EUR cents.
+  columns:
+  - name: refund_id
+    description: Identifier of the refund. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: order_id
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+  - name: return_id
+    description: Identifier of the return. Foreign key to stg_returns.return_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_returns')
+          field: return_id
+  - name: credit_id
+    description: Identifier of the credit. Foreign key to stg_return_credits.credit_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_return_credits')
+          field: credit_id
+  - name: refunded_on
+    description: Date the refund was refunded (Berlin).
+  - name: refund_type
+    description: Cancellation or Return.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [Cancellation, Return]
+  - name: merchandise_cents
+    description: Merchandise value, in integer EUR cents.
+  - name: shipping_cents
+    description: Shipping amount, in integer EUR cents.
+  - name: total_cents
+    description: Total (net merchandise + shipping), in integer EUR cents.
+    data_tests: [non_negative]
+  - name: reason
+    description: Why the refund was issued (cancellation before fulfillment or approved return).
+- name: stg_return_credits
+  description: 1:1 staging of p06_raw.return_credits. Money in integer EUR cents.
+  columns:
+  - name: credit_id
+    description: Identifier of the credit. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: return_id
+    description: Identifier of the return. Foreign key to stg_returns.return_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_returns')
+          field: return_id
+  - name: issued_on
+    description: Date the credit was issued (Berlin).
+  - name: merchandise_cents
+    description: Merchandise value, in integer EUR cents.
+  - name: shipping_cents
+    description: Shipping amount, in integer EUR cents.
+  - name: total_cents
+    description: Total (net merchandise + shipping), in integer EUR cents.
+- name: stg_return_items
+  description: 1:1 staging of p06_raw.return_items. Money in integer EUR cents.
+  columns:
+  - name: return_item_id
+    description: Identifier of the return item. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: return_id
+    description: Identifier of the return. Foreign key to stg_returns.return_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_returns')
+          field: return_id
+  - name: order_item_id
+    description: Identifier of the order item. Foreign key to stg_order_items.order_item_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_order_items')
+          field: order_item_id
+  - name: requested_quantity
+    description: Requested quantity (units).
+  - name: received_quantity
+    description: Received quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: condition
+    description: 'Condition of the returned item on receipt. One of: Nonrecoverable, Resellable.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [Nonrecoverable, Resellable]
+  - name: refund_due_cents
+    description: Refund owed to the customer, in integer EUR cents.
+  - name: recoverable_cost_cents
+    description: Product cost recoverable because the returned item can be resold, in integer EUR cents.
+- name: stg_returns
+  description: 1:1 staging of p06_raw.returns. Money in integer EUR cents.
+  columns:
+  - name: return_id
+    description: Identifier of the return. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: order_id
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+  - name: requested_on
+    description: Date the return was requested (Berlin).
+  - name: received_on
+    description: Date the return was received (Berlin).
+  - name: status
+    description: 'Return status: Requested, Received or Refunded.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [Received, Refunded, Requested]
+  - name: reason
+    description: Customer-stated return reason.
+  - name: processing_cost_cents
+    description: Cost of processing the return, in integer EUR cents.
+- name: stg_scenario_rules
+  description: 1:1 staging of p06_raw.scenario_rules with meaningful column names (raw columns were string_field_N).
+  columns:
+  - name: rule_id
+    description: Identifier of the rule. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: domain
+    description: Business domain the rule applies to.
+  - name: rule_text
+    description: The rule or assumption in plain language.
+  - name: basis
+    description: Why the rule holds (its basis).
+  - name: rule_type
+    description: Kind of rule (e.g. scenario_assumption).
+- name: stg_sessions
+  description: 1:1 staging of p06_raw.sessions. Timestamps (started_at, ended_at) are Berlin wall-clock in raw; emitted as true UTC plus _local
+    and _date columns.
+  columns:
+  - name: session_id
+    description: Identifier of the session. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: customer_id
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_customers')
+          field: customer_id
+  - name: anonymous_visitor_id
+    description: Cookie-level visitor identifier for sessions without a logged-in customer.
+  - name: campaign_id
+    description: Identifier of the campaign. Foreign key to stg_campaigns.campaign_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_campaigns')
+          field: campaign_id
+  - name: started_at
+    description: 'When the session started: true UTC instant (raw value was Berlin wall-clock).'
+  - name: started_at_local
+    description: When the session started, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: started_date
+    description: Date the session started (Berlin).
+  - name: ended_at
+    description: 'When the session ended: true UTC instant (raw value was Berlin wall-clock).'
+  - name: ended_at_local
+    description: When the session ended, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: ended_date
+    description: Date the session ended (Berlin).
+  - name: device
+    description: 'Device type: desktop, mobile or tablet.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [desktop, mobile, tablet]
+  - name: landing_page
+    description: First page of the session.
+  - name: identity_mode
+    description: known_registered (logged-in customer) or anonymous_unlinked.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [anonymous_unlinked, known_registered]
+  - name: duration_seconds
+    description: 'Session length: ended_at - started_at (seconds).'
+    data_tests: [non_negative]
+  - name: is_known_customer
+    description: True when the session is linked to a registered customer.
+  - name: data_source
+    description: Always synthetic (GA4 sessions come from stg_ga4_events).
+- name: stg_shipment_items
+  description: 1:1 staging of p06_raw.shipment_items.
+  columns:
+  - name: shipment_item_id
+    description: Identifier of the shipment item. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: shipment_id
+    description: Identifier of the shipment. Foreign key to stg_shipments.shipment_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_shipments')
+          field: shipment_id
+  - name: order_item_id
+    description: Identifier of the order item. Foreign key to stg_order_items.order_item_id.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_order_items')
+          field: order_item_id
+  - name: quantity
+    description: Quantity (units).
+    data_tests: [non_negative]
 - name: stg_shipments
   description: 1:1 staging of p06_raw.shipments.
   columns:
   - name: shipment_id
-    description: Primary key of shipments (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the shipment. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
   - name: warehouse_id
-    description: Foreign key to stg_warehouses.warehouse_id.
-    tests:
+    description: Identifier of the warehouse. Foreign key to stg_warehouses.warehouse_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_warehouses')
           field: warehouse_id
+  - name: shipped_on
+    description: Date the shipment was shipped (Berlin).
+  - name: delivered_on
+    description: Date the shipment was delivered (Berlin).
   - name: carrier
-    description: 'One of: Elbe Express Logistik, Hanse Parcel Service.'
-    tests:
+    description: 'Parcel carrier. One of: Elbe Express Logistik, Hanse Parcel Service.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Elbe Express Logistik, Hanse Parcel Service]
+  - name: promised_delivery_on
+    description: Delivery date promised to the customer (Berlin).
 - name: stg_source_systems
   description: 1:1 staging of p06_raw.source_systems with meaningful column names (raw columns were string_field_N).
   columns:
   - name: source_system_id
-    description: Primary key of source_systems (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the source system. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: source_system_name
+    description: Source system name.
+  - name: scope_description
+    description: Which entities the source system exports.
+  - name: origin
+    description: Data origin (synthetic).
 - name: stg_supplier_funding
   description: 1:1 staging of p06_raw.supplier_funding. Money in integer EUR cents.
   columns:
   - name: funding_id
-    description: Primary key of supplier_funding (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the funding. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: order_item_id
-    description: Foreign key to stg_order_items.order_item_id.
-    tests:
+    description: Identifier of the order item. Foreign key to stg_order_items.order_item_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_order_items')
           field: order_item_id
   - name: return_item_id
-    description: Foreign key to stg_return_items.return_item_id.
-    tests:
+    description: Identifier of the return item. Foreign key to stg_return_items.return_item_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_return_items')
           field: return_item_id
+  - name: recognized_on
+    description: Date the funding was recognized (Berlin).
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
   - name: event_type
-    description: 'One of: Earned, Reversed.'
-    tests:
+    description: 'Event type. One of: Earned, Reversed.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [Earned, Reversed]
@@ -1240,65 +1786,81 @@ models:
   description: 1:1 staging of p06_raw.suppliers.
   columns:
   - name: supplier_id
-    description: Primary key of suppliers (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the supplier. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: supplier_name
+    description: Supplier name.
+  - name: lead_time_days
+    description: Supplier replenishment lead time (days).
 - name: stg_warehouses
   description: 1:1 staging of p06_raw.warehouses with meaningful column names (raw columns were string_field_N).
   columns:
   - name: warehouse_id
-    description: Primary key of warehouses (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the warehouse. Primary key (unique, not null).
+    data_tests: [unique, not_null]
+  - name: warehouse_name
+    description: Warehouse name.
+  - name: country
+    description: Country (ISO code).
 - name: stg_web_events
   description: 1:1 staging of p06_raw.web_events. Timestamps (occurred_at) are Berlin wall-clock in raw; emitted as true UTC plus _local and _date
     columns.
   columns:
   - name: event_id
-    description: Primary key of web_events (one row per value).
-    tests: [unique, not_null]
+    description: Identifier of the event. Primary key (unique, not null).
+    data_tests: [unique, not_null]
   - name: session_id
-    description: Foreign key to stg_sessions.session_id.
-    tests:
+    description: Identifier of the session. Foreign key to stg_sessions.session_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_sessions')
           field: session_id
   - name: customer_id
-    description: Foreign key to stg_customers.customer_id.
-    tests:
+    description: Identifier of the customer. Foreign key to stg_customers.customer_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_customers')
           field: customer_id
+  - name: occurred_at
+    description: 'When the web event occurred: true UTC instant (raw value was Berlin wall-clock).'
+  - name: occurred_at_local
+    description: When the web event occurred, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: occurred_date
+    description: Date the web event occurred (Berlin).
+  - name: event_type
+    description: 'Event type. One of: add_to_cart, begin_checkout, order_confirmed, payment_failed, session_start, view_item.'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [add_to_cart, begin_checkout, order_confirmed, payment_failed, session_start, view_item]
   - name: product_id
-    description: Foreign key to stg_products.product_id.
-    tests:
+    description: Identifier of the product. Foreign key to stg_products.product_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_products')
           field: product_id
   - name: cart_id
-    description: Foreign key to stg_carts.cart_id.
-    tests:
+    description: Identifier of the cart. Foreign key to stg_carts.cart_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_carts')
           field: cart_id
   - name: order_id
-    description: Foreign key to stg_orders.order_id.
-    tests:
+    description: Identifier of the order. Foreign key to stg_orders.order_id.
+    data_tests:
     - relationships:
         arguments:
           to: ref('stg_orders')
           field: order_id
+  - name: quantity
+    description: Quantity (units).
   - name: source
-    description: 'One of: browser, server.'
-    tests:
+    description: 'Capture side: browser or server.'
+    data_tests:
     - accepted_values:
         arguments:
           values: [browser, server]
-  - name: event_type
-    description: 'One of: add_to_cart, begin_checkout, order_confirmed, payment_failed, session_start, view_item.'
-    tests:
-    - accepted_values:
-        arguments:
-          values: [add_to_cart, begin_checkout, order_confirmed, payment_failed, session_start, view_item]

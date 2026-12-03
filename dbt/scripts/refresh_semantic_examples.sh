@@ -5,7 +5,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export DBT_PROFILES_DIR="${DBT_PROFILES_DIR:-$HOME/.dbt}"
 out=target/mf_examples; mkdir -p "$out"
-q() { local name=$1; shift; mf query "$@" --csv "$out/$name.csv" >/dev/null; echo "ok: $name"; }
+# Each query gets 180 s and one retry: a stalled BigQuery client call must not hang the pipeline.
+run_mf() { perl -e 'alarm shift; exec @ARGV' 180 mf query "$@"; }
+q() { local name=$1; shift
+      run_mf "$@" --csv "$out/$name.csv" >/dev/null 2>&1 || { echo "retry: $name"; run_mf "$@" --csv "$out/$name.csv" >/dev/null; }
+      echo "ok: $name"; }
 q pnl_year   --metrics orders,net_revenue,gross_profit,contribution_before_marketing,marketing_cost,contribution_after_marketing,gross_margin_pct,contribution_margin_after_marketing_pct,average_order_value --group-by metric_time__year --order metric_time__year
 q pnl_total  --metrics orders,new_customers,booked_net_merchandise,net_revenue,gross_profit,contribution_before_marketing,marketing_cost,contribution_after_marketing,contribution_margin_before_marketing_pct,contribution_margin_after_marketing_pct,average_order_value,customer_acquisition_cost,return_order_rate,revenue_return_rate
 q category   --metrics item_net_revenue,units_sold,item_contribution_margin_after_marketing_pct,unit_return_rate --group-by product__category_name --order product__category_name

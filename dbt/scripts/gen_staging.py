@@ -13,19 +13,25 @@ config.meta.staging:
     null_if:          {raw_column: sentinel}      -> sentinel text to NULL by the stg macro
     pii_columns:      [columns]                   -> column meta pii: true (personal data; mask/restrict downstream)
     custom_model:     true                        -> stg_<table>.sql is hand-written (not generated)
+    extra_columns:    {column: description}       -> columns a custom model adds (documented in _staging.yml)
     model_description: text                       -> description of the stg_<table> model
 
+Each table also declares its raw `columns` (name, data_type, description; written by `sync-columns` from BigQuery,
+descriptions from scripts/glossary.py, edits kept). From them every staging output column is documented.
 TIMESTAMP columns need no metadata: the stg macro converts every one (Berlin wall-clock -> UTC, _local, _date).
 
 Commands (run from dbt/):
     python scripts/gen_staging.py generate        write stg_<table>.sql files and models/staging/_staging.yml
     python scripts/gen_staging.py check           exit 1 if generated files differ from the metadata (CI)
     python scripts/gen_staging.py add TABLE ...   profile new raw table(s) in BigQuery, append metadata, generate
+    python scripts/gen_staging.py sync-columns    declare raw columns (type + description) from BigQuery, generate
 
 Adding a source table = `python scripts/gen_staging.py add <table>`, review the entry in _sources.yml, `dbt build`.
 """
 import csv, io, os, subprocess, sys
 import yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import glossary  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STG = os.path.join(ROOT, "models", "staging")
@@ -66,6 +72,41 @@ def meta_of(table): return ((table.get("config") or {}).get("meta") or {}).get("
 
 
 # ------------------------------------------------------------------ generation
+def staging_columns(table, m):
+    """Output columns of stg_<table> derived from the declared raw columns and the staging metadata,
+    mirroring the stg macro: [(name, description)]."""
+    renames, booleans = m.get("renames") or {}, set(m.get("booleans") or [])
+    jsons, null_if = set(m.get("json_columns") or []), m.get("null_if") or {}
+    out = []
+    for c in table.get("columns") or []:
+        raw, dtype = c["name"], (c.get("data_type") or "").upper()
+        name = renames.get(raw, raw)
+        base = c.get("description") if raw == name else glossary.describe(name, dtype, table["name"])
+        base = strip_raw_notes(base)
+        if dtype == "TIMESTAMP":
+            stem = name[:-3] if name.endswith("_at") else name
+            when = f"the {glossary.singular(table['name'])} {glossary.event_phrase(stem)}"
+            out += [(name, f"When {when}: true UTC instant (raw value was Berlin wall-clock)."),
+                    (f"{name}_local", f"When {when}, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis."),
+                    (f"{stem}_date", f"Date {when} (Berlin).")]
+            continue
+        if raw in booleans: base = base.rstrip(".") + " (BOOL; 0/1 in raw)."
+        if raw in jsons: base = base.rstrip(".") + " (JSON; invalid JSON becomes NULL)."
+        if raw in null_if: base = base.rstrip(".") + f" Raw text '{null_if[raw]}' becomes NULL."
+        out.append((name, base))
+    for name, desc in (m.get("extra_columns") or {}).items():
+        out.append((name, desc))
+    return out
+
+
+RAW_NOTES = (" Berlin wall-clock time stored as UTC; staging converts it.", " (0/1)")
+
+
+def strip_raw_notes(text):
+    for n in RAW_NOTES: text = text.replace(n, "")
+    return text
+
+
 def expected_files():
     _, src = load_sources()
     tables = {t["name"]: t for t in src["tables"]}
@@ -76,34 +117,42 @@ def expected_files():
         model = f"stg_{name}"
         if not m.get("custom_model"):
             files[os.path.join(STG, f"{model}.sql")] = f"{{{{ stg('{name}') }}}}\n"
-        cols, docs = {}, {}
+        tests, notes = {}, {}
 
-        def add(col, test): cols.setdefault(col, []).append(test)
+        def add(col, test): tests.setdefault(col, []).append(test)
 
         if m.get("primary_key"):
             add(m["primary_key"], "unique"); add(m["primary_key"], "not_null")
-            docs[m["primary_key"]] = f"Primary key of {name} (one row per value)."
+            notes[m["primary_key"]] = "Primary key (unique, not null)."
         for col, parent in (m.get("foreign_keys") or {}).items():
             if parent not in pk: sys.exit(f"{name}.{col}: foreign key to unknown table '{parent}'")
             add(col, {"relationships": {"arguments": {"to": f"ref('stg_{parent}')", "field": pk[parent]}}})
-            docs[col] = f"Foreign key to stg_{parent}.{pk[parent]}."
+            notes[col] = f"Foreign key to stg_{parent}.{pk[parent]}."
         for col, values in (m.get("accepted_values") or {}).items():
             add(col, {"accepted_values": {"arguments": {"values": values}}})
-            docs.setdefault(col, "One of: " + ", ".join(str(v) for v in values) + ".")
+            notes[col] = "One of: " + ", ".join(str(v) for v in values) + "."
         for col in m.get("non_negative") or []:
             add(col, "non_negative")
+        pii = set(m.get("pii_columns") or [])
         entry = {"name": model, "description": m.get("model_description") or f"1:1 staging of {SOURCE_NAME}.{name}."}
-        for col in m.get("pii_columns") or []:
-            cols.setdefault(col, [])
-            docs.setdefault(col, "Personal data (synthetic here); restrict or mask in downstream use.")
-        if cols:
-            entry["columns"] = []
-            for c, ts in cols.items():
-                col = {"name": c}
-                if c in docs: col["description"] = docs[c]
-                if c in (m.get("pii_columns") or []): col["config"] = {"meta": {"pii": True}}
-                if ts: col["tests"] = ts
-                entry["columns"].append(col)
+        cols = staging_columns(t, m)
+        known = {c for c, _ in cols}
+        missing = [c for c in list(tests) + sorted(pii) if c not in known]
+        if t.get("columns") and missing:
+            sys.exit(f"{name}: metadata refers to unknown staging column(s) {missing}; run sync-columns or fix _sources.yml")
+        if not t.get("columns"):   # columns not declared yet: document only the columns with tests
+            cols = [(c, "") for c in dict.fromkeys(list(tests) + sorted(pii))]
+        entry["columns"] = []
+        for c, desc in cols:
+            col = {"name": c}
+            note = notes.get(c, "")
+            if note.startswith("One of:") and str(m["accepted_values"][c][0]) in desc: note = ""   # already listed
+            text = " ".join(x for x in [desc, note] if x)
+            if c in pii: text = (text + " Personal data (synthetic here); restrict or mask downstream.").strip()
+            if text: col["description"] = text
+            if c in pii: col["config"] = {"meta": {"pii": True}}
+            if c in tests: col["data_tests"] = tests[c]
+            entry["columns"].append(col)
         models.append(entry)
     files[TESTS_YML] = HEADER + dump({"version": 2, "models": models})
     return files
@@ -139,7 +188,7 @@ def check():
     if drift:
         print("Staging files drift from _sources.yml metadata:\n  " + "\n  ".join(drift)
               + "\nRun: python scripts/gen_staging.py generate"); sys.exit(1)
-    print(f"OK: {len(files) - 1} staging models and their tests match _sources.yml")
+    print(f"OK: {len(files) - 1} staging models, their tests and column docs match _sources.yml")
 
 
 # ------------------------------------------------------------------ add / profile
@@ -233,6 +282,41 @@ def add(tables):
     print("Review the new entries in models/staging/_sources.yml (keys, enums, renames), then run dbt build.")
 
 
+def sync_columns():
+    """Declare every raw column (name, BigQuery type, description) in _sources.yml. Existing descriptions are kept,
+    columns that disappeared from BigQuery are dropped and reported (schema drift)."""
+    doc, src = load_sources()
+    db, schema = src["database"], src.get("schema", SOURCE_NAME)
+    rows = bq(f"select table_name t, column_name c, data_type d from `{db}.{schema}.INFORMATION_SCHEMA.COLUMNS` "
+              f"order by table_name, ordinal_position")
+    by_table = {}
+    for r in rows: by_table.setdefault(r["t"], []).append((r["c"], r["d"]))
+    changed = 0
+    for t in src["tables"]:
+        m = meta_of(t)
+        booleans, pii = set(m.get("booleans") or []), set(m.get("pii_columns") or [])
+        old = {c["name"]: c for c in t.get("columns") or []}
+        new = []
+        for name, dtype in by_table.get(t["name"], []):
+            c = old.pop(name, {"name": name})
+            c["data_type"] = dtype.lower()
+            if not c.get("description"):
+                d = glossary.describe(name, dtype, t["name"])
+                if dtype == "TIMESTAMP": d = d.rstrip(".") + "." + RAW_NOTES[0]
+                if name in booleans: d = d.rstrip(".") + RAW_NOTES[1] + "."
+                c["description"] = d
+            if name in pii: c.setdefault("config", {}).setdefault("meta", {})["pii"] = True
+            new.append(c)
+        if old: print(f"{t['name']}: columns no longer in BigQuery, removed: {sorted(old)}")
+        if new != t.get("columns"): changed += 1
+        # keep a stable key order: name, description, columns, config
+        cfg = t.pop("config", None); t["columns"] = new
+        if cfg is not None: t["config"] = cfg
+    write_sources(doc)
+    print(f"synced columns of {len(src['tables'])} tables ({changed} changed, {len(rows)} columns)")
+    generate()
+
+
 def write_sources(doc):
     head = ("# Source metadata: single source of truth for the staging layer.\n"
             "# Per table, config.meta.staging drives the stg macro and the generated tests (scripts/gen_staging.py).\n")
@@ -244,4 +328,5 @@ if __name__ == "__main__":
     if cmd == "generate": generate()
     elif cmd == "check": check()
     elif cmd == "add" and len(sys.argv) > 2: add(sys.argv[2:])
+    elif cmd == "sync-columns": sync_columns()
     else: sys.exit(__doc__)

@@ -25,13 +25,15 @@ DOMAIN_OF_MODEL = {
     "carts": "Web funnel", "web_events": "Web funnel", "consent_events": "CRM & experiments", "promotions": "Product & returns",
     "product_prices": "Product & returns", "suppliers": "Inventory & supply", "inventory_receipts": "Inventory & supply",
     "inventory_movements": "Inventory & supply", "b2b_accounts": "B2B", "b2b_quote_lines": "B2B", "b2b_activities": "B2B",
+    "return_credits": "Product & returns", "b2b_commercial_events": "B2B",
 }
 DOMAIN_ORDER = ["Sales & profitability", "Product & returns", "Delivery & payments", "Customers", "Web funnel", "Marketing",
                 "CRM & experiments", "Inventory & supply", "Planning", "B2B"]
 FACT_MODELS = {"orders", "order_items", "returns", "sessions", "marketing_daily", "email_messages",
                "experiment_assignments", "inventory_daily", "plan_vs_actual", "b2b_orders", "b2b_pipeline",
                "shipments", "payment_attempts", "order_status_events", "carts", "web_events", "consent_events",
-               "product_prices", "inventory_receipts", "inventory_movements", "b2b_quote_lines", "b2b_activities"}
+               "product_prices", "inventory_receipts", "inventory_movements", "b2b_quote_lines", "b2b_activities",
+               "return_credits", "b2b_commercial_events"}
 
 
 def tier(m): return ((m.get("config") or {}).get("meta") or {}).get("tier", "base")
@@ -156,6 +158,7 @@ POS = {
     "product_prices": (870, 750), "inventory_receipts": (1150, 750),
     "b2b_orders": (110, 890), "suppliers": (600, 890),
     "b2b_accounts": (330, 960), "b2b_activities": (600, 1030),
+    "return_credits": (870, 470), "b2b_commercial_events": (110, 1030),
 }
 BW, BH = 188, 50
 primary_of = {}
@@ -366,14 +369,14 @@ page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=vie
   <span class=stat><b>0</b>validation errors</span></div>
 </header>
 <nav><a href='#overview'>Overview</a><a href='#rules'>Business rules</a><a href='#pnl'>P&amp;L ladder</a><a href='#entities'>Entity map</a>
-<a href='#numbers'>Numbers</a><a href='#catalog'>Metric catalog</a><a href='#models'>Semantic models</a><a href='#query'>How to query</a></nav>
+<a href='#numbers'>Numbers</a><a href='#catalog'>Metric catalog</a><a href='#models'>Semantic models</a><a href='#query'>How to query</a><a href='lineage.html'>Data lineage →</a></nav>
 
 <section id=overview><h2>Overview</h2><p class=lead>The semantic layer is the last step of the pipeline: it turns mart tables into named, reusable metrics with one definition each.</p>
 <div class=layers>
  <div class=layer><b>Raw</b><small><code>p06_raw</code> · 56 tables as loaded</small></div>
  <div class=layer><b>Staging</b><small><code>p06_staging</code> · 1:1 views, types, Berlin time, tests</small></div>
- <div class=layer><b>Intermediate</b><small><code>p06_intermediate</code> · 24 views, business logic, reconciled to the ledger</small></div>
- <div class=layer><b>Marts</b><small><code>p06_marts</code> · 30 tables, EUR, costs positive, every column documented</small></div>
+ <div class=layer><b>Intermediate</b><small><code>p06_intermediate</code> · 24 models (views; the P&amp;L hub as a table), business logic, reconciled to the ledger</small></div>
+ <div class=layer><b>Marts</b><small><code>p06_marts</code> · 34 tables, EUR, costs positive, every column documented</small></div>
  <div class='layer hl'><b>Semantic layer</b><small>{n_sm} semantic models · {n_core} business metrics</small></div>
 </div>
 <div class=kpis>{kpi_html}</div>

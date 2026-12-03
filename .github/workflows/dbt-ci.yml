@@ -1,0 +1,58 @@
+name: dbt CI
+
+# Pull requests: builds the changed models and everything downstream into throwaway datasets
+# dbt_ci_pr_<number>_*, deferring unchanged parents to prod, then drops them. What runs is defined
+# in dbt/pipeline.yml (job "ci"). Authenticates without a key file (Workload Identity Federation, set up by scripts/setup_ci_identity.sh);
+# skips with a notice until that has run.
+on:
+  pull_request:
+    paths: ["dbt/**", ".github/workflows/dbt-ci.yml"]
+
+concurrency:
+  group: dbt-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write          # GitHub OIDC token for keyless Google auth
+  actions: read            # to download the prod manifest from the last deploy run
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt
+    env:
+      HAS_GCP: ${{ vars.GCP_WIF_PROVIDER != '' }}
+      DBT_PROFILES_DIR: ci
+      DBT_CI_DATASET: dbt_ci_pr_${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - if: env.HAS_GCP != 'true'
+        run: echo "::notice::GCP_WIF_PROVIDER variable not set (run scripts/setup_ci_identity.sh once); skipping the warehouse build (see dbt/README.md, Environments)."
+      - if: env.HAS_GCP == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_GCP == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dbt/requirements.txt
+      - if: env.HAS_GCP == 'true'
+        run: pip install -r requirements.txt
+      - if: env.HAS_GCP == 'true'
+        uses: google-github-actions/auth@v2        # keyless: GitHub OIDC -> Workload Identity Federation
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_EMAIL }}
+      - if: env.HAS_GCP == 'true'
+        uses: google-github-actions/setup-gcloud@v2   # bq CLI for the audit and column-doc checks
+      - name: Prod manifest from the last successful deploy (for state:modified and --defer)
+        if: env.HAS_GCP == 'true'
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dbt-deploy.yml --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$run_id" ]; then gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n prod-manifest -D prod-state || true; fi
+      - name: Run pipeline job "ci"
+        if: env.HAS_GCP == 'true'
+        run: python scripts/pipeline.py run ci --env ci --state prod-state

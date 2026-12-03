@@ -291,6 +291,47 @@ semantic_models:
     agg: sum
     expr: recoverable_cost_eur
     description: Product cost recoverable from returned items (EUR).
+- name: return_credits
+  model: ref('fct_return_credits')
+  description: Credit notes issued for received returns.
+  defaults:
+    agg_time_dimension: credit_issued_on
+  entities:
+  - name: return_credit
+    type: primary
+    expr: credit_id
+  - name: sales_order
+    type: foreign
+    expr: order_id
+  - name: customer
+    type: foreign
+    expr: customer_id
+  dimensions:
+  - name: credit_issued_on
+    type: time
+    type_params:
+      time_granularity: day
+    description: Date the credit note was issued.
+    expr: issued_on
+  - name: return_reason
+    type: categorical
+  measures:
+  - name: credit_notes
+    agg: count
+    expr: credit_id
+    description: Credit notes issued.
+  - name: return_credit_amount
+    agg: sum
+    expr: total_credit_eur
+    description: 'Total credited on returns: merchandise + shipping (EUR).'
+  - name: merchandise_credit_amount
+    agg: sum
+    expr: merchandise_credit_eur
+    description: Merchandise credited on returns (EUR).
+  - name: days_received_to_credit_sum
+    agg: sum
+    expr: days_received_to_credit
+    description: Sum of days from return receipt to credit note.
 - name: customers
   model: ref('dim_customers')
   description: Customers with acquisition and lifetime stats.
@@ -778,6 +819,49 @@ semantic_models:
     agg: sum
     expr: contribution_eur
     description: B2B contribution (EUR).
+- name: b2b_commercial_events
+  model: ref('fct_b2b_commercial_events')
+  description: B2B order lifecycle event stream.
+  defaults:
+    agg_time_dimension: b2b_event_date
+  entities:
+  - name: b2b_event
+    type: primary
+    expr: event_id
+  - name: b2b_order
+    type: foreign
+    expr: order_id
+  - name: b2b_account
+    type: foreign
+    expr: account_id
+  dimensions:
+  - name: b2b_event_date
+    type: time
+    type_params:
+      time_granularity: day
+    description: Date of the B2B event (Berlin).
+    expr: occurred_date
+  - name: event_type
+    type: categorical
+  - name: is_monetary
+    type: categorical
+  measures:
+  - name: b2b_events
+    agg: count
+    expr: event_id
+    description: B2B lifecycle events.
+  - name: b2b_payments_captured
+    agg: sum
+    expr: case when event_type = 'Payment_capture' then amount_eur else 0 end
+    description: B2B payments captured (EUR).
+  - name: b2b_quotes_issued
+    agg: sum
+    expr: case when event_type = 'Quote_issued' then 1 else 0 end
+    description: B2B quote issue events.
+  - name: b2b_quotes_accepted
+    agg: sum
+    expr: case when event_type = 'Quote_accepted' then 1 else 0 end
+    description: B2B quote acceptance events.
 - name: b2b_pipeline
   model: ref('fct_b2b_pipeline')
   description: B2B opportunities.

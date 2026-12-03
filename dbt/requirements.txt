@@ -3,4 +3,5 @@
 dbt-core==1.12.8
 dbt-bigquery==1.12.4
 pyyaml>=6.0
+sqlglot==30.37.0        # column-level lineage in scripts/gen_lineage.py (same version dbt-metricflow 0.16.0 uses)
 # Semantic Layer queries (optional): dbt-metricflow==0.16.0

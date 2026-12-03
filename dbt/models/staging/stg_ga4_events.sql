@@ -8,6 +8,8 @@ with src as (
     farm_fingerprint(to_json_string(e)) as event_fingerprint
   from {{ source('ga4', 'events') }} e
   where regexp_contains(_table_suffix, r'^\d{8}$')
+  -- GA4 exports can contain exact duplicate rows; keep one so event_id is unique
+  qualify row_number() over (partition by event_fingerprint) = 1
 )
 
 select

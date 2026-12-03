@@ -4,6 +4,7 @@ config-version: 2
 profile: elbmark_p06
 require-dbt-version: [">=1.10.0", "<2.0.0"]
 vars:
+  prod_dataset: "p06"                      # prod datasets are p06_<layer>; dev/ci use dbt_<user>_<layer> (pipeline.yml)
   local_timezone: "Europe/Berlin"          # raw timestamps are wall-clock time in this zone
   reorder_point_units: 50                  # scenario_rules INVENTORY: reorder when closing stock < 50
   days_of_cover_window_days: 28            # trailing window for average daily shipments
@@ -12,6 +13,8 @@ model-paths: ["models"]
 macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
+on-run-start:
+  - "{{ check_environment() }}"           # refuses wrong-dataset and un-sanctioned prod runs (macros/environments.sql)
 models:
   elbmark_p06:
     +group: analytics_engineering

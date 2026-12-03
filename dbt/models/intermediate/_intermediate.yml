@@ -1,300 +1,1080 @@
+# Column lists and descriptions are maintained by scripts/gen_column_docs.py (glossary, lineage inheritance, naming rules).
 version: 2
 models:
 - name: int_order_ledger
   description: Commerce ledger pivoted to order grain by component (cents, ledger signs). Excludes MARKETING (no order_id).
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: merch_revenue_cents
+    description: Merch revenue, in integer EUR cents.
+  - name: shipping_revenue_cents
+    description: Shipping revenue, in integer EUR cents.
+  - name: return_credit_merch_cents
+    description: Return credit merch, in integer EUR cents.
+  - name: return_credit_shipping_cents
+    description: Return credit shipping, in integer EUR cents.
+  - name: product_cogs_cents
+    description: Product cogs, in integer EUR cents.
+  - name: cogs_recovery_cents
+    description: Cogs recovery, in integer EUR cents.
+  - name: supplier_funding_cents
+    description: Supplier funding, in integer EUR cents.
+  - name: fulfillment_cents
+    description: Fulfillment cost (carrier, pick & pack, packaging), in integer EUR cents.
+  - name: payment_fees_cents
+    description: Payment fees, in integer EUR cents.
+  - name: return_processing_cents
+    description: Return processing cost, in integer EUR cents.
+  - name: ledger_net_cents
+    description: Ledger net, in integer EUR cents.
+  - name: first_revenue_on
+    description: Date of first revenue (Berlin).
+  - name: ledger_entries
+    description: Ledger entries.
 - name: int_order_marketing
   description: Campaign cost allocated per paid order, negated to the ledger sign convention.
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: marketing_cost_cents
+    description: Marketing cost, in integer EUR cents.
+  - name: allocated_campaign_id
+    description: Identifier of the allocated campaign.
   - name: acquisition_class
-    tests:
+    description: First_paid_checkout or Repeat_paid_checkout, from the marketing allocation.
+    data_tests:
     - accepted_values:
         arguments:
-          values:
-          - First_paid_checkout
-          - Repeat_paid_checkout
-    description: Categorical; allowed values are tested.
+          values: [First_paid_checkout, Repeat_paid_checkout]
+  - name: allocation_rows
+    description: Allocation rows.
 - name: int_order_economics
   description: One row per order with booked values, status flags and ledger-based contribution ladder (cents).
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
   - name: customer_id
-    tests:
-    - not_null
     description: Customer id; tested column.
+    data_tests: [not_null]
+  - name: session_id
+    description: Identifier of the session.
+  - name: cart_id
+    description: Identifier of the cart.
+  - name: placed_at
+    description: 'When the order was placed: true UTC instant (raw value was Berlin wall-clock).'
+  - name: placed_at_local
+    description: When the order was placed, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: placed_date
+    description: Date the order was placed (Berlin).
+  - name: status
+    description: Lifecycle status.
+  - name: cancelled_on
+    description: Date the order was cancelled (Berlin).
+  - name: currency
+    description: Currency code (always EUR).
+  - name: is_pending_payment
+    description: True when no payment was ever captured (status Pending_payment).
+  - name: is_cancelled
+    description: True when the order was cancelled before shipment.
+  - name: is_paid
+    description: True when a payment was captured.
+  - name: is_demand_order
+    description: True when the order was paid and not cancelled. Use for order counts and AOV.
+  - name: has_recognized_revenue
+    description: True when any merchandise revenue has been recognized (at least one parcel delivered).
+  - name: merchandise_list_cents
+    description: Merchandise value at list price before discounts, in integer EUR cents.
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+  - name: merchandise_net_cents
+    description: Merchandise value after discounts (booked at checkout), in integer EUR cents.
+  - name: shipping_charge_cents
+    description: Shipping charged to the customer, in integer EUR cents.
+  - name: booked_total_cents
+    description: Booked total, in integer EUR cents.
+  - name: captured_cents
+    description: Captured, in integer EUR cents.
+  - name: payment_method
+    description: Payment method.
+  - name: captured_on
+    description: Date the payment was captured (Berlin).
+  - name: merch_revenue_cents
+    description: Merch revenue, in integer EUR cents.
+  - name: shipping_revenue_cents
+    description: Shipping revenue, in integer EUR cents.
+  - name: return_credit_merch_cents
+    description: Return credit merch, in integer EUR cents.
+  - name: return_credit_shipping_cents
+    description: Return credit shipping, in integer EUR cents.
+  - name: product_cogs_cents
+    description: Product cogs, in integer EUR cents.
+  - name: cogs_recovery_cents
+    description: Cogs recovery, in integer EUR cents.
+  - name: supplier_funding_cents
+    description: Supplier funding, in integer EUR cents.
+  - name: fulfillment_cents
+    description: Fulfillment cost (carrier, pick & pack, packaging), in integer EUR cents.
+  - name: payment_fees_cents
+    description: Payment fees, in integer EUR cents.
+  - name: return_processing_cents
+    description: Return processing cost, in integer EUR cents.
+  - name: ledger_net_cents
+    description: Ledger net, in integer EUR cents.
+  - name: first_revenue_on
+    description: Date of first revenue (Berlin).
+  - name: marketing_cost_cents
+    description: Marketing cost, in integer EUR cents.
+  - name: allocated_campaign_id
+    description: Identifier of the allocated campaign.
+  - name: acquisition_class
+    description: First_paid_checkout or Repeat_paid_checkout, from the marketing allocation.
+  - name: shipment_count
+    description: Shipment count (count).
+  - name: first_shipped_on
+    description: Date the order was first shipped (Berlin).
+  - name: fully_delivered_on
+    description: Date of fully delivered (Berlin).
+  - name: late_shipments
+    description: Late shipments.
+  - name: return_id
+    description: Identifier of the return.
+  - name: return_status
+    description: Return state of the order.
+  - name: return_reason
+    description: Return reason.
+  - name: return_requested_on
+    description: Date of return requested (Berlin).
+  - name: has_return
+    description: True when the order has a return (RMA).
+  - name: refund_type
+    description: Cancellation or Return.
+  - name: refunded_on
+    description: Date the refund was refunded (Berlin).
+  - name: refunded_cents
+    description: Refunded, in integer EUR cents.
+  - name: net_merch_revenue_cents
+    description: Net merch revenue, in integer EUR cents.
+  - name: net_shipping_revenue_cents
+    description: Net shipping revenue, in integer EUR cents.
+  - name: net_revenue_cents
+    description: Net revenue, in integer EUR cents.
+  - name: net_product_cost_cents
+    description: Net product cost, in integer EUR cents.
+  - name: gross_profit_cents
+    description: Gross profit, in integer EUR cents.
+  - name: order_variable_cost_cents
+    description: Order variable cost, in integer EUR cents.
+  - name: contribution_before_marketing_cents
+    description: 'Contribution before marketing: gross profit minus variable costs, in integer EUR cents.'
+  - name: contribution_after_marketing_cents
+    description: Contribution after marketing, in integer EUR cents.
 - name: int_item_ledger_entries
-  description: 'Every ledger amount at order-item grain with its date: item ledger rows, order-wide rows split by the source allocation, and order marketing split by net-merchandise weight.'
+  description: 'Every ledger amount at order-item grain with its date: item ledger rows, order-wide rows split by the source allocation, and order
+    marketing split by net-merchandise weight.'
   columns:
   - name: entry_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
-  - name: order_item_id
-    tests:
-    - not_null
-    description: Order item id; tested column.
+    data_tests: [unique, not_null]
+  - name: ledger_id
+    description: Identifier of the ledger.
   - name: occurred_on
-    tests:
-    - not_null
     description: Occurred on; tested column.
+    data_tests: [not_null]
+  - name: order_id
+    description: Identifier of the order.
+  - name: order_item_id
+    description: Order item id; tested column.
+    data_tests: [not_null]
+  - name: component
+    description: 'P&L component: MERCH_REVENUE, PRODUCT_COGS, COGS_RECOVERY, FULFILLMENT, PAYMENT_FEES or MARKETING.'
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
   - name: entry_source
-    tests:
+    description: Categorical; allowed values are tested.
+    data_tests:
     - accepted_values:
         arguments:
-          values:
-          - ledger_item
-          - order_cost_allocation
-          - marketing_allocation
-    description: Categorical; allowed values are tested.
+          values: [ledger_item, order_cost_allocation, marketing_allocation]
 - name: int_order_item_economics
-  description: 'One row per order item: product context, lifecycle quantities and the contribution ladder (cents). Items sum exactly to their order.'
+  description: 'One row per order item: product context, lifecycle quantities and the contribution ladder (cents). Items sum exactly to their
+    order.'
   columns:
   - name: order_item_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: order_id
+    description: Identifier of the order.
+  - name: customer_id
+    description: Customer id; tested column.
+  - name: placed_date
+    description: Date the order was placed (Berlin).
+  - name: order_status
+    description: Order status.
+  - name: is_demand_order
+    description: True when the order was paid and not cancelled. Use for order counts and AOV.
+  - name: is_cancelled
+    description: True when the order was cancelled before shipment.
+  - name: is_pending_payment
+    description: True when no payment was ever captured (status Pending_payment).
+  - name: product_id
+    description: Identifier of the product.
   - name: category_id
-    tests:
-    - not_null
     description: Category id; tested column.
+    data_tests: [not_null]
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: brand
+    description: Product brand.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: price_id
+    description: Identifier of the price.
+  - name: cost_id
+    description: Identifier of the cost.
+  - name: promotion_id
+    description: Identifier of the promotion.
+  - name: is_promoted
+    description: 'Flag: is promoted.'
+  - name: quantity
+    description: Quantity (units).
+  - name: unit_price_cents
+    description: Price per unit in integer EUR cents.
+  - name: discount_cents
+    description: Discount granted, in integer EUR cents.
+  - name: booked_net_cents
+    description: Booked net, in integer EUR cents.
+  - name: unit_landed_cost_cents
+    description: Standard landed cost per unit in integer EUR cents.
+  - name: shipped_quantity
+    description: Shipped quantity (units).
+  - name: return_requested_quantity
+    description: Return requested quantity (units).
+  - name: returned_quantity
+    description: Returned quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: merch_revenue_cents
+    description: Merch revenue, in integer EUR cents.
+  - name: shipping_revenue_cents
+    description: Shipping revenue, in integer EUR cents.
+  - name: return_credit_merch_cents
+    description: Return credit merch, in integer EUR cents.
+  - name: return_credit_shipping_cents
+    description: Return credit shipping, in integer EUR cents.
+  - name: product_cogs_cents
+    description: Product cogs, in integer EUR cents.
+  - name: cogs_recovery_cents
+    description: Cogs recovery, in integer EUR cents.
+  - name: supplier_funding_cents
+    description: Supplier funding, in integer EUR cents.
+  - name: fulfillment_cents
+    description: Fulfillment cost (carrier, pick & pack, packaging), in integer EUR cents.
+  - name: payment_fees_cents
+    description: Payment fees, in integer EUR cents.
+  - name: return_processing_cents
+    description: Return processing cost, in integer EUR cents.
+  - name: marketing_cost_cents
+    description: Marketing cost, in integer EUR cents.
+  - name: net_merch_revenue_cents
+    description: Net merch revenue, in integer EUR cents.
+  - name: net_revenue_cents
+    description: Net revenue, in integer EUR cents.
+  - name: net_product_cost_cents
+    description: Net product cost, in integer EUR cents.
+  - name: gross_profit_cents
+    description: Gross profit, in integer EUR cents.
+  - name: order_variable_cost_cents
+    description: Order variable cost, in integer EUR cents.
+  - name: contribution_before_marketing_cents
+    description: 'Contribution before marketing: gross profit minus variable costs, in integer EUR cents.'
+  - name: contribution_after_marketing_cents
+    description: Contribution after marketing, in integer EUR cents.
 - name: int_order_fulfillment
   description: Shipments rolled up to order grain.
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: shipment_count
+    description: Shipment count (count).
+  - name: first_shipped_on
+    description: Date the order was first shipped (Berlin).
+  - name: last_shipped_on
+    description: Date the order was last shipped (Berlin).
+  - name: fully_delivered_on
+    description: Date of fully delivered (Berlin).
+  - name: delivered_shipments
+    description: Delivered shipments.
+  - name: late_shipments
+    description: Late shipments.
 - name: int_order_after_sales
   description: Returns and refunds at order grain (one RMA and at most one refund per order).
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: return_id
+    description: Identifier of the return.
+  - name: return_status
+    description: Return state of the order.
+  - name: return_reason
+    description: Return reason.
+  - name: return_requested_on
+    description: Date of return requested (Berlin).
   - name: return_count
-    tests:
+    description: Categorical; allowed values are tested.
+    data_tests:
     - accepted_values:
         arguments:
-          values:
-          - 0
-          - 1
+          values: [0, 1]
           quote: false
-    description: Categorical; allowed values are tested.
+  - name: refund_type
+    description: Cancellation or Return.
+  - name: refunded_on
+    description: Date the refund was refunded (Berlin).
+  - name: refunded_cents
+    description: Refunded, in integer EUR cents.
   - name: refund_count
-    tests:
+    description: Categorical; allowed values are tested.
+    data_tests:
     - accepted_values:
         arguments:
-          values:
-          - 0
-          - 1
+          values: [0, 1]
           quote: false
-    description: Categorical; allowed values are tested.
 - name: int_return_items
   description: 'One row per returned item: lifecycle, quantities, refund and supplier-funding reversal.'
   columns:
   - name: return_item_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: return_id
+    description: Identifier of the return.
+  - name: order_id
+    description: Identifier of the order.
+  - name: order_item_id
+    description: Identifier of the order item.
+  - name: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: return_status
+    description: Return state of the order.
+  - name: return_reason
+    description: Return reason.
+  - name: placed_date
+    description: Date the order was placed (Berlin).
+  - name: requested_on
+    description: Date the return was requested (Berlin).
+  - name: received_on
+    description: Date the return was received (Berlin).
+  - name: days_order_to_request
+    description: Days order to request (days).
+  - name: condition
+    description: Condition of the returned item on receipt.
+  - name: is_resellable
+    description: 'Flag: is resellable.'
+  - name: ordered_quantity
+    description: Ordered quantity (units).
+  - name: requested_quantity
+    description: Requested quantity (units).
+  - name: received_quantity
+    description: Received quantity (units).
+  - name: restocked_quantity
+    description: Restocked quantity (units).
+  - name: refund_due_cents
+    description: Refund owed to the customer, in integer EUR cents.
+  - name: recoverable_cost_cents
+    description: Product cost recoverable because the returned item can be resold, in integer EUR cents.
+  - name: refunded_quantity
+    description: Refunded quantity (units).
   - name: refunded_cents
-    tests:
-    - non_negative
     description: Refunded cents; never negative (tested).
+    data_tests: [non_negative]
+  - name: supplier_funding_reversed_cents
+    description: Supplier funding reversed, in integer EUR cents.
+  - name: is_refunded
+    description: 'Flag: is refunded.'
+  - name: return_processing_cost_cents_order_level
+    description: Return processing cost cents order level.
 - name: int_customer_orders
   description: 'Demand orders in customer sequence: order number, first vs repeat, days between orders, cohort month.'
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: customer_id
+    description: Customer id; tested column.
+  - name: placed_at
+    description: 'When the order was placed: true UTC instant (raw value was Berlin wall-clock).'
+  - name: placed_date
+    description: Date the order was placed (Berlin).
   - name: customer_order_number
-    tests:
-    - not_null
-    description: Customer order number; tested column.
+    description: Sequence of this demand order within the customer's history (1 = first).
+    data_tests: [not_null]
+  - name: is_first_order
+    description: True for the customer's first demand order.
+  - name: previous_order_date
+    description: Date of previous order (Berlin).
   - name: days_since_previous_order
-    tests:
-    - non_negative
     description: Days since previous order; never negative (tested).
+    data_tests: [non_negative]
+  - name: first_order_date
+    description: Date of first order (Berlin).
+  - name: cohort_month
+    description: Month of the customer's first demand order.
+  - name: months_since_first_order
+    description: Months since first order.
+  - name: customer_initial_channel_id
+    description: Identifier of the customer initial channel.
+  - name: acquisition_class
+    description: First_paid_checkout or Repeat_paid_checkout, from the marketing allocation.
+  - name: merchandise_net_cents
+    description: Merchandise value after discounts (booked at checkout), in integer EUR cents.
+  - name: net_revenue_cents
+    description: Net revenue, in integer EUR cents.
+  - name: contribution_after_marketing_cents
+    description: Contribution after marketing, in integer EUR cents.
 - name: int_shipments
   description: 'One row per shipment (parcel): items, fulfillment cost, delivery performance.'
   columns:
   - name: shipment_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: order_id
+    description: Identifier of the order.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: carrier
+    description: Parcel carrier.
+  - name: placed_date
+    description: Date the order was placed (Berlin).
+  - name: shipped_on
+    description: Date the shipment was shipped (Berlin).
+  - name: promised_delivery_on
+    description: Delivery date promised to the customer (Berlin).
+  - name: delivered_on
+    description: Date the shipment was delivered (Berlin).
+  - name: parcel_number
+    description: Parcel number.
+  - name: parcels_in_order
+    description: Parcels in order.
+  - name: shipment_lines
+    description: Shipment lines.
+  - name: units
+    description: Units (units).
   - name: days_order_to_ship
-    tests:
-    - non_negative
     description: Days order to ship; never negative (tested).
+    data_tests: [non_negative]
   - name: transit_days
-    tests:
-    - non_negative
     description: Transit days; never negative (tested).
+    data_tests: [non_negative]
+  - name: days_order_to_delivery
+    description: Days order to delivery (days).
+  - name: is_delivered
+    description: 'Flag: is delivered.'
+  - name: is_on_time
+    description: True when the parcel was delivered on or before the promised date.
+  - name: is_late
+    description: True when the parcel was delivered after the promised date.
+  - name: days_late
+    description: Days late (days).
+  - name: carrier_cents
+    description: Carrier (shipping) cost, in integer EUR cents.
+  - name: pick_pack_cents
+    description: Pick & pack cost, in integer EUR cents.
+  - name: packaging_cents
+    description: Packaging cost, in integer EUR cents.
+  - name: fulfillment_cost_cents
+    description: Fulfillment cost, in integer EUR cents.
 - name: int_payment_attempts
   description: One row per payment attempt with journey flags (first/last attempt, recovered failure).
   columns:
   - name: attempt_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: order_id
+    description: Identifier of the order.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: attempted_on
+    description: Date the attempt was attempted (Berlin).
+  - name: attempt_number
+    description: Sequence of the payment attempt within the order (1 = first).
+  - name: is_first_attempt
+    description: 'Flag: is first attempt.'
+  - name: is_last_attempt
+    description: 'Flag: is last attempt.'
+  - name: amount_cents
+    description: Amount, in integer EUR cents.
+  - name: outcome
+    description: Successful or Failed.
+  - name: failure_reason
+    description: Why the payment attempt failed; NULL when successful.
+  - name: is_successful
+    description: 'Flag: is successful.'
+  - name: is_failed
+    description: 'Flag: is failed.'
+  - name: is_recovered_failure
+    description: True for a failed attempt whose order was paid by a later attempt.
+  - name: order_paid
+    description: 'Flag: order paid.'
+  - name: payment_method
+    description: Payment method.
+  - name: order_status
+    description: Order status.
 - name: int_order_status_events
   description: Order status history with sequence and elapsed days.
   columns:
   - name: status_event_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: order_id
+    description: Identifier of the order.
+  - name: occurred_on
+    description: Date the event occurred (Berlin).
+  - name: status
+    description: Order status entered by this event.
+  - name: reason
+    description: Why the order entered this status.
+  - name: status_sequence
+    description: Status sequence.
+  - name: previous_status
+    description: Previous status.
   - name: days_since_previous_status
-    tests:
-    - non_negative
     description: Days since previous status; never negative (tested).
+    data_tests: [non_negative]
+  - name: days_since_placed
+    description: Days since placed (days).
 - name: int_carts
   description: 'One row per cart: contents, list-price value and outcome (converted / abandoned).'
   columns:
   - name: cart_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: session_id
+    description: Identifier of the session.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: is_known_customer
+    description: 'Flag: is known customer.'
+  - name: created_at
+    description: 'When the cart was created: true UTC instant (raw value was Berlin wall-clock).'
+  - name: created_at_local
+    description: When the cart was created, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: created_date
+    description: Date the cart was created (Berlin).
+  - name: cart_lines
+    description: Cart lines.
+  - name: units
+    description: Units (units).
+  - name: distinct_products
+    description: Distinct products.
+  - name: cart_value_cents
+    description: Cart value, in integer EUR cents.
+  - name: first_added_at
+    description: When the cart was first added (timestamp, UTC).
+  - name: last_added_at
+    description: When the cart was last added (timestamp, UTC).
+  - name: order_id
+    description: Primary key (grain of the model).
+  - name: is_converted
+    description: True when an order references the cart.
+  - name: is_abandoned
+    description: True when no order references the cart.
+  - name: is_demand_converted
+    description: True when the cart's order was paid and not cancelled.
 - name: int_consent_events
   description: One row per consent event, classified as Initial / Opt_in / Opt_out / Unchanged.
   columns:
   - name: consent_event_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: occurred_on
+    description: Date the event occurred (Berlin).
+  - name: email_opt_in
+    description: Customer is opted in to marketing email.
+  - name: previous_opt_in
+    description: 'Flag: previous opt in.'
+  - name: reason
+    description: Reason.
+  - name: event_number
+    description: Event number.
   - name: change_type
-    tests:
+    description: Initial, Opt_in, Opt_out or Unchanged versus the previous consent state.
+    data_tests:
     - accepted_values:
         arguments:
-          values:
-          - Initial
-          - Opt_in
-          - Opt_out
-          - Unchanged
-    description: Categorical; allowed values are tested.
+          values: [Initial, Opt_in, Opt_out, Unchanged]
 - name: int_session_funnel
   description: 'One row per session: funnel steps reached, resulting order, channel and email-click context.'
   columns:
   - name: session_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: anonymous_visitor_id
+    description: Cookie-level visitor identifier for sessions without a logged-in customer.
+  - name: identity_mode
+    description: known_registered (logged-in customer) or anonymous_unlinked.
+  - name: is_known_customer
+    description: True when the session is linked to a registered customer.
+  - name: started_at
+    description: 'When the session started: true UTC instant (raw value was Berlin wall-clock).'
+  - name: started_at_local
+    description: When the session started, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: started_date
+    description: Date the session started (Berlin).
+  - name: duration_seconds
+    description: 'Session length: ended_at - started_at (seconds).'
+  - name: device
+    description: 'Device type: desktop, mobile or tablet.'
+  - name: landing_page
+    description: First page of the session.
+  - name: campaign_id
+    description: Identifier of the campaign.
+  - name: channel_id
+    description: Identifier of the channel.
+  - name: channel_class
+    description: 'Channel family: paid, crm, content, partner or direct.'
+  - name: email_message_id
+    description: Identifier of the email message.
+  - name: is_email_click_session
+    description: 'Flag: is email click session.'
+  - name: events
+    description: Events.
+  - name: reached_view_item
+    description: 'Flag: reached view item.'
+  - name: reached_add_to_cart
+    description: 'Flag: reached add to cart.'
+  - name: reached_begin_checkout
+    description: 'Flag: reached begin checkout.'
+  - name: had_payment_failure
+    description: 'Flag: had payment failure.'
+  - name: placed_order
+    description: True when the session produced any order (any status).
+  - name: converted
+    description: True when the session produced a demand order.
+  - name: order_id
+    description: Primary key (grain of the model).
+  - name: booked_merchandise_net_cents
+    description: Booked merchandise net, in integer EUR cents.
+  - name: net_revenue_cents
+    description: Net revenue, in integer EUR cents.
+  - name: contribution_after_marketing_cents
+    description: Contribution after marketing, in integer EUR cents.
 - name: int_campaign_daily
   description: 'Campaign x day: spend, impressions, clicks, sessions and attributed orders/merchandise per attribution model.'
   columns:
   - name: campaign_day_key
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: campaign_id
+    description: Identifier of the campaign.
+  - name: campaign_name
+    description: Campaign name.
   - name: channel_id
-    tests:
-    - not_null
     description: Channel id; tested column.
+    data_tests: [not_null]
+  - name: channel_class
+    description: 'Channel family: paid, crm, content, partner or direct.'
+  - name: objective
+    description: Campaign objective.
+  - name: activity_date
+    description: Date of activity (Berlin).
+  - name: spend_cents
+    description: Marketing spend, in integer EUR cents.
+  - name: impressions
+    description: Ad impressions (count).
+  - name: clicks
+    description: Ad clicks (count).
+  - name: sessions
+    description: Sessions.
+  - name: first_touch_orders
+    description: Paid orders attributed to the campaign (first touch); fractional for linear.
+  - name: first_touch_merchandise_cents
+    description: First touch merchandise, in integer EUR cents.
+  - name: last_touch_orders
+    description: Paid orders attributed to the campaign (last touch); fractional for linear.
+  - name: last_touch_merchandise_cents
+    description: Last touch merchandise, in integer EUR cents.
+  - name: linear_orders
+    description: Paid orders attributed to the campaign (linear); fractional for linear.
+  - name: linear_merchandise_cents
+    description: Linear merchandise, in integer EUR cents.
+  - name: first_touch_net_revenue_cents
+    description: First touch net revenue, in integer EUR cents.
+  - name: first_touch_contribution_cents
+    description: First touch contribution, in integer EUR cents.
+  - name: last_touch_net_revenue_cents
+    description: Last touch net revenue, in integer EUR cents.
+  - name: last_touch_contribution_cents
+    description: Last touch contribution, in integer EUR cents.
+  - name: linear_net_revenue_cents
+    description: Linear net revenue, in integer EUR cents.
+  - name: linear_contribution_cents
+    description: Linear contribution, in integer EUR cents.
 - name: int_email_messages
   description: 'One row per email message: delivery, engagement, click sessions/orders and consent at send time.'
   columns:
   - name: message_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: customer_id
+    description: Customer id; tested column.
+  - name: campaign_id
+    description: Identifier of the campaign.
+  - name: assignment_id
+    description: Identifier of the assignment.
+  - name: promotion_id
+    description: Identifier of the promotion.
+  - name: message_purpose
+    description: 'Why the email was sent: Newsletter, Triggered_visit or Experiment_offer.'
+  - name: sent_on
+    description: Date the message was sent (Berlin).
+  - name: delivery_status
+    description: Parcel delivery state.
+  - name: is_delivered
+    description: 'Flag: is delivered.'
+  - name: was_opened
+    description: 'Flag: was opened.'
+  - name: was_clicked
+    description: 'Flag: was clicked.'
+  - name: first_opened_at
+    description: When the email first opened (timestamp, UTC).
+  - name: first_clicked_at
+    description: When the email first clicked (timestamp, UTC).
+  - name: click_sessions
+    description: Click sessions (count).
+  - name: click_orders
+    description: Click orders (count).
+  - name: click_booked_merchandise_net_cents
+    description: Click booked merchandise net, in integer EUR cents.
+  - name: click_net_revenue_cents
+    description: Click net revenue, in integer EUR cents.
+  - name: opted_in_at_send
+    description: 'Flag: opted in at send.'
+  - name: sent_without_opt_in
+    description: True when the customer was not opted in at send time (compliance check).
 - name: int_experiment_outcomes
   description: 'One row per experiment assignment: window outcome and a matured, return-adjusted outcome (NULL until mature).'
   columns:
   - name: assignment_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: experiment_id
+    description: Identifier of the experiment.
+  - name: experiment_name
+    description: Experiment name.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: variant
+    description: Experiment arm the customer was assigned to.
+  - name: is_treatment
+    description: True for the offer group, false for the holdout.
+  - name: allocation_probability
+    description: Probability of assignment to the variant (0-1).
+  - name: assigned_on
+    description: Date the assignment was assigned (Berlin).
+  - name: horizon_end
+    description: Last month the budget version covers.
+  - name: window_orders
+    description: Window orders (count).
+  - name: converted_in_window
+    description: 'Flag: converted in window.'
   - name: primary_outcome_cents
-    tests:
-    - not_null
-    - non_negative
     description: Primary outcome cents; never negative (tested).
+    data_tests: [not_null, non_negative]
+  - name: is_return_matured
+    description: True when return_maturity_days (90) have passed since the experiment window (return-adjusted outcome is final).
+  - name: return_adjusted_outcome_cents
+    description: Return adjusted outcome, in integer EUR cents.
+  - name: experiment_emails_sent
+    description: Experiment emails sent.
+  - name: experiment_emails_opened
+    description: Experiment emails opened.
 - name: int_product_daily_price_cost
   description: Product x day (launch to cutoff) with the valid list price and standard landed cost.
   columns:
   - name: product_day_key
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: product_id
+    description: Identifier of the product.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: day
+    description: Calendar day.
+  - name: price_id
+    description: Identifier of the price.
   - name: unit_price_cents
-    tests:
-    - not_null
     description: Unit price cents; tested column.
+    data_tests: [not_null]
+  - name: price_reason
+    description: Price reason.
+  - name: cost_id
+    description: Identifier of the cost.
   - name: unit_landed_cost_cents
-    tests:
-    - not_null
     description: Unit landed cost cents; tested column.
+    data_tests: [not_null]
+  - name: unit_margin_cents
+    description: Unit margin, in integer EUR cents.
+  - name: unit_margin_rate
+    description: (List price - landed cost) / list price.
 - name: int_inventory_daily
   description: 'Product x warehouse x day: stock flows, stock value, stock-out/reorder flags and days of cover.'
   columns:
   - name: inventory_day_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: product_id
+    description: Identifier of the product.
+  - name: warehouse_id
+    description: Identifier of the warehouse.
+  - name: category_id
+    description: Identifier of the category.
+  - name: supplier_id
+    description: Identifier of the supplier.
+  - name: day
+    description: Calendar day.
+  - name: opening_units
+    description: Opening units (units).
+  - name: receipt_units
+    description: Receipt units (units).
+  - name: shipped_units
+    description: Shipped units (units).
+  - name: restocked_units
+    description: Restocked units (units).
+  - name: closing_units
+    description: Closing units (units).
   - name: unit_landed_cost_cents
-    tests:
-    - not_null
     description: Unit landed cost cents; tested column.
+    data_tests: [not_null]
+  - name: closing_stock_value_cents
+    description: Closing stock value, in integer EUR cents.
+  - name: is_stockout
+    description: True when closing stock is zero.
+  - name: is_below_reorder_point
+    description: True when closing stock is below the reorder point (var reorder_point_units, 50 units).
+  - name: avg_daily_shipped_units
+    description: Average units shipped per day over the trailing window (var days_of_cover_window_days, 28 days).
+  - name: days_of_cover
+    description: Closing units / avg_daily_shipped_units; NULL when nothing shipped.
 - name: int_plan_vs_actual
   description: 'Category x month: B2C ledger actuals vs the budget of the planning version covering that month.'
   columns:
   - name: category_month_key
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: category_id
+    description: Identifier of the category.
+  - name: category_name
+    description: Product category name.
+  - name: month
+    description: First day of the month.
+  - name: period_role
+    description: historical_scenario for months with actuals, future_budget for budget-only months.
+  - name: planning_version_id
+    description: Budget version whose horizon covers the month (one per year).
+  - name: plan_basis
+    description: Plan basis.
+  - name: actual_net_merchandise_revenue_cents
+    description: Actual net merchandise revenue, in integer EUR cents.
+  - name: plan_net_merchandise_revenue_cents
+    description: Plan net merchandise revenue, in integer EUR cents.
+  - name: net_merchandise_revenue_variance_cents
+    description: Net merchandise revenue variance, in integer EUR cents.
+  - name: actual_contribution_before_marketing_cents
+    description: Actual contribution before marketing, in integer EUR cents.
+  - name: plan_contribution_before_marketing_cents
+    description: Plan contribution before marketing, in integer EUR cents.
+  - name: contribution_variance_cents
+    description: Contribution variance, in integer EUR cents.
 - name: int_b2b_order_economics
   description: 'One row per B2B order: line rollups and contribution (ledger sign convention). Separate from B2C.'
   columns:
   - name: order_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: quote_id
+    description: Identifier of the quote.
+  - name: opportunity_id
+    description: Identifier of the opportunity.
+  - name: account_id
+    description: Identifier of the account.
+  - name: account_name
+    description: B2B account (company) name.
+  - name: sector
+    description: Industry sector of the account.
+  - name: region
+    description: Sales region.
+  - name: ordered_on
+    description: Date the order was ordered (Berlin).
+  - name: captured_on
+    description: Date the order was captured (Berlin).
+  - name: shipped_on
+    description: Date the order was shipped (Berlin).
+  - name: delivered_on
+    description: Date the order was delivered (Berlin).
+  - name: cancelled_on
+    description: Date the order was cancelled (Berlin).
+  - name: returned_on
+    description: Date the order was returned (Berlin).
+  - name: refunded_on
+    description: Date the order was refunded (Berlin).
+  - name: fulfillment_status
+    description: Fulfillment state of the order.
+  - name: payment_status
+    description: Payment state of the order.
+  - name: return_status
+    description: Return state of the order
+  - name: scenario_case
+    description: Demo scenario the order illustrates (Delivered, In_transit, Full_return_settled, ...).
+  - name: currency
+    description: Currency code (always EUR).
+  - name: is_cancelled
+    description: True when the order was cancelled before shipment.
+  - name: order_lines
+    description: Order lines.
+  - name: ordered_units
+    description: Ordered units (units).
+  - name: fulfilled_units
+    description: Fulfilled units (units).
+  - name: cancelled_units
+    description: Cancelled units (units).
+  - name: returned_units
+    description: Returned units (units).
+  - name: restocked_units
+    description: Restocked units (units).
+  - name: ordered_net_cents
+    description: Ordered net, in integer EUR cents.
+  - name: delivered_net_cents
+    description: Delivered net, in integer EUR cents.
+  - name: net_revenue_cents
+    description: Net revenue, in integer EUR cents.
+  - name: product_cost_cents
+    description: Product cost, in integer EUR cents.
+  - name: fulfillment_cents
+    description: Fulfillment cost (carrier, pick & pack, packaging), in integer EUR cents.
+  - name: payment_fee_cents
+    description: Payment processing fee, in integer EUR cents.
+  - name: return_processing_cents
+    description: Return processing cost, in integer EUR cents.
+  - name: contribution_cents
+    description: Contribution, in integer EUR cents.
+  - name: cash_refund_cents
+    description: Cash refunded for returns, in integer EUR cents.
+  - name: cancellation_refund_cents
+    description: Cash refunded because the order was cancelled, in integer EUR cents.
 - name: int_b2b_pipeline
   description: 'One row per B2B opportunity: stage, timing, weighted value, quote history and resulting order.'
   columns:
   - name: opportunity_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: account_id
+    description: Identifier of the account.
+  - name: account_name
+    description: B2B account (company) name.
+  - name: sector
+    description: Industry sector of the account.
+  - name: region
+    description: Sales region.
+  - name: account_status
+    description: Account status.
+  - name: owner
+    description: Sales owner of the opportunity.
+  - name: source
+    description: Lead source of the opportunity.
+  - name: stage
+    description: 'Pipeline stage: Prospect, Qualified, Proposal, Won or Lost.'
+  - name: is_won
+    description: 'Flag: is won.'
+  - name: is_lost
+    description: 'Flag: is lost.'
+  - name: is_open
+    description: 'Flag: is open.'
+  - name: created_on
+    description: Date the opportunity was created (Berlin).
+  - name: qualified_on
+    description: Date the opportunity was qualified (Berlin).
+  - name: closed_on
+    description: Date the opportunity was closed (Berlin).
+  - name: days_to_close
+    description: Days to close (days).
+  - name: expected_value_cents
+    description: Expected value of the opportunity, in integer EUR cents.
+  - name: win_probability
+    description: Probability of winning the opportunity (0-1).
+  - name: weighted_value_cents
+    description: Weighted value, in integer EUR cents.
+  - name: loss_reason
+    description: Why the opportunity was lost.
+  - name: quote_versions
+    description: Quote versions.
+  - name: latest_quote_version
+    description: Latest quote version.
+  - name: latest_quote_id
+    description: Identifier of the latest quote.
+  - name: latest_quote_status
+    description: Latest quote status.
+  - name: latest_quote_total_cents
+    description: Latest quote total, in integer EUR cents.
+  - name: accepted_quote_id
+    description: Identifier of the accepted quote.
+  - name: accepted_on
+    description: Date the quote was accepted (Berlin).
+  - name: order_id
+    description: Primary key (grain of the model).
+  - name: order_net_revenue_cents
+    description: Order net revenue, in integer EUR cents.
+  - name: order_contribution_cents
+    description: Order contribution, in integer EUR cents.
 - name: int_web_events
   description: 'All web events in one schema: synthetic, plus GA4 when var ga4_dataset is set.'
   columns:
   - name: event_id
-    tests:
-    - unique
-    - not_null
     description: Primary key (grain of the model).
+    data_tests: [unique, not_null]
+  - name: session_id
+    description: Identifier of the session.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: occurred_at
+    description: 'When the web event occurred: true UTC instant (raw value was Berlin wall-clock).'
+  - name: occurred_at_local
+    description: When the web event occurred, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: occurred_date
+    description: Date the web event occurred (Berlin).
+  - name: event_name
+    description: Web event name in the shared schema (session_start, view_item, add_to_cart, begin_checkout, payment_failed, order_confirmed).
+  - name: product_id
+    description: Identifier of the product.
+  - name: cart_id
+    description: Identifier of the cart.
+  - name: transaction_id
+    description: Order identifier carried by the order_confirmed web event (matches orders.order_id).
+  - name: quantity
+    description: Quantity (units).
+  - name: capture_channel
+    description: How the event was captured (browser, server or ga4_web).
+  - name: is_server_side
+    description: True for events captured server-side (no browser session).
+  - name: has_session
+    description: 'Flag: has session.'
+  - name: data_source
+    description: synthetic or ga4.

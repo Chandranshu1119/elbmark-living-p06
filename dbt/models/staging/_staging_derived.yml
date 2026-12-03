@@ -1,24 +1,47 @@
+# Column lists and descriptions are maintained by scripts/gen_column_docs.py (glossary, lineage inheritance, naming rules).
 version: 2
-
-# Hand-written: staging models derived from other staging models (not 1:1 with a raw table).
 models:
-  - name: stg_web_events_synthetic
-    description: "Web events in the shared web-event schema (event_name, transaction_id, capture_channel), built on stg_web_events."
-    columns:
-      - name: event_id
-        tests: [unique, not_null]
-      - name: event_name
-        tests:
-          - accepted_values:
-              arguments:
-                values: [session_start, view_item, add_to_cart, begin_checkout, payment_failed, order_confirmed]
-  - name: stg_orders_confirmed_events
-    description: "order_confirmed events recorded server-side without a session."
-    columns:
-      - name: transaction_id
-        tests: [not_null, unique]
-  - name: stg_ga4_events
-    description: "GA4 export events in the shared web-event schema. Enabled only when var ga4_dataset is set."
-    columns:
-      - name: event_id
-        tests: [not_null]
+- name: stg_web_events_synthetic
+  description: Web events in the shared web-event schema (event_name, transaction_id, capture_channel), built on stg_web_events.
+  columns:
+  - name: event_id
+    description: Identifier of the event.
+    data_tests: [unique, not_null]
+  - name: session_id
+    description: Identifier of the session.
+  - name: customer_id
+    description: Identifier of the customer.
+  - name: occurred_at
+    description: 'When the web event occurred: true UTC instant (raw value was Berlin wall-clock).'
+  - name: occurred_at_local
+    description: When the web event occurred, as Berlin local wall-clock time (DATETIME). Use for hour-of-day analysis.
+  - name: occurred_date
+    description: Date the web event occurred (Berlin).
+  - name: event_name
+    description: Web event name in the shared schema (session_start, view_item, add_to_cart, begin_checkout, payment_failed, order_confirmed).
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [session_start, view_item, add_to_cart, begin_checkout, payment_failed, order_confirmed]
+  - name: product_id
+    description: Identifier of the product.
+  - name: cart_id
+    description: Identifier of the cart.
+  - name: transaction_id
+    description: Order identifier carried by the order_confirmed web event (matches orders.order_id).
+  - name: quantity
+    description: Quantity (units).
+  - name: capture_channel
+    description: How the event was captured (browser, server or ga4_web).
+  - name: is_server_side
+    description: True for events captured server-side (no browser session).
+  - name: has_session
+    description: 'Flag: has session.'
+  - name: data_source
+    description: synthetic or ga4.
+- name: stg_ga4_events
+  description: GA4 export events in the shared web-event schema. Enabled only when var ga4_dataset is set.
+  columns:
+  - name: event_id
+    description: 'Identifier of the GA4 event: fingerprint of the full export row (exact duplicates removed).'
+    data_tests: [unique, not_null]

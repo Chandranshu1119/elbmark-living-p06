@@ -1,0 +1,25 @@
+version: 2
+
+# Downstream consumers of the marts. Add a BI dashboard here when one is built (type: dashboard, url, depends_on).
+exposures:
+  - name: semantic_layer_guide
+    label: Semantic layer guide (docs/semantic_model.html)
+    type: analysis
+    maturity: medium
+    url: https://github.com/Chandranshu1119/elbmark-living-p06/blob/main/dbt/docs/semantic_model.html
+    description: >
+      Static guide to the dbt Semantic Layer: entity map, P&L ladder, example metric queries (run with MetricFlow
+      by scripts/refresh_semantic_examples.sh) and the metric catalog. Built by scripts/gen_semantic_html.py.
+    owner:
+      name: Analytics engineering
+    depends_on:
+      - metric('net_revenue')
+      - metric('gross_profit')
+      - metric('contribution_after_marketing')
+      - metric('marketing_spend')
+      - metric('sessions')
+      - metric('on_time_delivery_rate')
+      - metric('b2b_net_revenue')
+      - metric('stock_value')
+      - metric('plan_attainment')
+      - metric('return_credits_issued')

@@ -486,6 +486,54 @@ metrics:
   config:
     meta:
       tier: core
+- name: return_credits_issued
+  label: Return credits issued
+  description: Total credited on returns (EUR).
+  type: simple
+  type_params:
+    measure: return_credit_amount
+  config:
+    meta:
+      tier: core
+- name: average_credit_value
+  label: Average credit note value
+  description: Total credited / credit notes (EUR).
+  type: ratio
+  type_params:
+    numerator: return_credit_amount
+    denominator: credit_notes
+  config:
+    meta:
+      tier: core
+- name: average_days_to_credit
+  label: Average days to credit
+  description: 'Average days from return receipt to credit note (0 in this dataset: credits are issued on receipt).'
+  type: ratio
+  type_params:
+    numerator: days_received_to_credit_sum
+    denominator: credit_notes
+  config:
+    meta:
+      tier: core
+- name: b2b_cash_collected
+  label: B2B cash collected
+  description: B2B payments captured (EUR).
+  type: simple
+  type_params:
+    measure: b2b_payments_captured
+  config:
+    meta:
+      tier: core
+- name: b2b_quote_acceptance_rate
+  label: B2B quote acceptance rate
+  description: Quote acceptances / quotes issued (event-based).
+  type: ratio
+  type_params:
+    numerator: b2b_quotes_accepted
+    denominator: b2b_quotes_issued
+  config:
+    meta:
+      tier: core
 - name: b2b_net_revenue
   label: B2B net revenue
   description: Delivered B2B revenue after returns.
@@ -1043,6 +1091,42 @@ metrics:
   config:
     meta:
       tier: base
+- name: credit_notes
+  label: Credit notes
+  description: Credit notes issued.
+  type: simple
+  type_params:
+    measure: credit_notes
+  config:
+    meta:
+      tier: base
+- name: return_credit_amount
+  label: Return credit amount
+  description: 'Total credited on returns: merchandise + shipping (EUR).'
+  type: simple
+  type_params:
+    measure: return_credit_amount
+  config:
+    meta:
+      tier: base
+- name: merchandise_credit_amount
+  label: Merchandise credit amount
+  description: Merchandise credited on returns (EUR).
+  type: simple
+  type_params:
+    measure: merchandise_credit_amount
+  config:
+    meta:
+      tier: base
+- name: days_received_to_credit_sum
+  label: Days received to credit sum
+  description: Sum of days from return receipt to credit note.
+  type: simple
+  type_params:
+    measure: days_received_to_credit_sum
+  config:
+    meta:
+      tier: base
 - name: customers
   label: Customers
   description: Customers.
@@ -1409,6 +1493,42 @@ metrics:
   type: simple
   type_params:
     measure: b2b_orders
+  config:
+    meta:
+      tier: base
+- name: b2b_events
+  label: B2b events
+  description: B2B lifecycle events.
+  type: simple
+  type_params:
+    measure: b2b_events
+  config:
+    meta:
+      tier: base
+- name: b2b_payments_captured
+  label: B2b payments captured
+  description: B2B payments captured (EUR).
+  type: simple
+  type_params:
+    measure: b2b_payments_captured
+  config:
+    meta:
+      tier: base
+- name: b2b_quotes_issued
+  label: B2b quotes issued
+  description: B2B quote issue events.
+  type: simple
+  type_params:
+    measure: b2b_quotes_issued
+  config:
+    meta:
+      tier: base
+- name: b2b_quotes_accepted
+  label: B2b quotes accepted
+  description: B2B quote acceptance events.
+  type: simple
+  type_params:
+    measure: b2b_quotes_accepted
   config:
     meta:
       tier: base

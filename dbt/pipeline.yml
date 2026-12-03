@@ -1,0 +1,80 @@
+# Pipeline metadata: the single place that defines environments and jobs.
+# scripts/pipeline.py reads it to run jobs (locally and in GitHub Actions) and `pipeline.py check` validates it
+# against selectors.yml, dbt_project.yml and the workflow schedules. Workflows contain no dbt commands of their own.
+
+project: elbmark_p06
+gcp_project: project-f7c3b2b3-28fe-443e-b14
+location: EU
+source_dataset: p06_raw            # loaded outside dbt; read-only for every environment
+layers: [staging, intermediate, marts]
+
+environments:
+  dev:
+    target: dev
+    dataset: dbt_<user>            # personal sandbox: dbt_<user>_staging, dbt_<user>_intermediate, dbt_<user>_marts
+    who: each developer, from a laptop
+    auth: gcloud application-default login (oauth)
+    max_bytes_billed: 50000000000  # 50 GB per query; a runaway query fails instead of costing money
+    default_job: build
+  ci:
+    target: ci
+    dataset: dbt_ci_pr_<number>    # one set per pull request, dropped when the job ends
+    who: GitHub Actions on pull requests (.github/workflows/dbt-ci.yml)
+    auth: keyless (Workload Identity Federation; scripts/setup_ci_identity.sh)
+    max_bytes_billed: 50000000000
+    default_job: ci
+    drop_after_run: true
+  prod:
+    target: prod
+    dataset: p06                   # p06_staging, p06_intermediate, p06_marts: what BI tools read
+    who: GitHub Actions on merge to main or on demand (.github/workflows/dbt-deploy.yml)
+    auth: keyless (Workload Identity Federation; scripts/setup_ci_identity.sh)
+    max_bytes_billed: 200000000000
+    default_job: deploy
+    protected: true                # needs --allow-prod outside CI; dbt itself refuses without DBT_PROD_DEPLOY=true
+
+jobs:
+  build:
+    description: Full build of every layer with all tests and unit tests, then docs, column-doc and audit checks.
+    environments: [dev]
+    steps:
+      - {name: generated files are current, check: generated}
+      - {name: build, dbt: "build --selector full"}
+      - {name: drop orphaned relations, dbt: "run-operation drop_orphaned_relations --args '{dry_run: false}'"}
+      - {name: docs, dbt: "docs generate"}
+      - {name: column docs match the warehouse, script: "scripts/gen_column_docs.py check"}
+      - {name: audit (structure + data), script: "scripts/audit_project.py --warehouse"}
+      - {name: lineage page, script: "scripts/gen_lineage.py"}
+
+  layer:
+    description: Rebuild one layer in dev, e.g. --layer marts (upstream comes from your own dev datasets).
+    environments: [dev]
+    steps:
+      - {name: "build {layer}", dbt: "build --selector {layer} --indirect-selection buildable"}
+
+  ci:
+    description: Slim CI. Builds only models changed in the pull request and their children, deferring unchanged parents to prod, then runs the structural audit. Falls back to a full build when no prod manifest is available.
+    environments: [ci]
+    steps:
+      - {name: generated files are current, check: generated}
+      - {name: build changed models, dbt: "build --select state:modified+ --defer --state {state}", requires_state: true,
+         fallback: "build --selector full"}
+      - {name: docs, dbt: "docs generate"}
+      - {name: audit (structure), script: "scripts/audit_project.py"}
+
+  deploy:
+    description: Production deploy. Builds every model and data test layer by layer, stops at the first failing layer, drops orphaned relations, writes docs (incl. a static site) and audits prod.
+      --indirect-selection buildable runs a cross-layer test in the step that builds its last parent.
+    environments: [prod]
+    # no schedule: p06_raw is a static extract. Add e.g. schedule: "0 5 * * *" (and the same cron in dbt-deploy.yml)
+    # once raw data loads recurringly, such as the daily GA4 export.
+    steps:
+      - {name: generated files are current, check: generated}
+      - {name: staging, dbt: "build --selector staging --exclude-resource-type unit_test --indirect-selection buildable"}
+      - {name: intermediate, dbt: "build --selector intermediate --exclude-resource-type unit_test --indirect-selection buildable"}
+      - {name: marts, dbt: "build --selector marts --exclude-resource-type unit_test --indirect-selection buildable"}
+      - {name: drop orphaned relations, dbt: "run-operation drop_orphaned_relations --args '{dry_run: false}'"}
+      - {name: docs, dbt: "docs generate --static"}
+      - {name: column docs match the warehouse, script: "scripts/gen_column_docs.py check"}
+      - {name: audit (structure + data), script: "scripts/audit_project.py --warehouse"}
+      - {name: lineage page, script: "scripts/gen_lineage.py"}

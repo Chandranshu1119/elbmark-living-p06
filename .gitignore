@@ -1,3 +1,8 @@
 data/full/
 data/*.zip
 .vscode/
+
+# Python bytecode and macOS metadata
+__pycache__/
+*.pyc
+.DS_Store

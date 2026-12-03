@@ -1,0 +1,81 @@
+name: dbt deploy
+
+# Production: builds p06_staging, p06_intermediate and p06_marts layer by layer on every merge to main touching
+# dbt/, or on demand. What runs is defined in dbt/pipeline.yml (job "deploy"). No schedule: p06_raw is a static
+# extract, so a timed rebuild would change nothing. When raw loads become recurring (e.g. the daily GA4 export),
+# add `schedule:` to the deploy job in pipeline.yml and the same cron here (`pipeline.py check` verifies they match).
+# Runs in the GitHub environment "production", where required reviewers can be added. Authenticates without a key file (Workload Identity Federation, set up by scripts/setup_ci_identity.sh);
+# skips with a notice until that has run.
+on:
+  push:
+    branches: [main]
+    paths: ["dbt/**", ".github/workflows/dbt-deploy.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: dbt-deploy-prod
+  cancel-in-progress: false   # never interrupt a running prod build
+
+permissions:
+  contents: read
+  id-token: write          # GitHub OIDC token for keyless Google auth
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: dbt
+    env:
+      HAS_GCP: ${{ vars.GCP_WIF_PROVIDER != '' }}
+      DBT_PROFILES_DIR: ci
+    steps:
+      - if: env.HAS_GCP != 'true'
+        run: echo "::notice::GCP_WIF_PROVIDER variable not set (run scripts/setup_ci_identity.sh once); skipping the prod deploy (see dbt/README.md, Environments)."
+      - if: env.HAS_GCP == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_GCP == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dbt/requirements.txt
+      - if: env.HAS_GCP == 'true'
+        run: pip install -r requirements.txt
+      - if: env.HAS_GCP == 'true'
+        uses: google-github-actions/auth@v2        # keyless: GitHub OIDC -> Workload Identity Federation
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_EMAIL }}
+      - if: env.HAS_GCP == 'true'
+        uses: google-github-actions/setup-gcloud@v2   # bq CLI for the audit and column-doc checks
+      - name: Run pipeline job "deploy"
+        if: env.HAS_GCP == 'true'
+        run: python scripts/pipeline.py run deploy --env prod
+      - name: Keep the prod manifest for slim CI
+        if: env.HAS_GCP == 'true' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-manifest
+          path: dbt/target/manifest.json
+          retention-days: 30
+      - name: Keep the docs site, lineage page and audit
+        if: env.HAS_GCP == 'true' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-docs
+          path: |
+            dbt/target/static_index.html
+            dbt/docs/lineage.html
+            dbt/target/audit.json
+          retention-days: 30
+      - name: Keep run results
+        if: env.HAS_GCP == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-run-results
+          path: |
+            dbt/target/run_results.json
+            dbt/target/pipeline_run.json
+          retention-days: 30

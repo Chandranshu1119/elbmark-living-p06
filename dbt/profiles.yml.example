@@ -1,11 +1,26 @@
-# Copy to ~/.dbt/profiles.yml (never commit credentials). Auth: gcloud auth application-default login
+# Copy into ~/.dbt/profiles.yml (merge if you have other profiles). Never commit credentials.
+# Auth: gcloud auth application-default login
+# Set DBT_USER to a short handle (letters, digits, underscore), e.g. export DBT_USER=jdoe
 elbmark_p06:
-  target: dev
+  target: dev                                  # default: your personal sandbox
   outputs:
     dev:
       type: bigquery
       method: oauth
       project: project-f7c3b2b3-28fe-443e-b14
-      dataset: p06_dev
+      dataset: "dbt_{{ env_var('DBT_USER') }}"   # -> dbt_<user>_staging, dbt_<user>_intermediate, dbt_<user>_marts
       location: EU
-      threads: 4
+      threads: 8
+      job_execution_timeout_seconds: 600
+      job_retries: 1
+      maximum_bytes_billed: 50000000000        # 50 GB per query
+    prod:                                      # normally deployed by CI; manual use needs --allow-prod (pipeline.py)
+      type: bigquery
+      method: oauth
+      project: project-f7c3b2b3-28fe-443e-b14
+      dataset: p06                             # -> p06_staging, p06_intermediate, p06_marts
+      location: EU
+      threads: 8
+      job_execution_timeout_seconds: 1200
+      job_retries: 1
+      maximum_bytes_billed: 200000000000
